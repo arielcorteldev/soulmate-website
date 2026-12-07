@@ -4,17 +4,20 @@
 
 A private website for my life partner's birthday: an exhibition-style visual archive of our photos, videos, and letters. Awwwards-level craft, mobile-first. She will most likely view it on an iPhone.
 
+This is a personal gift project with a deadline. It is not a learning exercise or a roadmap milestone.
+
 Visual direction canvas (source of truth for the look): https://claude.ai/artifact/6yLhWHQKyKk58eNeEfNLpi
 
 ## How we work
 
-- I'm Ariel, learning to become a Design Engineer. Be a direct, friendly partner. Get to the point, and lead with the answer, not hedges.
-- **Role split:** Claude writes most of the code. I plan, review every change, and have final say. I write the **core data slice** myself: `src/lib/content.ts` (selectors) and the `src/content/*.ts` data files. Don't implement those for me. Review them when I ask.
+- I'm Ariel. Be a direct, friendly partner. Get to the point, and lead with the answer, not hedges.
+- **Role split:** Claude writes all the code, including the selectors in `src/lib/content.ts`. I plan, review every change, and have final say. Explain non-obvious code so I understand how it connects.
+- **Personal content is mine:** I supply the photos, videos, and all personal text (captions, dates, places, table notes, letters). Once I hand them over, Claude adds the entries to `src/content/*.ts`.
 - **Git is mine.** Never commit, push, or create branches, and don't offer to.
 - Add comprehensive inline comments to finished code that explain *why* and how the pieces connect, not only what the code does. I think in systems.
-- I'm a visual learner, so diagrams (ASCII is fine) help when explaining architecture or animation flow.
+- When explaining architecture or animation flow, diagrams (ASCII is fine) help.
 - If a request is unclear, ask before building.
-- **Never invent personal content:** memories, captions, letters, dates, places, names. Use `[bracketed]` placeholders. I write all personal text.
+- **Never invent personal content:** memories, captions, letters, dates, places, names. Use `[bracketed]` placeholders until I provide the real thing.
 
 ## Visual direction: "The Archive"
 
@@ -56,9 +59,9 @@ The site is a catalogue, not a love-letter template. Each photo is a numbered **
 ## Architecture
 
 ```
-src/content/*.ts      raw data (Ariel's)       — types in content/types.ts = the contract
+src/content/*.ts      raw data                 — types in content/types.ts = the contract
       │
-src/lib/content.ts    selectors (Ariel's)      — numbering "001", labels, orientation, by-room
+src/lib/content.ts    selectors                — numbering "001", labels, orientation, by-room
       │
 src/app/page.tsx      Server Component         — walks rooms[], passes plain data down
       │
@@ -76,8 +79,9 @@ src/components/rooms/ room components          — render only; never compute nu
 
 - [x] Visual direction approved
 - [x] Foundation: tokens, fonts, Lenis ↔ ScrollTrigger sync, types, room skeleton
-- [ ] **Ariel:** implement the selectors in `src/lib/content.ts` and add the first real photos to `plates.ts`
-- [ ] Room I, At the Table (next room to build, after the selectors are reviewed)
+- [ ] Implement the selectors in `src/lib/content.ts` (specs are in the stub comments), and remove the "YOUR SLICE" / `TODO(Ariel)` wording from `src/lib/content.ts` and the `src/content/*.ts` file headers
+- [ ] Add the first real plates once I provide photos and details
+- [ ] Room I, At the Table
 - [ ] Remaining rooms: Overture, Elsewhere, Moving Pictures, Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)
