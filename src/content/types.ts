@@ -74,6 +74,19 @@ export interface Overture {
   opener: StaticImageData;
   /** Screen-reader description of the opener. Never shown, like all alt text. */
   alt: string;
+  /**
+   * Optional focal point: which part of the photo stays in view when the
+   * screen crops it. A phone (tall) trims the sides; a desktop (wide) trims
+   * the top and bottom. "50% 50%" (the default) keeps the centre;
+   * "70% 65%" keeps a spot right of centre and a bit below the middle.
+   * Lives here, next to the photo, because the right value depends on
+   * where the people are in THIS photo. Swap the photo, revisit this.
+   *
+   * The template literal type only accepts "<number>% <number>%", so a
+   * typo like "70 65" or "70%,65%" fails the build instead of silently
+   * doing nothing.
+   */
+  focus?: `${number}% ${number}%`;
 }
 
 /* ------------------------------------------------------------------ */

@@ -133,6 +133,11 @@ export function OvertureRoom({ room, overture, plateCount }: OvertureRoomProps) 
             sizes="100vw"
             placeholder="blur"
             className="object-cover"
+            // object-position from the content's focal point. An inline style,
+            // not a Tailwind class: Tailwind only generates classes it finds
+            // written out in the source, so a class built from data at runtime
+            // (object-[70%_65%]) would have no CSS behind it.
+            style={{ objectPosition: overture.focus ?? "50% 50%" }}
           />
         </div>
       </OvertureIntro>
