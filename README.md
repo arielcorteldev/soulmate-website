@@ -41,6 +41,6 @@ components/rooms/*  render only, never compute
 
 ## Media guidelines
 
-- Photos: JPG, ~2400px long edge. Next.js makes the smaller sizes.
+- Photos: JPG. In rows and grids (Rooms I, II, III), 1280px or more on the long edge is enough. For full-screen photos (the Overture opener, The Wall's open view), use 2400px or more if you have it. Next.js makes the smaller sizes and never upscales.
 - Videos: H.264 MP4, ≤1080p, ideally under 8 MB each. Vertical is fine.
 - Every photo and video needs `alt` text.

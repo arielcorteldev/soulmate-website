@@ -5,8 +5,12 @@
  * where it hangs, and its alt text (read aloud by screen readers).
  *
  * How to add a photo:
- *   1. Drop the file in src/assets/plates/  (JPG or PNG; export at ~2400px
- *      on the long edge — Next.js generates smaller sizes automatically)
+ *   1. Drop the file in src/assets/plates/  (JPG or PNG). Size by use:
+ *      - rows/grids (Rooms I–III): ≥1280px on the long edge is enough
+ *      - full-screen (Overture opener, The Wall's open view): ≥2400px
+ *        if you have it, or it will look soft on Retina/iPhone screens
+ *      Next.js generates the smaller sizes and never upscales, so a
+ *      bigger source only helps where a photo is shown big.
  *   2. Import it at the top of this file:
  *        import firstRamen from "@/assets/plates/first-ramen.jpg";
  *   3. Add an entry to the array below:

@@ -10,7 +10,7 @@ import type { Room } from "./types";
 
 export const rooms: Room[] = [
   { id: "overture", marker: "00", name: "Overture", heading: "Two lives, *one* archive" },
-  { id: "table", marker: "I", name: "At the Table", heading: "Food is the *thread*" },
+  { id: "table", marker: "I", name: "At the Table", heading: "Our Kind of *Date*" },
   { id: "elsewhere", marker: "II", name: "Elsewhere", heading: "Places, *layered*" },
   { id: "moving-pictures", marker: "Interlude", name: "Moving Pictures", heading: "The lights *go down*" },
   { id: "ordinary-days", marker: "III", name: "Ordinary Days", heading: "An *index* of days" },
