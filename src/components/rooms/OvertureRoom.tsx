@@ -110,10 +110,15 @@ export function OvertureRoom({ room, overture, plateCount }: OvertureRoomProps) 
         {/* Layer 2: the opener photo, above the cover.
             motion-safe:[clip-path:inset(50%_0_50%_0)] clips it to a
             zero-height line (top and bottom insets meet in the middle), so
-            it's invisible until beat ③ opens it. Only when motion is
-            allowed: with Reduce Motion the photo simply shows, full-screen,
-            which is the same end state the animation lands on. */}
-        <div data-overture-photo className="absolute inset-0 motion-safe:[clip-path:inset(50%_0_50%_0)]">
+            it's invisible until beat ③ opens it.
+            motion-reduce:opacity-0 is the Reduce Motion version: no clip,
+            just fully transparent, so the names show first and the intro
+            crossfades the photo in. Both are CSS, not JavaScript, so the
+            photo never flashes on screen before the intro has loaded. */}
+        <div
+          data-overture-photo
+          className="absolute inset-0 motion-safe:[clip-path:inset(50%_0_50%_0)] motion-reduce:opacity-0"
+        >
           {/* `fill` stretches the image over this positioned wrapper, and
               object-cover crops it to fill the screen. sizes="100vw" because
               it's always the full viewport width. `preload` (Next 16's

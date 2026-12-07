@@ -48,6 +48,7 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 - **One move per screen.** If a section pins, nothing else animates inside it.
 - **Slow and heavy.** Default ease is `expo.out` at 1.2–1.6s (set in `lib/gsap.ts`); the CSS twin is `ease-archive`. Lenis lerp is 0.08.
 - **Reduced motion** gets the same rooms, static. Check with `gsap.matchMedia()` and the shared `MQ` queries in `lib/motion.ts`.
+  - Exception: the Overture crossfades. The names and plate count hold, then the photo fades in (opacity only, nothing moves), so the names are never skipped (`OvertureIntro.tsx`).
 
 ## Mobile rules (iPhone is the primary device)
 
@@ -87,6 +88,8 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Selectors in `src/lib/content.ts`
 - [x] Room I plates: 13 photos with real alt text, in final order
 - [x] Room I, At the Table: static layout + scatter, desktop pin/scrub, iPhone drift-in (`TableTrack.tsx`)
-- [ ] Remaining rooms: Overture, Elsewhere, Moving Pictures, Ordinary Days, Letters, The Wall
+- [x] Overture: names assemble, plate-count loader, slit reveal; Reduce Motion crossfade (`OvertureRoom.tsx`, `OvertureIntro.tsx`)
+- [ ] Overture opener: swap the TEMP stand-in in `src/content/overture.ts` for the real photo (≥2400px) and its alt text
+- [ ] Remaining rooms: Elsewhere, Moving Pictures, Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)

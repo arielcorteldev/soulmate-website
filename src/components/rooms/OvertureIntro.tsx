@@ -11,6 +11,12 @@
  *            ③ the photo opens out of the hairline: a slit that grows to
  *              full screen (clip-path inset), after a short hold on 013
  *
+ * With Reduce Motion none of that runs. The names and "013 plates" show
+ * still, then the photo crossfades in over them. A fade changes opacity
+ * only, with nothing moving across the screen, which is why it's fine under
+ * Reduce Motion. Without it, the static screen would be just the photo and
+ * the names would never be seen.
+ *
  * Everything arrives as `children`, so it's real HTML before any JavaScript
  * runs (good for screen readers and slow connections). This file only finds
  * the parts by their data attributes and animates them.
@@ -53,6 +59,11 @@ const REVEAL_DURATION = 1.6;
  */
 const REVEAL_EASE = "expo.inOut";
 
+/** Reduce Motion: how long the names hold before the photo fades in. */
+const FADE_HOLD = 2;
+/** Reduce Motion: length of the crossfade. Slow, so it reads as calm. */
+const FADE_DURATION = 1.2;
+
 export function OvertureIntro({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -73,9 +84,9 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
 
       const mm = gsap.matchMedia();
 
-      // Only when motion is allowed. With Reduce Motion this never runs, and
-      // the names simply show as server-rendered text (see the CSS note in
-      // OvertureRoom about `motion-safe:invisible`).
+      // Only when motion is allowed. With Reduce Motion this branch never
+      // runs, and the names show as plain server-rendered text (see the CSS
+      // note in OvertureRoom about `motion-safe:invisible`).
       mm.add(MQ.motion, () => {
         // Split into lines AND chars, with a mask on each line:
         //   <h1>
@@ -184,6 +195,20 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
         return () => {
           counter.textContent = padPlateCount(total);
         };
+      });
+
+      // Reduce Motion: a crossfade only. The photo starts transparent from
+      // CSS (motion-reduce:opacity-0 in OvertureRoom), so here we only fade
+      // it up. power1.inOut: an even fade with soft ends. expo's punch would
+      // read as a flash. If Reduce Motion is switched off, matchMedia reverts
+      // this and the motion branch above takes over.
+      mm.add(MQ.reduced, () => {
+        gsap.to(photo, {
+          opacity: 1,
+          delay: FADE_HOLD,
+          duration: FADE_DURATION,
+          ease: "power1.inOut",
+        });
       });
 
       // mm.revert() kills the timeline and un-splits the text. useGSAP calls
