@@ -10,9 +10,11 @@
  * step replaces one room's placeholder with its real component.
  */
 import { rooms } from "@/content/rooms";
-import { getPlatesByRoom } from "@/lib/content";
+import { overture } from "@/content/overture";
+import { getPlateCount, getPlatesByRoom } from "@/lib/content";
 import type { PhotoRoomId, RoomId } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
+import { OvertureRoom } from "@/components/rooms/OvertureRoom";
 import { TableRoom } from "@/components/rooms/TableRoom";
 import { CatalogueIndex } from "@/components/CatalogueIndex";
 
@@ -33,6 +35,9 @@ export default function Home() {
         {rooms.map((room) => {
           // Built rooms: hand the room its pre-shaped data and let it
           // render itself. Each room gets its own branch here as it's built.
+          if (room.id === "overture") {
+            return <OvertureRoom key={room.id} room={room} overture={overture} plateCount={getPlateCount()} />;
+          }
           if (room.id === "table") {
             return <TableRoom key={room.id} room={room} plates={getPlatesByRoom("table")} />;
           }

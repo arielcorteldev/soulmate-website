@@ -34,6 +34,13 @@ export const MQ = {
   desktop: "(min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference)",
   /** Touch choreography: phones and touch tablets, motion allowed. */
   touch: "((max-width: 767px), (hover: none)) and (prefers-reduced-motion: no-preference)",
+  /**
+   * Any device, motion allowed. For animations that are the same on every
+   * screen (the Overture intro). It only flips when Reduce Motion is
+   * toggled, so resizing a window never makes the intro replay the way
+   * crossing the desktop/touch breakpoint would.
+   */
+  motion: "(prefers-reduced-motion: no-preference)",
   /** Static: the OS asked for reduced motion. */
   reduced: "(prefers-reduced-motion: reduce)",
 } as const;

@@ -6,7 +6,7 @@
  *   content/*.ts  (your photos, videos, letters — plain data)
  *        │
  *        ▼
- *   lib/content.ts  (selectors: number plates, group by room, format labels)
+ *   lib/content.ts  (selectors: orientation, group by room, count)
  *        │
  *        ▼
  *   app/page.tsx ──► rooms/*  (components only RENDER what they're given)
@@ -46,6 +46,34 @@ export interface Room {
    * it (garcy-style): "Food is the *thread*".
    */
   heading: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Overture (the opening screen)                                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The data behind Room 00: the names that assemble letter by letter, and
+ * the photo the slit mask opens onto.
+ *
+ * It's one object, not an array, because there is exactly one Overture.
+ * Nothing here needs deriving (no orientation, no grouping), so it skips
+ * the selectors and page.tsx reads it directly, the same way it reads rooms.
+ */
+export interface Overture {
+  /**
+   * Exactly two names, in display order. A tuple type ([string, string])
+   * instead of string[] makes TypeScript reject one name or three at
+   * build time, so the intro's layout can rely on there being two.
+   */
+  names: [string, string];
+  /**
+   * The full-bleed opener. Shown edge to edge on a 3× iPhone screen, so
+   * the source should be ≥2400px on the long edge (see plates.ts header).
+   */
+  opener: StaticImageData;
+  /** Screen-reader description of the opener. Never shown, like all alt text. */
+  alt: string;
 }
 
 /* ------------------------------------------------------------------ */
