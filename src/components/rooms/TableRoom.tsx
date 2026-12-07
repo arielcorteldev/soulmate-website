@@ -23,13 +23,13 @@
  *
  * Server Component: zero JavaScript ships for this room.
  */
-import type { NumberedPlate, Room } from "@/content/types";
+import type { DisplayPlate, Room } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
-import { PlateFigure } from "@/components/PlateFigure";
+import { PlateImage } from "@/components/PlateImage";
 
 interface TableRoomProps {
   room: Room;
-  plates: NumberedPlate[];
+  plates: DisplayPlate[];
 }
 
 /**
@@ -41,7 +41,7 @@ interface TableRoomProps {
  * uniform strip. min(svh, px) = scale with the screen, but cap on very
  * tall monitors. svh (not vh) per the mobile rules.
  */
-function desktopHeight(plate: NumberedPlate, index: number): string {
+function desktopHeight(plate: DisplayPlate, index: number): string {
   if (index % 3 === 2) return "md:h-[min(34svh,320px)]"; // small "side dish"
   if (plate.orientation === "landscape") return "md:h-[min(44svh,420px)]";
   return "md:h-[min(60svh,560px)]"; // portrait / square: the tall plates
@@ -57,14 +57,14 @@ export function TableRoom({ room, plates }: TableRoomProps) {
             - -mx-4 / md:-mx-20 cancels RoomSection's side padding so the
               track bleeds to the screen edges (plates slide off-screen
               instead of being clipped at a margin). px-* puts the padding
-              back INSIDE the scroll area so plate 001 still lines up with
+              back INSIDE the scroll area so the first plate still lines up with
               the heading. Net width = section width → no page overflow.
             - snap-x snap-mandatory + snap-start on each plate: a swipe
               always comes to rest with a plate aligned to the left edge.
               scroll-px-* makes that "left edge" the padded edge, not 0.
             - overflow-x-auto: the track scrolls; the PAGE never does.
             - items-end: plates of different heights share a "table line"
-              at the bottom, so captions sit on one baseline.
+              at the bottom, like dishes resting on one long table.
             - Scrollbar hidden on phones (swipe is obvious there), kept on
               desktop until Pass B, as the visible affordance for a mouse.
             - role="region" + aria-label + tabIndex={0}: a scrollable box
@@ -78,17 +78,14 @@ export function TableRoom({ room, plates }: TableRoomProps) {
             className="-mx-4 mt-16 flex snap-x snap-mandatory items-end gap-4 overflow-x-auto scroll-px-4 px-4 pb-6 [scrollbar-width:none] md:-mx-20 md:mt-24 md:gap-10 md:scroll-px-20 md:px-20 md:[scrollbar-width:thin]"
           >
             {plates.map((plate, index) => (
-              <PlateFigure
+              <PlateImage
                 key={plate.id}
                 plate={plate}
                 // shrink-0: flex items would otherwise squeeze to fit the
                 // row; plates must keep their size and overflow sideways.
-                // w-min: the figure is exactly as wide as its image, so a
-                // long title WRAPS under the photo instead of stretching it.
-                className="w-min shrink-0 snap-start"
                 // Phone: fixed 78vw width, height follows the photo.
                 // Desktop: fixed height (see desktopHeight), width follows.
-                imageClassName={`w-[78vw] h-auto md:w-auto ${desktopHeight(plate, index)}`}
+                className={`shrink-0 snap-start w-[78vw] h-auto md:w-auto ${desktopHeight(plate, index)}`}
                 // Matches the rendered widths above: 78vw on phones; on
                 // desktop the widest case (tall portrait / wide landscape)
                 // is roughly 40% of the viewport.

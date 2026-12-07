@@ -17,7 +17,7 @@ To test on your iPhone: run `npm run dev -- -H 0.0.0.0`, then open `http://<your
 ```
 content/*.ts        your data: plates, moving pictures, letters, room order
      │
-lib/content.ts      selectors: numbering, labels, grouping by room
+lib/content.ts      selectors: orientation, grouping by room, count
      │
 app/page.tsx        walks rooms[] and hangs each room
      │

@@ -8,11 +8,13 @@ This is a personal gift project with a deadline. It is not a learning exercise o
 
 Visual direction canvas (source of truth for the look): https://claude.ai/artifact/6yLhWHQKyKk58eNeEfNLpi
 
+The canvas predates the "photos and videos carry no text" decision. Where it shows plate labels, titles, table notes or captions, this file wins.
+
 ## How we work
 
 - I'm Ariel. Be a direct, friendly partner. Get to the point, and lead with the answer, not hedges.
 - **Role split:** Claude writes all the code, including the selectors in `src/lib/content.ts`. I plan, review every change, and have final say. Explain non-obvious code so I understand how it connects.
-- **Personal content is mine:** I supply the photos, videos, and all personal text (captions, dates, places, table notes, letters). Once I hand them over, Claude adds the entries to `src/content/*.ts`.
+- **Personal content is mine:** I supply the photos (with their alt descriptions and which room they hang in), videos, letters, and any room wording. Once I hand them over, Claude adds the entries to `src/content/*.ts`.
 - **Git is mine.** Never commit, push, or create branches, and don't offer to.
 - Add comprehensive inline comments to finished code that explain *why* and how the pieces connect, not only what the code does. I think in systems.
 - When explaining architecture or animation flow, diagrams (ASCII is fine) help.
@@ -21,21 +23,21 @@ Visual direction canvas (source of truth for the look): https://claude.ai/artifa
 
 ## Visual direction: "The Archive"
 
-The site is a catalogue, not a love-letter template. Each photo is a numbered **plate** labelled `No. · date · place`, plus a **table note** saying what we ate. Food is the recurring thread.
+The site is a catalogue, not a love-letter template. **Photos and videos carry no text:** no labels, titles, captions, dates, places, or numbers on or under any photo or video. Words live only in room markers, room headings, UI hints like "tap for sound", and the letters. Each photo and video still needs `alt` text for screen readers, which is never shown on screen. Food is the recurring thread, carried by Room I.
 
 - **Rooms, not a timeline.** The order lives in `src/content/rooms.ts`:
   - 00 Overture: our names assemble letter by letter, a plate-count loader, then a slit mask opens onto the first full-bleed photo.
-  - I At the Table (food): pinned section with a horizontal scrub track of mixed-size plates; table notes in chili.
+  - I At the Table (food): pinned section with a horizontal scrub track of mixed-size plates.
   - II Elsewhere (travel): overlapping photos at 3 parallax depths, with the place name huge in serif behind them, drifting the opposite way.
   - Interlude, Moving Pictures: the background turns Night, and a small frame expands to full-bleed video via clip-path. Muted autoplay; tap for sound.
-  - III Ordinary Days: a lowercase title index (Diane Desclaux style). The photo follows the cursor on desktop; tapping expands it inline on mobile.
+  - III Ordinary Days: a photo-only layout, to be designed when we build this room. (It used to be a title index, which was dropped when photos lost their text.)
   - IV Letters: one letter pinned per screen; words go from graphite to ink as you scroll.
-  - Coda, The Wall: a drag-anywhere wall of every plate (garcy style), tap to open. The page ends with the archive left open.
-- **Palette** (tokens in `globals.css`): paper `#F2F1ED`, ink `#161513`, graphite `#6B6963`, chili `#B8381C` (food thread only, used sparingly), night `#0F0F0E` (Moving Pictures only). Colour comes from the photos, not the UI.
+  - Coda, The Wall: a drag-anywhere wall of every plate (garcy style); tap a plate to open the photo full-size. The page ends with the archive left open.
+- **Palette** (tokens in `globals.css`): paper `#F2F1ED`, ink `#161513`, graphite `#6B6963`, chili `#B8381C` (used sparingly: room markers and small accents), night `#0F0F0E` (Moving Pictures only). Colour comes from the photos, not the UI.
 - **Type:**
   - Instrument Serif for display headings. Use `*word*` in a heading to italicise the emotional word.
   - Inter Tight for body text.
-  - JetBrains Mono for labels, via the `.label` utility.
+  - JetBrains Mono for small UI labels (room markers, the index nav, hints), via the `.label` utility.
 - **Avoid:** hearts, pink gradients, timelines, script fonts, and hero + feature-card layouts.
 
 ## Motion rules
@@ -61,11 +63,11 @@ The site is a catalogue, not a love-letter template. Each photo is a numbered **
 ```
 src/content/*.ts      raw data                 — types in content/types.ts = the contract
       │
-src/lib/content.ts    selectors                — numbering "001", labels, orientation, by-room
+src/lib/content.ts    selectors                — orientation, by-room, count
       │
 src/app/page.tsx      Server Component         — walks rooms[], passes plain data down
       │
-src/components/rooms/ room components          — render only; never compute numbers/labels
+src/components/rooms/ room components          — render only; never compute layout data
 ```
 
 - Import GSAP only from `@/lib/gsap`, which registers ScrollTrigger, SplitText, and useGSAP. Use the `useGSAP` hook with a scope ref for cleanup.
@@ -79,9 +81,9 @@ src/components/rooms/ room components          — render only; never compute nu
 
 - [x] Visual direction approved
 - [x] Foundation: tokens, fonts, Lenis ↔ ScrollTrigger sync, types, room skeleton
-- [ ] Implement the selectors in `src/lib/content.ts` (specs are in the stub comments), and remove the "YOUR SLICE" / `TODO(Ariel)` wording from `src/lib/content.ts` and the `src/content/*.ts` file headers
-- [ ] Add the first real plates once I provide photos and details
-- [ ] Room I, At the Table
+- [x] Selectors in `src/lib/content.ts`
+- [ ] Add the real plates: 17 photos are in, 16 still have placeholder `[alt]` text and an assumed room/order
+- [ ] Room I, At the Table: Pass A (static; the mobile carousel is final) done · Pass B (desktop pin + scrub) pending
 - [ ] Remaining rooms: Overture, Elsewhere, Moving Pictures, Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)

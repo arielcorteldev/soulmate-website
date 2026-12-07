@@ -54,7 +54,11 @@ export interface Room {
 
 /**
  * One photograph, exactly as YOU write it in content/plates.ts.
- * Optional fields are optional because not every photo has a story.
+ *
+ * Deliberately minimal: photos carry NO visible text on the site (no
+ * labels, titles, dates or captions — a design decision, see CLAUDE.md).
+ * The only words attached to a photo are its alt text, which screen
+ * readers announce but nobody sees.
  */
 export interface Plate {
   /** Stable unique slug, e.g. "first-ramen". Used as React key + anchor. */
@@ -69,28 +73,14 @@ export interface Plate {
   image: StaticImageData;
   /** Describes the photo for screen readers. Required — no exceptions. */
   alt: string;
-  /** Short lowercase title, Diane-style: "noodles in the rain". */
-  title: string;
-  /** "YYYY-MM" or "YYYY-MM-DD". Kept as a string; formatting is a selector job. */
-  date?: string;
-  /** Free text place: "Cebu", "a tiny place near the pier". */
-  place?: string;
-  /** What we ate. Shown in chili. This is the food thread. */
-  tableNote?: string;
-  /** Optional one-line caption / reflection. */
-  caption?: string;
 }
 
 /**
  * A plate after the selectors have processed it — what components receive.
- * Components never compute numbers or labels themselves.
+ * The only derived data is layout data; components never compute it.
  */
-export interface NumberedPlate extends Plate {
-  /** Zero-padded catalogue number across the WHOLE archive: "001". */
-  no: string;
-  /** Pre-formatted mono label: "No. 003 — Mar 2025 — Cebu". */
-  label: string;
-  /** Derived from image width/height — drives layout decisions. */
+export interface DisplayPlate extends Plate {
+  /** Derived from image width/height — drives layout decisions (sizing). */
   orientation: "portrait" | "landscape" | "square";
 }
 
@@ -106,10 +96,11 @@ export interface MovingPicture {
   poster: StaticImageData;
   /** Most of your clips are vertical, so "portrait" is the common case. */
   orientation: "portrait" | "landscape";
+  /**
+   * Read by screen readers; never shown. Like photos, videos carry no
+   * visible text (no caption, date or place) — see CLAUDE.md.
+   */
   alt: string;
-  caption?: string;
-  date?: string;
-  place?: string;
 }
 
 /* ------------------------------------------------------------------ */
