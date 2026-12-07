@@ -43,6 +43,8 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 ## Motion rules
 
 - **Reveal, don't fly.** Photos uncover through clip-path masks; nothing slides in from far away.
+  - Exception: in pinned rooms the pin is the only move, so there's no mask (see the next rule).
+  - Exception: Room I's row drifts in from the right on iPhone (`TOUCH_DRIFT` in `TableTrack.tsx`).
 - **One move per screen.** If a section pins, nothing else animates inside it.
 - **Slow and heavy.** Default ease is `expo.out` at 1.2–1.6s (set in `lib/gsap.ts`); the CSS twin is `ease-archive`. Lenis lerp is 0.08.
 - **Reduced motion** gets the same rooms, static. Check with `gsap.matchMedia()` and the shared `MQ` queries in `lib/motion.ts`.
@@ -67,9 +69,10 @@ src/lib/content.ts    selectors                — orientation, by-room, count
       │
 src/app/page.tsx      Server Component         — walks rooms[], passes plain data down
       │
-src/components/rooms/ room components          — render only; never compute layout data
+src/components/rooms/ room components          — render + purely visual choices (sizes, scatter)
 ```
 
+- **Who computes what:** selectors own values derived from the content (orientation, by-room, count). Rooms own purely visual choices, like Room I's heights and scatter in `TableRoom.tsx`. Don't move those into the selectors; they're design decisions, not facts about a photo.
 - Import GSAP only from `@/lib/gsap`, which registers ScrollTrigger, SplitText, and useGSAP. Use the `useGSAP` hook with a scope ref for cleanup.
 - Keep client components small. Only animated parts get `"use client"`; the rest stay Server Components.
 - Photos are static imports from `src/assets/plates/`, which gives automatic sizes and a blur placeholder, rendered with `next/image`. Videos go in `public/videos/`, with posters in `src/assets/posters/`.
