@@ -1,0 +1,42 @@
+/**
+ * motion.ts — small helpers that decide HOW MUCH motion a device gets.
+ *
+ * The visual direction says mobile is re-choreographed, not shrunk:
+ *   - touch devices: no Lenis, lighter parallax, pins ≤ 1 screen
+ *   - "Reduce Motion" users: same rooms, no scroll animation at all
+ *
+ * Components ask these questions instead of sniffing user agents.
+ * We use media queries because they describe capabilities, which is
+ * what actually matters (an iPad with a mouse should get hover effects).
+ */
+
+/** True when the primary pointer is a finger (phones, most tablets). */
+export function isTouchDevice(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+}
+
+/** True when the user turned on "Reduce Motion" in their OS settings. */
+export function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * Media-query strings for gsap.matchMedia().
+ * gsap.matchMedia() runs a setup function only while a query matches and
+ * auto-reverts the animations when it stops matching (e.g. rotating a
+ * tablet or toggling Reduce Motion). Using these shared strings keeps
+ * every room's breakpoints identical.
+ */
+export const MQ = {
+  /** Full choreography: mouse/trackpad, motion allowed, wide screen. */
+  desktop: "(min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference)",
+  /** Touch choreography: phones and touch tablets, motion allowed. */
+  touch: "((max-width: 767px), (hover: none)) and (prefers-reduced-motion: no-preference)",
+  /** Static: the OS asked for reduced motion. */
+  reduced: "(prefers-reduced-motion: reduce)",
+} as const;
+
+/** Parallax strength multiplier — the "~40% on mobile" rule. */
+export const PARALLAX_STRENGTH = { desktop: 1, touch: 0.4 } as const;

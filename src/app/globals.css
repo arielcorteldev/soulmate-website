@@ -1,0 +1,96 @@
+/*
+ * globals.css — design tokens for "The Archive".
+ *
+ * Tailwind v4 reads tokens from the @theme block below and generates
+ * utilities from them automatically:
+ *   --color-paper  → bg-paper, text-paper, border-paper ...
+ *   --font-serif   → font-serif
+ *   --ease-archive → ease-archive
+ * So this file IS the design system. Change a value here and every
+ * component that uses the utility follows.
+ */
+@import "tailwindcss";
+/* Lenis' required base styles (html.lenis, stopped state, etc.) */
+@import "lenis/dist/lenis.css";
+
+@theme {
+  /* ---- Palette: paper, ink, one chili thread ---------------------- */
+  --color-paper: #f2f1ed; /* page ground */
+  --color-paper-line: #d6d4ce; /* hairlines on paper */
+  --color-placeholder: #d9d7d1; /* empty photo frames */
+  --color-ink: #161513; /* primary text */
+  --color-ink-soft: #3a3935; /* body copy (≈11:1 on paper) */
+  --color-graphite: #6b6963; /* secondary labels (≈5:1 on paper, passes AA) */
+  --color-chili: #b8381c; /* the food thread: plate numbers, table notes */
+  --color-night: #0f0f0e; /* Moving Pictures room only */
+
+  /* ---- Type voices (variables come from src/app/fonts.ts) ---------- */
+  --font-serif: var(--font-instrument), "Times New Roman", serif;
+  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* ---- Motion: "slow and heavy" ----------------------------------- */
+  /* CSS twin of GSAP's expo.out, for hover/CSS transitions so they feel
+     the same as the scroll-driven GSAP animations. */
+  --ease-archive: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    /* Prevent iOS from bumping font sizes when rotating the phone. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    /* Belt-and-braces against horizontal overflow on mobile: a single
+       oversized element can otherwise make the whole page side-scroll. */
+    overflow-x: clip;
+  }
+
+  /* The selection colour is a tiny detail that makes it feel designed. */
+  ::selection {
+    background: var(--color-chili);
+    color: var(--color-paper);
+  }
+
+  /* Visible focus for keyboard users, in the accent colour. */
+  :focus-visible {
+    outline: 2px solid var(--color-chili);
+    outline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  /* The catalogue label voice: mono, small, uppercase, tracked. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem; /* 12px */
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  /* Full-screen height that ignores Safari's collapsing toolbar.
+     svh = "small viewport height": the height with toolbars SHOWN, so it
+     never changes while scrolling → no layout jumps on iPhone. */
+  .h-screen-stable {
+    height: 100svh;
+  }
+  .min-h-screen-stable {
+    min-height: 100svh;
+  }
+}
+
+/* Respect the OS "Reduce Motion" setting for any CSS transitions.
+   GSAP animations check the same setting in src/lib/motion.ts. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
