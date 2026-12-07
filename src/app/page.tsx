@@ -13,6 +13,7 @@ import { rooms } from "@/content/rooms";
 import { getPlatesByRoom } from "@/lib/content";
 import type { PhotoRoomId, RoomId } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
+import { TableRoom } from "@/components/rooms/TableRoom";
 import { CatalogueIndex } from "@/components/CatalogueIndex";
 
 /**
@@ -30,13 +31,22 @@ export default function Home() {
       <CatalogueIndex rooms={rooms} />
       <main>
         {rooms.map((room) => {
+          // Built rooms: hand the room its pre-shaped data and let it
+          // render itself. Each room gets its own branch here as it's built.
+          if (room.id === "table") {
+            return <TableRoom key={room.id} room={room} plates={getPlatesByRoom("table")} />;
+          }
+
+          // Not-yet-built rooms keep the skeleton below.
           const count = isPhotoRoom(room.id) ? getPlatesByRoom(room.id).length : null;
 
           return (
             <RoomSection key={room.id} room={room} tone={room.id === "moving-pictures" ? "night" : "paper"}>
               {/* Skeleton marker — removed as each room gets built. */}
               <p className="label mt-12 text-graphite">
-                Room under construction{count !== null ? ` · ${count} plates hung` : ""}
+                {/* "1 plate" vs "2 plates": pluralise so the skeleton reads right. */}
+                Room under construction
+                {count !== null ? ` · ${count} plate${count === 1 ? "" : "s"} hung` : ""}
               </p>
             </RoomSection>
           );

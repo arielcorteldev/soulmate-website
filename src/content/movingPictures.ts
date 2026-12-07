@@ -1,5 +1,5 @@
 /**
- * movingPictures.ts — YOUR SLICE. The short videos.
+ * movingPictures.ts — the short videos.
  *
  * How to add a video:
  *   1. Put the MP4 in public/videos/  (H.264, ≤ 1080p, ideally < 8 MB each;

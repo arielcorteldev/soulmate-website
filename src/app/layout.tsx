@@ -33,7 +33,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${instrumentSerif.variable} ${interTight.variable} ${jetbrainsMono.variable} antialiased`}
     >
-      <body className="bg-paper text-ink">
+      {/*
+        suppressHydrationWarning: browser extensions (e.g. ColorZilla adds
+        cz-shortcut-listen="true") inject attributes into <body> before React
+        hydrates, which triggers a harmless mismatch warning in dev. This flag
+        only ignores ATTRIBUTE differences on this one element — it does not
+        reach into children, so real hydration bugs in the rooms still surface.
+      */}
+      <body className="bg-paper text-ink" suppressHydrationWarning>
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

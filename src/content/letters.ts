@@ -1,5 +1,5 @@
 /**
- * letters.ts — YOUR SLICE. The written pieces.
+ * letters.ts — the written pieces.
  *
  * One object per letter, one string per paragraph:
  *   {
