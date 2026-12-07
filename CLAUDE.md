@@ -27,7 +27,7 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 
 - **Rooms, not a timeline.** The order lives in `src/content/rooms.ts`:
   - 00 Overture: our names assemble letter by letter, a plate-count loader, then a slit mask opens onto the first full-bleed photo.
-  - I At the Table (food): pinned section with a horizontal scrub track of mixed-size plates.
+  - I At the Table (food): a long row of mixed-size plates at scattered heights. Desktop: the row pins and scrubs sideways as you scroll down. iPhone: no pin; the row drifts in from the right as it scrolls into view, then she swipes sideways.
   - II Elsewhere (travel): overlapping photos at 3 parallax depths, with the place name huge in serif behind them, drifting the opposite way.
   - Interlude, Moving Pictures: the background turns Night, and a small frame expands to full-bleed video via clip-path. Muted autoplay; tap for sound.
   - III Ordinary Days: a photo-only layout, to be designed when we build this room. (It used to be a title index, which was dropped when photos lost their text.)
@@ -83,7 +83,7 @@ src/components/rooms/ room components          — render only; never compute la
 - [x] Foundation: tokens, fonts, Lenis ↔ ScrollTrigger sync, types, room skeleton
 - [x] Selectors in `src/lib/content.ts`
 - [ ] Add the real plates: 17 photos are in, 16 still have placeholder `[alt]` text and an assumed room/order
-- [ ] Room I, At the Table: Pass A (static; the mobile carousel is final) done · Pass B (desktop pin + scrub) pending
+- [x] Room I, At the Table: static layout + scatter, desktop pin/scrub, iPhone drift-in (`TableTrack.tsx`)
 - [ ] Remaining rooms: Overture, Elsewhere, Moving Pictures, Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)

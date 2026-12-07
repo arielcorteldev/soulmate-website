@@ -1,31 +1,23 @@
 /**
- * TableRoom.tsx — Room I, "At the Table". PASS A: static layout.
+ * TableRoom.tsx — Room I, "At the Table".
  *
- * One horizontal track of plates for every screen size:
+ * One long row of plates, at mixed sizes and scattered heights:
  *
- *   iPhone (final behaviour — per the mobile rules, no pin on touch):
- *   ┌────────────────────────┐
- *   │ ┌──────────────┐ ┌─────│──┐   CSS scroll-snap carousel.
- *   │ │   plate 001  │ │ 002 │  │   Each plate ~78vw wide, so the next
- *   │ └──────────────┘ └─────│──┘   one PEEKS at the edge → "swipe me".
- *   └────────────────────────┘
- *
- *   Desktop (temporary — Pass B pins the section and scrubs this track
- *   with GSAP as you scroll vertically):
  *   ┌──────┐  ┌────────┐ ┌────┐  ┌──────┐
  *   │ tall │  │  wide  │ │sm. │  │ tall │ …   mixed heights = plates of
  *   │      │  └────────┘ └────┘  │      │     different sizes on a long table
  *   └──────┘                     └──────┘
  *
- * Until Pass B lands, the desktop row scrolls sideways natively
- * (trackpad swipe / shift+wheel / scrollbar), which is ALSO exactly the
- * reduced-motion version we'll keep later. So Pass A is never throwaway.
- *
- * Server Component: zero JavaScript ships for this room.
+ * Division of labour:
+ *   TableRoom  (this file, Server Component) — WHAT is shown: each plate's
+ *              size and scatter, rendered to HTML on the server.
+ *   TableTrack (client component)            — HOW it moves: pin + scrub on
+ *              desktop, drift-in on iPhone, static under Reduce Motion.
  */
 import type { DisplayPlate, Room } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
 import { PlateImage } from "@/components/PlateImage";
+import { TableTrack } from "@/components/rooms/TableTrack";
 
 interface TableRoomProps {
   room: Room;
@@ -124,55 +116,35 @@ export function TableRoom({ room, plates }: TableRoomProps) {
     <RoomSection room={room}>
       {plates.length > 0 && (
         <>
-          {/*
-            The track.
-            - -mx-4 / md:-mx-20 cancels RoomSection's side padding so the
-              track bleeds to the screen edges (plates slide off-screen
-              instead of being clipped at a margin). px-* puts the padding
-              back INSIDE the scroll area so the first plate still lines up with
-              the heading. Net width = section width → no page overflow.
-            - snap-x snap-mandatory + snap-start on each plate: a swipe
-              always comes to rest with a plate aligned to the left edge.
-              scroll-px-* makes that "left edge" the padded edge, not 0.
-            - overflow-x-auto: the track scrolls; the PAGE never does.
-            - items-end: plates rest on a shared "table line" at the
-              bottom; each plate's lift (margin-bottom, see LIFT_CLASSES)
-              then raises it off that line, so no two neighbours align.
-            - Scrollbar hidden on phones (swipe is obvious there), kept on
-              desktop until Pass B, as the visible affordance for a mouse.
-            - role="region" + aria-label + tabIndex={0}: a scrollable box
-              must be reachable by keyboard (arrow keys scroll it once
-              focused) and announced by name to screen readers.
-          */}
-          <div
-            role="region"
-            aria-label={`${room.name}: ${plates.length} plates, scroll sideways`}
-            tabIndex={0}
-            className="-mx-4 mt-16 flex snap-x snap-mandatory items-end gap-4 overflow-x-auto scroll-px-4 px-4 pb-6 [scrollbar-width:none] md:-mx-20 md:mt-24 md:gap-10 md:scroll-px-20 md:px-20 md:[scrollbar-width:thin]"
-          >
-            {plates.map((plate, index) => (
-              <PlateImage
-                key={plate.id}
-                plate={plate}
-                // shrink-0: flex items would otherwise squeeze to fit the
-                // row; plates must keep their size and overflow sideways.
-                // Phone: fixed 78vw width, height follows the photo.
-                // Desktop: fixed height (see desktopHeight), width follows.
-                // Lift: this plate's scattered vertical offset.
-                className={`shrink-0 snap-start w-[78vw] h-auto md:w-auto ${desktopHeight(plate, index)} ${LIFT_CLASSES[lifts[index]]}`}
-                // Matches the rendered widths above: 78vw on phones; on
-                // desktop the widest case (tall portrait / wide landscape)
-                // is roughly 40% of the viewport.
-                sizes="(min-width: 768px) 40vw, 78vw"
-              />
-            ))}
+          {/* mt-* lives on a wrapper, not on TableTrack's pinned root:
+              pinned elements behave most predictably without margins. */}
+          <div className="mt-16 md:mt-24">
+            <TableTrack label={`${room.name}: ${plates.length} plates`}>
+              {plates.map((plate, index) => (
+                <PlateImage
+                  key={plate.id}
+                  plate={plate}
+                  // shrink-0: flex items would otherwise squeeze to fit the
+                  // row; plates must keep their size and overflow sideways.
+                  // Phone: fixed 78vw width, height follows the photo.
+                  // Desktop: fixed height (see desktopHeight), width follows.
+                  // Lift: this plate's scattered vertical offset.
+                  className={`shrink-0 snap-start w-[78vw] h-auto md:w-auto ${desktopHeight(plate, index)} ${LIFT_CLASSES[lifts[index]]}`}
+                  // Matches the rendered widths above: 78vw on phones; on
+                  // desktop the widest case (tall portrait / wide landscape)
+                  // is roughly 40% of the viewport.
+                  sizes="(min-width: 768px) 40vw, 78vw"
+                />
+              ))}
+            </TableTrack>
           </div>
 
-          {/* Plain-text affordance + count. Phone says swipe, desktop scroll. */}
+          {/* Plain-text affordance + count. Phone says swipe; desktop says
+              scroll, which is true whether the row is pinned or static. */}
           <p className="label mt-2 text-graphite">
             {plates.length} {plates.length === 1 ? "plate" : "plates"} ·{" "}
             <span className="md:hidden">swipe →</span>
-            <span className="hidden md:inline">scroll sideways →</span>
+            <span className="hidden md:inline">scroll →</span>
           </p>
         </>
       )}
