@@ -31,7 +31,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { MQ } from "@/lib/motion";
 
 /**
@@ -134,7 +134,34 @@ export function TableTrack({ label, children }: TableTrackProps) {
       // Reduced motion: deliberately no branch. Nothing runs, so the
       // static swipe carousel below is exactly what she gets.
 
-      return () => mm.revert();
+      /* ---------------- Guard: re-measure when the row changes ---------------- */
+      // ScrollTrigger re-measures (refresh) on load and on window resize,
+      // but NOT when the row's own content changes. Example: photos added
+      // or removed while the page is open (dev hot reload) → the slide
+      // distance stays measured for the OLD row → the row overshoots and
+      // leaves whitespace. A ResizeObserver watches the row itself and
+      // triggers a refresh whenever its width actually changes.
+      let lastWidth = row.offsetWidth;
+      let frame = 0;
+      const observer = new ResizeObserver(() => {
+        const width = row.offsetWidth;
+        // RO also fires once on observe() and for height-only changes;
+        // only a WIDTH change affects the slide distance.
+        if (width === lastWidth) return;
+        lastWidth = width;
+        // Batch bursts of changes into one refresh on the next frame:
+        // refresh() re-measures every ScrollTrigger on the page, so we
+        // don't want to run it several times in a row.
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+      });
+      observer.observe(row);
+
+      return () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        mm.revert();
+      };
     },
     { scope: rootRef },
   );

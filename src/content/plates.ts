@@ -24,54 +24,37 @@ import type { Plate } from "./types";
 // Static image imports. Importing (instead of a "/path" string) lets Next.js
 // read the width/height at build time and generate a blur placeholder, which
 // is also how the selectors derive each plate's orientation.
+//
+// Every import must match a real file in src/assets/plates/. A missing file
+// is a BUILD error (not a broken image at runtime), so deleting or renaming
+// a photo always means updating its import here too.
 import firstLaasin from "@/assets/plates/first-laasin.jpeg";
-// PLACEHOLDERS: imported in filename order until Ariel supplies alt text + order.
-import burgersLaasin from "@/assets/plates/burgers-laasin.jpeg";
 import donutsAtHome from "@/assets/plates/donuts-at-home.jpeg";
+import burgersLaasin from "@/assets/plates/burgers-laasin.jpeg";
 import endorfeineDate from "@/assets/plates/endorfeine-date.jpeg";
 import jollibeeDate from "@/assets/plates/jollibee-date.jpeg";
 import lechonTogether from "@/assets/plates/lechon-together.jpeg";
 import makdoDate from "@/assets/plates/makdo-date.jpeg";
 import mangInasalDate from "@/assets/plates/mang-inasal-date.jpeg";
-import mangInasalDate2 from "@/assets/plates/manginsal-date-2.jpeg";
-import mangInasalDate3 from "@/assets/plates/manginasal-date-3.jpeg";
 import pedalingDate from "@/assets/plates/pedaling-date.jpeg";
 import shakeysDate from "@/assets/plates/shakeys-date.jpeg";
-import silogPedaling from "@/assets/plates/silog-pedaling.jpeg";
 import spysDate from "@/assets/plates/spys-date.jpeg";
-import streatDate from "@/assets/plates/streat-date.jpeg";
 import wingsDate from "@/assets/plates/wings-date.jpeg";
 import withShamie from "@/assets/plates/with-shamie.jpeg";
 
+// Order here = order in Room I's row (Ariel's chosen sequence).
 export const plates: Plate[] = [
-  // The first plate in the archive (1280×960, landscape).
-  {
-    id: "first-laasin",
-    room: "table",
-    image: firstLaasin,
-    alt: "First date at La Asin with my soulmate",
-  },
-
-  /* ---------------------------------------------------------------- */
-  /* PLACEHOLDERS — visible on the site so we can see the layout.     */
-  /* Each [bracketed] alt is waiting for Ariel's real description;    */
-  /* the bracket holds the filename. Room is a guess ("table") —      */
-  /* change it per photo. Reorder freely: order = display order.      */
-  /* ---------------------------------------------------------------- */
-  { id: "burgers-laasin", room: "table", image: burgersLaasin, alt: "[alt: burgers-laasin]" },
-  { id: "donuts-at-home", room: "table", image: donutsAtHome, alt: "[alt: donuts-at-home]" },
-  { id: "endorfeine-date", room: "table", image: endorfeineDate, alt: "[alt: endorfeine-date]" },
-  { id: "jollibee-date", room: "table", image: jollibeeDate, alt: "[alt: jollibee-date]" },
-  { id: "lechon-together", room: "table", image: lechonTogether, alt: "[alt: lechon-together]" },
-  { id: "makdo-date", room: "table", image: makdoDate, alt: "[alt: makdo-date]" },
-  { id: "mang-inasal-date", room: "table", image: mangInasalDate, alt: "[alt: mang-inasal-date]" },
-  { id: "manginsal-date-2", room: "table", image: mangInasalDate2, alt: "[alt: manginsal-date-2]" },
-  { id: "manginasal-date-3", room: "table", image: mangInasalDate3, alt: "[alt: manginasal-date-3]" },
-  { id: "pedaling-date", room: "table", image: pedalingDate, alt: "[alt: pedaling-date]" },
-  { id: "shakeys-date", room: "table", image: shakeysDate, alt: "[alt: shakeys-date]" },
-  { id: "silog-pedaling", room: "table", image: silogPedaling, alt: "[alt: silog-pedaling]" },
-  { id: "spys-date", room: "table", image: spysDate, alt: "[alt: spys-date]" },
-  { id: "streat-date", room: "table", image: streatDate, alt: "[alt: streat-date]" },
-  { id: "wings-date", room: "table", image: wingsDate, alt: "[alt: wings-date]" },
-  { id: "with-shamie", room: "table", image: withShamie, alt: "[alt: with-shamie]" },
+  { id: "first-laasin", room: "table", image: firstLaasin, alt: "Table filled with food from La Asin" },
+  { id: "donuts-at-home", room: "table", image: donutsAtHome, alt: "Me and my soulmate eating donuts and fries at home" },
+  { id: "burgers-laasin", room: "table", image: burgersLaasin, alt: "Two burgers on the table with my soulmate" },
+  { id: "endorfeine-date", room: "table", image: endorfeineDate, alt: "Mirror selfie with my soulmate at Endorfeine Cafe" },
+  { id: "jollibee-date", room: "table", image: jollibeeDate, alt: "Two burger steak supreme from Jollibee with my soulmate" },
+  { id: "lechon-together", room: "table", image: lechonTogether, alt: "Lechon on the table with my soulmate" },
+  { id: "makdo-date", room: "table", image: makdoDate, alt: "Me and my soulmate at Makdo with BBQ" },
+  { id: "mang-inasal-date", room: "table", image: mangInasalDate, alt: "Chicken BBQ with Halo-halo at Mang Inasal with my soulmate" },
+  { id: "pedaling-date", room: "table", image: pedalingDate, alt: "Silog meals at Pedaling with my soulmate" },
+  { id: "shakeys-date", room: "table", image: shakeysDate, alt: "Fried chicken, spaghetti, and pizza from Shakeys with my soulmate" },
+  { id: "spys-date", room: "table", image: spysDate, alt: "Beef Steak and Shrimp with my soulmate" },
+  { id: "wings-date", room: "table", image: wingsDate, alt: "Chicken wings with my soulmate" },
+  { id: "with-shamie", room: "table", image: withShamie, alt: "Eating at Gerry's with my 2 favorite people" },
 ];

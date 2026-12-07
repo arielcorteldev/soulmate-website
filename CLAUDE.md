@@ -85,7 +85,7 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Visual direction approved
 - [x] Foundation: tokens, fonts, Lenis ↔ ScrollTrigger sync, types, room skeleton
 - [x] Selectors in `src/lib/content.ts`
-- [ ] Add the real plates: 17 photos are in, 16 still have placeholder `[alt]` text and an assumed room/order
+- [x] Room I plates: 13 photos with real alt text, in final order
 - [x] Room I, At the Table: static layout + scatter, desktop pin/scrub, iPhone drift-in (`TableTrack.tsx`)
 - [ ] Remaining rooms: Overture, Elsewhere, Moving Pictures, Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
