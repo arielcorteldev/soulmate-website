@@ -26,7 +26,7 @@ The canvas predates the "photos and videos carry no text" decision. Where it sho
 The site is a catalogue, not a love-letter template. **Photos and videos carry no text:** no labels, titles, captions, dates, places, or numbers on or under any photo or video. Words live only in room markers, room headings, UI hints like "tap for sound", and the letters. Each photo and video still needs `alt` text for screen readers, which is never shown on screen. Food is the recurring thread, carried by Room I.
 
 - **Rooms, not a timeline.** The order lives in `src/content/rooms.ts`:
-  - 00 Overture: our names assemble letter by letter, a plate-count loader, then a slit mask opens onto the first full-bleed photo.
+  - 00 Overture: our names assemble letter by letter, a plate-count loader, then a slit mask opens out of the loader's hairline onto the opener photo: full-bleed on portrait screens (phones), a framed plate centred on ink on landscape screens (desktop), so the photo is never enlarged past its real pixels.
   - I At the Table (food): a long row of mixed-size plates at scattered heights. Desktop: the row pins and scrubs sideways as you scroll down. iPhone: no pin; the row drifts in from the right as it scrolls into view, then she swipes sideways.
   - II Elsewhere (travel): overlapping photos at 3 parallax depths, with the place name huge in serif behind them, drifting the opposite way.
   - Interlude, Moving Pictures: the background turns Night, and a small frame expands to full-bleed video via clip-path. Muted autoplay; tap for sound.
@@ -48,7 +48,7 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 - **One move per screen.** If a section pins, nothing else animates inside it.
 - **Slow and heavy.** Default ease is `expo.out` at 1.2–1.6s (set in `lib/gsap.ts`); the CSS twin is `ease-archive`. Lenis lerp is 0.08.
 - **Reduced motion** gets the same rooms, static. Check with `gsap.matchMedia()` and the shared `MQ` queries in `lib/motion.ts`.
-  - Exception: the Overture crossfades. The names and plate count hold, then the photo fades in (opacity only, nothing moves), so the names are never skipped (`OvertureIntro.tsx`).
+  - Exception: the Overture crossfades. The names and plate count hold, then fade out as the photo fades in (opacity only, nothing moves), so the names are never skipped (`OvertureIntro.tsx`).
 
 ## Mobile rules (iPhone is the primary device)
 

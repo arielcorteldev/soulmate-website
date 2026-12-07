@@ -58,6 +58,11 @@ const REVEAL_DURATION = 1.6;
  * heavily and settles slowly.
  */
 const REVEAL_EASE = "expo.inOut";
+/** The names and loader fade out under the opening slit, done well before
+ *  the slit finishes, so nothing peeks around the landscape plate. */
+const COVER_FADE_DURATION = 1;
+/** An even fade, like the Reduce Motion crossfade. */
+const COVER_FADE_EASE = "power1.inOut";
 
 /** Reduce Motion: how long the names hold before the photo fades in. */
 const FADE_HOLD = 2;
@@ -115,24 +120,30 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
         // Beat ③'s starting shape: the hairline's exact rectangle, written as
         // a clip-path inset() = how far to cut in from each edge of the photo.
         //
-        //   ┌──────── photo (= the cover's box) ────────┐
+        //   ┌──────────────── photo box ────────────────┐
         //   │                 ↕ top                     │
         //   │← left →[══════ hairline ══════]← right →  │
         //   │                 ↕ bottom                  │
         //   └───────────────────────────────────────────┘
         //
-        // offsetTop/offsetLeft/offsetWidth are layout values: they ignore
-        // CSS transforms, so they give the line's FULL width even while
-        // beat ② still has it scaled down. They're measured from the cover,
-        // the line's nearest positioned ancestor, which has the same box as
-        // the photo. A function, so it's measured when beat ③ starts (fonts
-        // settled, final layout), not at setup.
+        // The photo box is the full screen on portrait screens but a centred
+        // plate on landscape ones, so both rectangles are measured on screen
+        // (getBoundingClientRect) and subtracted: that works for any shape.
+        // It's a function, so it runs when beat ③ starts. By then beat ②
+        // has finished, so the hairline is back at full scale and its rect
+        // is its real width, and fonts and layout have settled.
+        //
+        // Math.max(0, …): on a short landscape screen (a rotated phone) the
+        // hairline can be WIDER than the plate. A negative inset would mean
+        // "outside the photo", so we clamp it: the slit becomes just the part
+        // of the line that overlaps the photo.
         const slit = () => {
-          const box = line.offsetParent as HTMLElement;
-          const top = line.offsetTop;
-          const left = line.offsetLeft;
-          const right = box.clientWidth - left - line.offsetWidth;
-          const bottom = box.clientHeight - top - line.offsetHeight;
+          const photoBox = photo.getBoundingClientRect();
+          const lineBox = line.getBoundingClientRect();
+          const top = Math.max(0, lineBox.top - photoBox.top);
+          const left = Math.max(0, lineBox.left - photoBox.left);
+          const right = Math.max(0, photoBox.right - lineBox.right);
+          const bottom = Math.max(0, photoBox.bottom - lineBox.bottom);
           return `inset(${top}px ${right}px ${bottom}px ${left}px)`;
         };
 
@@ -185,30 +196,40 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
               immediateRender: false,
             },
             REVEAL_START,
+          )
+          // While the slit opens, the names and loader fade out underneath.
+          // On portrait screens the full-bleed photo hides them anyway, but
+          // on landscape screens the plate is narrower than "Ariel & Ivana",
+          // so without this the ends of the names and the hairline would
+          // stick out on both sides of the photo. Opacity only: nothing
+          // moves, so the slit stays the one move on screen.
+          .to(
+            [names, loader],
+            { autoAlpha: 0, duration: COVER_FADE_DURATION, ease: COVER_FADE_EASE },
+            REVEAL_START,
           );
 
         // Cleanup for this matchMedia branch. mm.revert() undoes everything
-        // GSAP set on elements (including the photo's clip: with Reduce
-        // Motion on, the CSS clip no longer applies, so the photo shows), but the counter's TEXT was written by our
-        // own onUpdate, which GSAP doesn't track. If Reduce Motion switches
-        // on mid-count, put the finished number back by hand.
+        // GSAP set on elements (the photo's clip, the names' and loader's
+        // fade), but the counter's TEXT was written by our own onUpdate,
+        // which GSAP doesn't track. If Reduce Motion switches on mid-count,
+        // put the finished number back by hand.
         return () => {
           counter.textContent = padPlateCount(total);
         };
       });
 
       // Reduce Motion: a crossfade only. The photo starts transparent from
-      // CSS (motion-reduce:opacity-0 in OvertureRoom), so here we only fade
-      // it up. power1.inOut: an even fade with soft ends. expo's punch would
+      // CSS (motion-reduce:opacity-0 in OvertureRoom) and fades up, while
+      // the names and loader fade down in the same span. (Same reason as
+      // the motion branch: on landscape screens the plate doesn't cover
+      // them.) power1.inOut: an even fade with soft ends. expo's punch would
       // read as a flash. If Reduce Motion is switched off, matchMedia reverts
       // this and the motion branch above takes over.
       mm.add(MQ.reduced, () => {
-        gsap.to(photo, {
-          opacity: 1,
-          delay: FADE_HOLD,
-          duration: FADE_DURATION,
-          ease: "power1.inOut",
-        });
+        const fade = { delay: FADE_HOLD, duration: FADE_DURATION, ease: "power1.inOut" };
+        gsap.to(photo, { opacity: 1, ...fade });
+        gsap.to([names, loader], { opacity: 0, ...fade });
       });
 
       // mm.revert() kills the timeline and un-splits the text. useGSAP calls
