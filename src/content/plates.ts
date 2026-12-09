@@ -61,4 +61,20 @@ export const plates: Plate[] = [
   { id: "spys-date", room: "table", image: spysDate, alt: "Beef Steak and Shrimp with my soulmate" },
   { id: "wings-date", room: "table", image: wingsDate, alt: "Chicken wings with my soulmate" },
   { id: "with-shamie", room: "table", image: withShamie, alt: "Eating at Gerry's with my 2 favorite people" },
+
+  // ---------------------------------------------------------------------
+  // TODO(Ariel): TEMPORARY stand-ins for Room II, "Elsewhere".
+  // They reuse Room I's photos (a mix of 3 landscape + 4 portrait, close
+  // to what a travel set looks like) so the collage can be built and tuned
+  // before the real travel photos arrive. Side effect while they're here:
+  // the Overture's plate count reads 7 higher than the real archive.
+  // Replace these entries with the real photos; don't just add to them.
+  // ---------------------------------------------------------------------
+  { id: "placeholder-1", room: "elsewhere", image: firstLaasin, alt: "[placeholder]" },
+  { id: "placeholder-2", room: "elsewhere", image: endorfeineDate, alt: "[placeholder]" },
+  { id: "placeholder-3", room: "elsewhere", image: makdoDate, alt: "[placeholder]" },
+  { id: "placeholder-4", room: "elsewhere", image: lechonTogether, alt: "[placeholder]" },
+  { id: "placeholder-5", room: "elsewhere", image: withShamie, alt: "[placeholder]" },
+  { id: "placeholder-6", room: "elsewhere", image: wingsDate, alt: "[placeholder]" },
+  { id: "placeholder-7", room: "elsewhere", image: donutsAtHome, alt: "[placeholder]" },
 ];

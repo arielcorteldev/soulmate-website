@@ -11,11 +11,13 @@
  */
 import { rooms } from "@/content/rooms";
 import { overture } from "@/content/overture";
+import { elsewhere } from "@/content/elsewhere";
 import { getPlateCount, getPlatesByRoom } from "@/lib/content";
 import type { PhotoRoomId, RoomId } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
 import { OvertureRoom } from "@/components/rooms/OvertureRoom";
 import { TableRoom } from "@/components/rooms/TableRoom";
+import { ElsewhereRoom } from "@/components/rooms/ElsewhereRoom";
 import { CatalogueIndex } from "@/components/CatalogueIndex";
 
 /**
@@ -40,6 +42,18 @@ export default function Home() {
           }
           if (room.id === "table") {
             return <TableRoom key={room.id} room={room} plates={getPlatesByRoom("table")} />;
+          }
+          if (room.id === "elsewhere") {
+            // Photos come through the selector like Room I's; the place
+            // names are plain room content, read directly (like overture).
+            return (
+              <ElsewhereRoom
+                key={room.id}
+                room={room}
+                plates={getPlatesByRoom("elsewhere")}
+                places={elsewhere.places}
+              />
+            );
           }
 
           // Not-yet-built rooms keep the skeleton below.

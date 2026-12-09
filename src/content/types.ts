@@ -108,6 +108,24 @@ export interface Overture {
 }
 
 /* ------------------------------------------------------------------ */
+/* Elsewhere (Room II)                                                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The words behind Room II's collage: the places we've been.
+ *
+ * They belong to the ROOM, not to any photo. The room sets them as one
+ * long serif line behind the whole collage, so no name ever sits on or
+ * under a particular photo (the "photos carry no text" rule still holds).
+ * That's also why a Plate has no `place` field: nothing needs to know
+ * which photo was taken where.
+ */
+export interface Elsewhere {
+  /** Place names in display order, left to right along the backdrop line. */
+  places: string[];
+}
+
+/* ------------------------------------------------------------------ */
 /* Plates (photographs)                                                */
 /* ------------------------------------------------------------------ */
 
