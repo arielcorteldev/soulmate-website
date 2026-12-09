@@ -7,7 +7,8 @@
  * finds what to move by the data attributes ElsewhereRoom put in the HTML:
  *
  *   wrapper (this component's div, full-bleed)
- *   ├─ [data-elsewhere-backdrop]     the place-name line → drifts LEFT (x)
+ *   ├─ (sticky track)
+ *   │  └─ [data-elsewhere-backdrop]  the place-name line → drifts LEFT (x)
  *   └─ grid
  *      └─ [data-depth="0|1|2"]       each photo's frame  → rises (y), speed by depth
  *         └─ [data-elsewhere-reveal] its inner frame     → unmasked once (clip-path)

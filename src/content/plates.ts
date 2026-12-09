@@ -46,6 +46,28 @@ import spysDate from "@/assets/plates/spys-date.jpeg";
 import wingsDate from "@/assets/plates/wings-date.jpeg";
 import withShamie from "@/assets/plates/with-shamie.jpeg";
 
+// Room II, Elsewhere. Note two are .jpg, the rest .jpeg: the import must
+// match the real file's extension exactly.
+import beachPhoto1 from "@/assets/plates/beach-photo-1.jpeg";
+import beachPhoto2 from "@/assets/plates/beach-photo-2.jpg";
+import beachPhoto3 from "@/assets/plates/beach-photo-3.jpg";
+import ridingPhoto1 from "@/assets/plates/riding-photo-1.jpeg";
+import ridingPhoto2 from "@/assets/plates/riding-photo-2.jpeg";
+import beachSelfie1 from "@/assets/plates/beach-selfie-1.jpeg";
+import beachSelfie2 from "@/assets/plates/beach-selfie-2.jpeg";
+import beachPhotoIvana from "@/assets/plates/beach-photo-ivana.jpeg";
+import beachPhotoAriel from "@/assets/plates/beach-photo-ariel.jpeg";
+import beachFeet from "@/assets/plates/beach-feet.jpeg";
+import usWithCoco from "@/assets/plates/us-with-coco.jpeg";
+import walkWithCoco from "@/assets/plates/walk-with-coco.jpeg";
+import meWithCoco from "@/assets/plates/me-with-coco.jpeg";
+import mirrorPhoto1 from "@/assets/plates/mirror-photo-1.jpeg";
+import mirrorPhoto2 from "@/assets/plates/mirror-photo-2.jpeg";
+import mirrorPhoto3 from "@/assets/plates/mirror-photo-3.jpeg";
+import dinnerWithShamie from "@/assets/plates/dinner-with-shamie.jpeg";
+import elevatorPhoto from "@/assets/plates/elevator-photo.jpeg";
+import chosenBuns from "@/assets/plates/chosen-buns.jpeg";
+
 // Order here = order in Room I's row (Ariel's chosen sequence).
 export const plates: Plate[] = [
   { id: "first-laasin", room: "table", image: firstLaasin, alt: "Table filled with food from La Asin" },
@@ -62,19 +84,26 @@ export const plates: Plate[] = [
   { id: "wings-date", room: "table", image: wingsDate, alt: "Chicken wings with my soulmate" },
   { id: "with-shamie", room: "table", image: withShamie, alt: "Eating at Gerry's with my 2 favorite people" },
 
-  // ---------------------------------------------------------------------
-  // TODO(Ariel): TEMPORARY stand-ins for Room II, "Elsewhere".
-  // They reuse Room I's photos (a mix of 3 landscape + 4 portrait, close
-  // to what a travel set looks like) so the collage can be built and tuned
-  // before the real travel photos arrive. Side effect while they're here:
-  // the Overture's plate count reads 7 higher than the real archive.
-  // Replace these entries with the real photos; don't just add to them.
-  // ---------------------------------------------------------------------
-  { id: "placeholder-1", room: "elsewhere", image: firstLaasin, alt: "[placeholder]" },
-  { id: "placeholder-2", room: "elsewhere", image: endorfeineDate, alt: "[placeholder]" },
-  { id: "placeholder-3", room: "elsewhere", image: makdoDate, alt: "[placeholder]" },
-  { id: "placeholder-4", room: "elsewhere", image: lechonTogether, alt: "[placeholder]" },
-  { id: "placeholder-5", room: "elsewhere", image: withShamie, alt: "[placeholder]" },
-  { id: "placeholder-6", room: "elsewhere", image: wingsDate, alt: "[placeholder]" },
-  { id: "placeholder-7", room: "elsewhere", image: donutsAtHome, alt: "[placeholder]" },
+  // Room II, Elsewhere. Order here = order in the collage: photo 1 takes the
+  // large back slot at the top left, then it zig-zags down (see SLOTS in
+  // ElsewhereRoom.tsx).
+  { id: "beach-photo-1", room: "elsewhere", image: beachPhoto1, alt: "My soulmate and I at the beach" },
+  { id: "beach-photo-2", room: "elsewhere", image: beachPhoto2, alt: "My soulmate and I walking at the beach" },
+  { id: "beach-photo-3", room: "elsewhere", image: beachPhoto3, alt: "Having fun at the beach" },
+  { id: "riding-photo-1", room: "elsewhere", image: ridingPhoto1, alt: "Us riding together" },
+  { id: "riding-photo-2", room: "elsewhere", image: ridingPhoto2, alt: "Enjoying our drive" },
+  { id: "beach-selfie-1", room: "elsewhere", image: beachSelfie1, alt: "Selfie at the beach" },
+  { id: "beach-selfie-2", room: "elsewhere", image: beachSelfie2, alt: "Selfie under the sun" },
+  { id: "beach-photo-ivana", room: "elsewhere", image: beachPhotoIvana, alt: "My soulmate at the beach" },
+  { id: "beach-photo-ariel", room: "elsewhere", image: beachPhotoAriel, alt: "Me at the beach" },
+  { id: "beach-feet", room: "elsewhere", image: beachFeet, alt: "Our feet together at the beach" },
+  { id: "us-with-coco", room: "elsewhere", image: usWithCoco, alt: "Me, my soulmate and Coco" },
+  { id: "walk-with-coco", room: "elsewhere", image: walkWithCoco, alt: "Me and Coco walking at the beach" },
+  { id: "me-with-coco", room: "elsewhere", image: meWithCoco, alt: "Me and Coco smiling" },
+  { id: "mirror-photo-1", room: "elsewhere", image: mirrorPhoto1, alt: "Mirror photo with my soulmate" },
+  { id: "mirror-photo-2", room: "elsewhere", image: mirrorPhoto2, alt: "Mirror photo again with my soulmate" },
+  { id: "mirror-photo-3", room: "elsewhere", image: mirrorPhoto3, alt: "Another mirror photo with my soulmate" },
+  { id: "dinner-with-shamie", room: "elsewhere", image: dinnerWithShamie, alt: "Me, Ivana and Shamie having dinner" },
+  { id: "elevator-photo", room: "elsewhere", image: elevatorPhoto, alt: "Photo snap inside the elevator" },
+  { id: "chosen-buns", room: "elsewhere", image: chosenBuns, alt: "Us eating at the Chosen Buns" },
 ];

@@ -93,7 +93,8 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Overture: names assemble, plate-count loader, 12-plate contact sheet with a centre-out cascade; Reduce Motion crossfade (`OvertureRoom.tsx`, `OvertureGrid.tsx`, `OvertureIntro.tsx`)
 - [x] Overture photos: 12 real photos with alt text, in final order
 - [x] Room II, Elsewhere: layered collage, 3-depth parallax, mask reveal, drifting place-name line; Reduce Motion is static (`ElsewhereRoom.tsx`, `ElsewhereParallax.tsx`)
-- [ ] Elsewhere content: real travel photos with alt text (replace the 7 `placeholder-*` entries in `plates.ts`, which inflate the Overture count) and real place names in `elsewhere.ts`
+- [x] Elsewhere photos: 19 real photos with alt text, in final order
+- [ ] Elsewhere place names: replace the `[bracketed]` placeholders in `elsewhere.ts`
 - [ ] Remaining rooms: Moving Pictures, Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)

@@ -90,26 +90,38 @@ interface Slot {
  * and so on. Each slot overlaps a corner of the one before it, alternating
  * sides, so the eye zig-zags down the room.
  *
- * Tuned on the placeholders (a mix of 4:3 landscapes and 3:4 portraits).
- * When the real travel photos arrive, the rows may need a nudge.
+ * With more than 7 photos the pattern repeats further down (CYCLE_ROWS).
  */
 const SLOTS: Slot[] = [
-  { depth: 0, mobile: { col: 1, span: 5, row: 1 }, desktop: { col: 1, span: 5, row: 1 } },
-  { depth: 1, mobile: { col: 3, span: 4, row: 48 }, desktop: { col: 5, span: 3, row: 18 } },
+  { depth: 0, mobile: { col: 1, span: 4, row: 1 }, desktop: { col: 1, span: 5, row: 1 } },
+  { depth: 1, mobile: { col: 4, span: 3, row: 70 }, desktop: { col: 5, span: 3, row: 18 } },
   { depth: 0, mobile: { col: 1, span: 4, row: 125 }, desktop: { col: 8, span: 5, row: 6 } },
-  { depth: 2, mobile: { col: 4, span: 3, row: 160 }, desktop: { col: 10, span: 2, row: 30 } },
-  { depth: 0, mobile: { col: 1, span: 5, row: 215 }, desktop: { col: 2, span: 5, row: 56 } },
-  { depth: 1, mobile: { col: 2, span: 4, row: 265 }, desktop: { col: 6, span: 3, row: 70 } },
-  { depth: 2, mobile: { col: 4, span: 3, row: 335 }, desktop: { col: 9, span: 3, row: 80 } },
+  { depth: 2, mobile: { col: 4, span: 3, row: 200 }, desktop: { col: 11, span: 2, row: 50 } },
+  { depth: 0, mobile: { col: 2, span: 4, row: 255 }, desktop: { col: 2, span: 5, row: 66 } },
+  { depth: 1, mobile: { col: 1, span: 3, row: 330 }, desktop: { col: 6, span: 3, row: 70 } },
+  { depth: 2, mobile: { col: 4, span: 3, row: 385 }, desktop: { col: 9, span: 3, row: 80 } },
 ];
+// Tuned for the real set, which is almost all 3:4 portraits. A 3:4
+// portrait is this many rows tall, per width:
+//
+//   mobile (6 cols):   span 4 → 89 rows   span 3 → 67 rows
+//   desktop (12 cols): span 5 → 56 rows   span 3 → 34 rows   span 2 → 23 rows
+//
+// Each slot starts so that it only catches a CORNER of the photo before
+// it (about 10–15 rows × 1 column). Portraits are tall, so a bigger
+// overlap would hide the face of the photo underneath.
 
 /**
  * How far down (in rows) the composition repeats when there are more
  * photos than slots. Photo 8 reuses slot 1's shape, shifted down by one
  * cycle, so the collage keeps working whatever the photo count.
- * Each value is just past where the last slot ends at that breakpoint.
+ *
+ * Mobile: 440, so the next cycle's first photo catches the corner of the
+ * last one (slot 7 ends at row 452), and the zig-zag carries on.
+ * Desktop: 125, just past the lowest photo (slot 5 ends at row 122), so
+ * the next cycle's large back photo doesn't land on top of it.
  */
-const CYCLE_ROWS = { mobile: 400, desktop: 110 } as const;
+const CYCLE_ROWS = { mobile: 440, desktop: 125 } as const;
 
 /**
  * Stacking order per depth. Full class names in a lookup, not built from
@@ -189,21 +201,35 @@ export function ElsewhereRoom({ room, plates, places }: ElsewhereRoomProps) {
         // ElsewhereParallax renders this wrapper div and animates what's
         // inside it; everything below is still rendered here, on the server.
         <ElsewhereParallax className="relative -mx-4 mt-16 overflow-x-clip md:-mx-20 md:mt-24">
-          {/* The backdrop line. Decorative, so hidden from screen readers
-              (aria-hidden); they get the same names from the sr-only text
-              below instead, read once, without the separators.
+          {/* The backdrop line, in two boxes:
+
+                track (absolute, inset-0) = as tall as the whole collage
+                └─ line (sticky, top 30svh) = rides along inside the track
+
+              Why sticky: the collage is several screens tall. A line at a
+              fixed spot would scroll away after the first screen. Sticky
+              holds it at 30% of the screen for as long as the track (the
+              collage) is passing by, then lets it leave with the room. So
+              the names stay behind the photos for the room's whole length.
+              Sticky still works here because the wrapper's overflow is
+              `clip`, not `hidden` (hidden would break it).
+
+              - aria-hidden: decorative. Screen readers get the same names
+                from the sr-only text below, read once, without separators.
               - z-0 + the photos' z-10..30: always behind every photo.
               - text-paper-line: a whisper of grey on paper. It's texture,
                 not reading text, so it doesn't need AA contrast.
               - whitespace-nowrap: one unbroken line, however long.
-              - data-elsewhere-backdrop: the hook ElsewhereParallax drifts sideways. */}
-          <p
-            aria-hidden="true"
-            data-elsewhere-backdrop
-            className="pointer-events-none absolute top-[18%] left-0 z-0 whitespace-nowrap pl-4 font-serif text-[clamp(6rem,26vw,22rem)] leading-none text-paper-line italic md:pl-20"
-          >
-            {places.join(" · ")}
-          </p>
+              - data-elsewhere-backdrop: the hook ElsewhereParallax drifts
+                sideways. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+            <p
+              data-elsewhere-backdrop
+              className="sticky top-[30svh] whitespace-nowrap pl-4 font-serif text-[clamp(6rem,26vw,22rem)] leading-none text-paper-line italic md:pl-20"
+            >
+              {places.join(" · ")}
+            </p>
+          </div>
           <p className="sr-only">{places.join(", ")}</p>
 
           {/* @container makes this div the reference box for cqw units, so
