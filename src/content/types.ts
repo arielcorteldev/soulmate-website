@@ -70,6 +70,18 @@ export interface OverturePlate {
   image: StaticImageData;
   /** Screen-reader description. Never shown, like all alt text. */
   alt: string;
+  /**
+   * Optional focal point for the 3:4 crop: which part of the photo stays in
+   * the cell. Only matters for photos that aren't already 3:4. A landscape
+   * photo loses its sides, so x picks which slice survives: "0%" keeps the
+   * left edge, "100%" the right, "50%" (the default) the middle.
+   *
+   * It lives in the content, next to the photo, because the right value
+   * depends on where the people are in THIS photo. Swap the photo, revisit
+   * this. The template literal type only accepts "<number>% <number>%", so
+   * a typo like "80 50" fails the build instead of silently doing nothing.
+   */
+  focus?: `${number}% ${number}%`;
 }
 
 /**

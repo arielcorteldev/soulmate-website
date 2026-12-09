@@ -90,7 +90,7 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Room I plates: 13 photos with real alt text, in final order
 - [x] Room I, At the Table: static layout + scatter, desktop pin/scrub, iPhone drift-in (`TableTrack.tsx`)
 - [x] Overture: names assemble, plate-count loader, 12-plate contact sheet with a centre-out cascade; Reduce Motion crossfade (`OvertureRoom.tsx`, `OvertureGrid.tsx`, `OvertureIntro.tsx`)
-- [ ] Overture photos: 12 real photos with alt text (placeholders in `overture.ts` for now)
+- [x] Overture photos: 12 real photos with alt text, in final order
 - [ ] Remaining rooms: Elsewhere, Moving Pictures, Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)

@@ -17,41 +17,54 @@
  */
 import type { Overture } from "./types";
 
-// ─── PLACEHOLDERS ──────────────────────────────────────────────────────
-// Until Ariel supplies the real Overture set, the grid borrows existing
-// files so the layout can be tuned on a real screen. The alt text is a
-// [bracketed] placeholder on purpose: no invented descriptions. Replace
-// these imports and entries with the real photos.
-// (Like plates.ts, a missing file here is a BUILD error, not a broken image.)
-import beach from "@/assets/overture/overture-photo.jpg";
-import firstLaasin from "@/assets/plates/first-laasin.jpeg";
-import donutsAtHome from "@/assets/plates/donuts-at-home.jpeg";
-import burgersLaasin from "@/assets/plates/burgers-laasin.jpeg";
-import endorfeineDate from "@/assets/plates/endorfeine-date.jpeg";
-import jollibeeDate from "@/assets/plates/jollibee-date.jpeg";
-import lechonTogether from "@/assets/plates/lechon-together.jpeg";
-import makdoDate from "@/assets/plates/makdo-date.jpeg";
-import mangInasalDate from "@/assets/plates/mang-inasal-date.jpeg";
-import pedalingDate from "@/assets/plates/pedaling-date.jpeg";
-import shakeysDate from "@/assets/plates/shakeys-date.jpeg";
-import spysDate from "@/assets/plates/spys-date.jpeg";
+// Static imports, so Next.js reads each photo's size at build time and
+// makes its blur placeholder. Like plates.ts, a missing or renamed file is
+// a BUILD error, not a broken image, so renaming a photo means updating
+// its import here too.
+//
+// Almost all are 3:4 portrait already, so the crop to the cell is a no-op
+// (with-rumi is a touch wider and loses a sliver at the sides). The one
+// landscape photo, with-pets (4:3), keeps only the middle ~56% of its width.
+import beachPhoto from "@/assets/overture/beach-photo.jpg";
+import elevatorPhoto from "@/assets/overture/elevator-photo.jpeg";
+import freddyWednesday from "@/assets/overture/freddy-wednesday.jpeg";
+import massPhoto from "@/assets/overture/mass-photo.jpeg";
+import mirrorPhoto2 from "@/assets/overture/mirror-photo-2.jpeg";
+import ridingPhoto from "@/assets/overture/riding-photo.jpeg";
+import selfiePic from "@/assets/overture/selfie-pic.jpeg";
+import mirrorPhoto from "@/assets/overture/mirror-photo.jpeg";
+import withCoco from "@/assets/overture/with-coco.jpeg";
+import withRumi from "@/assets/overture/with-rumi.jpeg";
+import throwbackPhoto from "@/assets/overture/throwback-photo.jpeg";
+import withPets from "@/assets/overture/with-pets.jpeg";
 
 export const overture: Overture = {
   // Display order: Ariel first, then Ivana.
   names: ["Ariel", "Ivana"],
-  // 12 placeholders: the grid's exact size (3×4 on a phone, 6×2 on desktop).
+  // Ariel's chosen order. Reading order: on a phone rows of 3 (1–3 on top),
+  // on desktop rows of 6 (1–6 on top).
   plates: [
-    { id: "placeholder-1", image: beach, alt: "[Overture photo 1 alt]" },
-    { id: "placeholder-2", image: firstLaasin, alt: "[Overture photo 2 alt]" },
-    { id: "placeholder-3", image: donutsAtHome, alt: "[Overture photo 3 alt]" },
-    { id: "placeholder-4", image: burgersLaasin, alt: "[Overture photo 4 alt]" },
-    { id: "placeholder-5", image: endorfeineDate, alt: "[Overture photo 5 alt]" },
-    { id: "placeholder-6", image: jollibeeDate, alt: "[Overture photo 6 alt]" },
-    { id: "placeholder-7", image: lechonTogether, alt: "[Overture photo 7 alt]" },
-    { id: "placeholder-8", image: makdoDate, alt: "[Overture photo 8 alt]" },
-    { id: "placeholder-9", image: mangInasalDate, alt: "[Overture photo 9 alt]" },
-    { id: "placeholder-10", image: pedalingDate, alt: "[Overture photo 10 alt]" },
-    { id: "placeholder-11", image: shakeysDate, alt: "[Overture photo 11 alt]" },
-    { id: "placeholder-12", image: spysDate, alt: "[Overture photo 12 alt]" },
+    { id: "beach-photo", image: beachPhoto, alt: "Having fun at the beach" },
+    { id: "elevator-photo", image: elevatorPhoto, alt: "Photo time in the elevator" },
+    { id: "freddy-wednesday", image: freddyWednesday, alt: "Us dressed as Freddy and Wednesday" },
+    { id: "mass-photo", image: massPhoto, alt: "Attending the Holy Mass together" },
+    { id: "mirror-photo-2", image: mirrorPhoto2, alt: "Mirror photo with my soulmate" },
+    { id: "riding-photo", image: ridingPhoto, alt: "Riding a motorcycle with my soulmate" },
+    { id: "selfie-pic", image: selfiePic, alt: "Selfie with my soulmate" },
+    { id: "mirror-photo", image: mirrorPhoto, alt: "Another mirror pic with my soulmate" },
+    { id: "with-coco", image: withCoco, alt: "Us with Coco" },
+    { id: "with-rumi", image: withRumi, alt: "Us with Rumi" },
+    { id: "throwback-photo", image: throwbackPhoto, alt: "Us from a long time ago" },
+    {
+      id: "with-pets",
+      image: withPets,
+      alt: "With our babies - Rumi and Coco",
+      // 1280×960 landscape: the 3:4 cell shows only 720 of its 1280px width.
+      // Centred, that window (x 280–1000) cut Ivana's face in half. 80%
+      // slides it to x ≈ 448–1168: Rumi's face, both of us, and Coco all
+      // stay in, losing only Rumi's ear tip and a sliver of hair at the right.
+      // (Window start = (1280 − 720) × 80% = 448px.)
+      focus: "80% 50%",
+    },
   ],
 };

@@ -115,6 +115,12 @@ export function OvertureGrid({ plates }: { plates: OverturePlate[] }) {
               placeholder="blur"
               sizes="(orientation: landscape) 17vw, 34vw"
               className="object-cover"
+              // Which part of the photo object-cover keeps, from the
+              // content's focus point (default: the middle). An inline
+              // style, not a Tailwind class: Tailwind only generates classes
+              // it finds spelled out in the source, so a class built from
+              // data at runtime (object-[80%_50%]) would have no CSS.
+              style={{ objectPosition: plate.focus ?? "50% 50%" }}
             />
           </div>
         ))}
