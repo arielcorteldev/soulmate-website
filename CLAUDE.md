@@ -94,7 +94,7 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Overture photos: 12 real photos with alt text, in final order
 - [x] Room II, Elsewhere: layered collage, 3-depth parallax, mask reveal, drifting place-name line; Reduce Motion is static (`ElsewhereRoom.tsx`, `ElsewhereParallax.tsx`)
 - [x] Elsewhere photos: 19 real photos with alt text, in final order
-- [ ] Elsewhere place names: replace the `[bracketed]` placeholders in `elsewhere.ts`
+- [x] Elsewhere place names: Bantayan, San Joaquin, Cebu City
 - [ ] Remaining rooms: Moving Pictures, Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)

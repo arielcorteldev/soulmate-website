@@ -17,6 +17,5 @@
 import type { Elsewhere } from "./types";
 
 export const elsewhere: Elsewhere = {
-  // TODO(Ariel): real place names.
-  places: ["[Place one]", "[Place two]", "[Place three]"],
+  places: ["Bantayan", "San Joaquin", "Cebu City"],
 };
