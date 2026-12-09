@@ -2,20 +2,27 @@
  * OvertureIntro.tsx — the self-playing intro timeline (client).
  *
  * The only client part of the Overture. OvertureRoom (a Server Component)
- * renders both layers (the ink cover with names + loader, and the photo
- * above it) as plain HTML. This wrapper runs ONE GSAP timeline on them:
+ * renders both layers (the cover with names + loader, and the photo grid
+ * under it) as plain HTML. This wrapper runs ONE GSAP timeline on them:
  *
  *   load ──► ① names assemble letter by letter
  *            ② plate-count loader 000 → NN, hairline fills
  *              (starts while ① is still landing, so they overlap)
- *            ③ the photo opens out of the hairline: a slit that grows to
- *              full screen (clip-path inset), after a short hold on 013
+ *            ③ names + loader fade out, and the grid's plates unmask one
+ *              by one, rippling out from the centre of the screen
+ *            ④ the names fade back in, small, as the title over the grid
  *
- * With Reduce Motion none of that runs. The names and "013 plates" show
- * still, then the photo crossfades in over them. A fade changes opacity
- * only, with nothing moving across the screen, which is why it's fine under
- * Reduce Motion. Without it, the static screen would be just the photo and
- * the names would never be seen.
+ *   time ─────────────────────────────────────────────────────────────►
+ *   ① letters ████████
+ *   ②            ████████████  (count + hairline)
+ *   ③ fade                     ██████
+ *   ③ plates                     ░▒▓████████  (centre first, edges last)
+ *   ④ names back                        ██████
+ *
+ * With Reduce Motion none of the movement runs. The names and "013 plates"
+ * show still, then the grid crossfades in as they fade out, and the names
+ * fade back in small. Every change is opacity (plus a scale made while the
+ * names are invisible), so nothing visibly moves across the screen.
  *
  * Everything arrives as `children`, so it's real HTML before any JavaScript
  * runs (good for screen readers and slow connections). This file only finds
@@ -45,29 +52,52 @@ const COUNT_DURATION = 1.6;
  * even, slow-in-slow-out pace reads as "counting", like a real loader.
  */
 const COUNT_EASE = "power2.inOut";
-/** A breath on the finished "013 plates" before the slit opens. */
+/** A breath on the finished "013 plates" before beat ③. */
 const REVEAL_HOLD = 0.4;
-/** When the slit starts opening: right after the count lands, plus the hold. */
+/** When beat ③ starts: right after the count lands, plus the hold. */
 const REVEAL_START = COUNT_START + COUNT_DURATION + REVEAL_HOLD;
-/** How long the slit takes to open to full screen. */
-const REVEAL_DURATION = 1.6;
-/**
- * expo.inOut, not the expo.out default: expo.out moves fastest in its very
- * first frames, so the hairline would burst open and you'd miss the moment
- * the line BECOMES the slit. inOut leaves the line for a beat, then opens
- * heavily and settles slowly.
- */
-const REVEAL_EASE = "expo.inOut";
-/** The names and loader fade out under the opening slit, done well before
- *  the slit finishes, so nothing peeks around the landscape plate. */
+
+/** The names and loader fade out at the start of beat ③. */
 const COVER_FADE_DURATION = 1;
 /** An even fade, like the Reduce Motion crossfade. */
 const COVER_FADE_EASE = "power1.inOut";
 
-/** Reduce Motion: how long the names hold before the photo fades in. */
+/** The first plate starts unmasking this long after the cover begins to
+ *  fade, so the hairline is already dimming and hands over to the grid
+ *  instead of competing with it. */
+const CASCADE_OFFSET = 0.4;
+/**
+ * How long the cascade takes to SPREAD: the plate farthest from the centre
+ * starts this many seconds after the nearest one. The others fall between,
+ * in proportion to their distance (see `rippleDelay`).
+ */
+const CASCADE_SPREAD = 0.7;
+/** Each plate's own unmask. Uses the default expo.out ("slow and heavy"). */
+const PLATE_DURATION = 1.2;
+
+/** ④: the names come back at this fraction of their intro size. On an
+ *  iPhone ~70px → ~28px; on desktop the 176px cap → ~70px. */
+const TITLE_SCALE = 0.4;
+/** ④ starts here: the cover fade is done, and the cascade has mostly landed. */
+const TITLE_RETURN = REVEAL_START + 1.6;
+/** ④'s fade-in. Same calm, even fade as the cover. */
+const TITLE_FADE_DURATION = 1;
+
+/** Reduce Motion: how long the names hold before the grid fades in. */
 const FADE_HOLD = 2;
-/** Reduce Motion: length of the crossfade. Slow, so it reads as calm. */
+/** Reduce Motion: length of each crossfade. Slow, so it reads as calm. */
 const FADE_DURATION = 1.2;
+
+/**
+ * The clip-path states of one plate, as inset() = how far to cut in from
+ * each edge (top right bottom left). HIDDEN cuts 100% off the top, so
+ * nothing is left; SHOWN cuts nothing. Tweening between them uncovers the
+ * photo from its bottom edge upwards, the same "rising" direction as the
+ * letters in beat ①. HIDDEN must match the CSS starting clip on each plate
+ * in OvertureGrid.tsx, so there's no jump when GSAP takes over.
+ */
+const PLATE_HIDDEN = "inset(100% 0% 0% 0%)";
+const PLATE_SHOWN = "inset(0% 0% 0% 0%)";
 
 export function OvertureIntro({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -75,17 +105,33 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
   useGSAP(
     () => {
       const root = rootRef.current;
-      // Found by attribute rather than passed as a ref: the <h1> is rendered
-      // by the server parent, and this keeps that parent in charge of markup.
+      // Found by attribute rather than passed as refs: the markup is
+      // rendered by the server parents, and this keeps them in charge of it.
       const names = root?.querySelector<HTMLElement>("[data-overture-names]");
       const loader = root?.querySelector<HTMLElement>("[data-overture-loader]");
       const line = root?.querySelector<HTMLElement>("[data-overture-line]");
       const counter = root?.querySelector<HTMLElement>("[data-overture-count]");
-      const photo = root?.querySelector<HTMLElement>("[data-overture-photo]");
-      if (!root || !names || !loader || !line || !counter || !photo) return;
+      const grid = root?.querySelector<HTMLElement>("[data-overture-grid]");
+      if (!root || !names || !loader || !line || !counter || !grid) return;
+      // Every plate in the grid, as a real array (GSAP's helper converts
+      // the NodeList, and the second argument scopes the search to root).
+      const plates = gsap.utils.toArray<HTMLElement>("[data-overture-plate]", root);
 
       // The target number, set by the server from getPlateCount().
       const total = Number(counter.dataset.count);
+
+      /**
+       * Shared by both branches. Puts the names into their "title" state:
+       *   - the loader leaves the LAYOUT (display: none). The names and the
+       *     loader are stacked in one centred column, so with the loader
+       *     gone the names re-centre on the screen, in the grid's empty band.
+       *   - the names shrink to TITLE_SCALE (a transform: no reflow).
+       * It's only ever called while both are invisible, so neither the jump
+       * to centre nor the shrink is ever seen; the names just fade back in
+       * at the new size. GSAP records these sets, so mm.revert() undoes them.
+       */
+      const toTitleState = (tl: gsap.core.Timeline, at: number) =>
+        tl.set(loader, { display: "none" }, at).set(names, { scale: TITLE_SCALE }, at);
 
       const mm = gsap.matchMedia();
 
@@ -117,37 +163,39 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
         // first frame the loader is visible can never show the end number.
         counter.textContent = padPlateCount(0);
 
-        // Beat ③'s starting shape: the hairline's exact rectangle, written as
-        // a clip-path inset() = how far to cut in from each edge of the photo.
+        // Beat ③'s ripple. Each plate's delay is its distance from the
+        // screen's centre (where the hairline was), scaled so the nearest
+        // plate starts at 0 and the farthest at CASCADE_SPREAD:
         //
-        //   ┌──────────────── photo box ────────────────┐
-        //   │                 ↕ top                     │
-        //   │← left →[══════ hairline ══════]← right →  │
-        //   │                 ↕ bottom                  │
-        //   └───────────────────────────────────────────┘
+        //   ┌───────────────────────────┐
+        //   │ ▢ far → late         ▭    │
+        //   │        ▯ near → early     │
+        //   │             ✕ centre      │
+        //   │   ▭ near            ▢ far │
+        //   └───────────────────────────┘
         //
-        // The photo box is the full screen on portrait screens but a centred
-        // plate on landscape ones, so both rectangles are measured on screen
-        // (getBoundingClientRect) and subtracted: that works for any shape.
-        // It's a function, so it runs when beat ③ starts. By then beat ②
-        // has finished, so the hairline is back at full scale and its rect
-        // is its real width, and fonts and layout have settled.
-        //
-        // Math.max(0, …): on a short landscape screen (a rotated phone) the
-        // hairline can be WIDER than the plate. A negative inset would mean
-        // "outside the photo", so we clamp it: the slit becomes just the part
-        // of the line that overlaps the photo.
-        const slit = () => {
-          const photoBox = photo.getBoundingClientRect();
-          const lineBox = line.getBoundingClientRect();
-          const top = Math.max(0, lineBox.top - photoBox.top);
-          const left = Math.max(0, lineBox.left - photoBox.left);
-          const right = Math.max(0, photoBox.right - lineBox.right);
-          const bottom = Math.max(0, photoBox.bottom - lineBox.bottom);
-          return `inset(${top}px ${right}px ${bottom}px ${left}px)`;
-        };
+        // Measured on screen rather than taken from the grid's slot order,
+        // so the ripple stays right for any slot layout and either screen
+        // orientation. (GSAP's built-in grid stagger assumes tidy rows,
+        // which a scattered layout doesn't have.) Measured once, here: the
+        // grid's layout is fixed by CSS before any photo loads, because
+        // each <img> carries its width/height.
+        const rootBox = root.getBoundingClientRect();
+        const cx = rootBox.left + rootBox.width / 2;
+        const cy = rootBox.top + rootBox.height / 2;
+        const distances = plates.map((plate) => {
+          const box = plate.getBoundingClientRect();
+          return Math.hypot(box.left + box.width / 2 - cx, box.top + box.height / 2 - cy);
+        });
+        const nearest = Math.min(...distances);
+        // `|| 1` guards against dividing by 0 if every plate is the same
+        // distance away (e.g. a single plate).
+        const range = Math.max(...distances) - nearest || 1;
+        // A function-based stagger: GSAP calls it once per target with its
+        // index, and uses the return value as that target's delay.
+        const rippleDelay = (i: number) => ((distances[i] - nearest) / range) * CASCADE_SPREAD;
 
-        gsap
+        const tl = gsap
           .timeline({ delay: START_DELAY })
           // The <h1> is CSS-hidden until now so the finished names never
           // flash before the letters drop below their masks. autoAlpha sets
@@ -180,60 +228,63 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
             { scaleX: 0, transformOrigin: "left center", duration: COUNT_DURATION, ease: COUNT_EASE },
             COUNT_START,
           )
-          // Beat ③. The photo's clip goes from the hairline's rectangle to
-          // no cut at all, so the line widens and deepens into the full
-          // photo. Both ends are in px so GSAP can blend them number by
-          // number. immediateRender: false delays measuring slit() until
-          // the beat actually starts. Until then, the CSS clip in
-          // OvertureRoom keeps the photo hidden.
-          .fromTo(
-            photo,
-            { clipPath: slit },
-            {
-              clipPath: "inset(0px 0px 0px 0px)",
-              duration: REVEAL_DURATION,
-              ease: REVEAL_EASE,
-              immediateRender: false,
-            },
-            REVEAL_START,
-          )
-          // While the slit opens, the names and loader fade out underneath.
-          // On portrait screens the full-bleed photo hides them anyway, but
-          // on landscape screens the plate is narrower than "Ariel & Ivana",
-          // so without this the ends of the names and the hairline would
-          // stick out on both sides of the photo. Opacity only: nothing
-          // moves, so the slit stays the one move on screen.
+          // Beat ③, part 1: the names and loader (hairline included) fade
+          // out. Opacity only, so the cascade below stays the one move.
           .to(
             [names, loader],
             { autoAlpha: 0, duration: COVER_FADE_DURATION, ease: COVER_FADE_EASE },
             REVEAL_START,
+          )
+          // Beat ③, part 2: the cascade. Each plate's clip goes from cut
+          // away to whole, starting at its rippleDelay. fromTo with both
+          // ends in % so GSAP can blend them number by number; the "from"
+          // matches the CSS starting clip, so nothing jumps at hand-off.
+          .fromTo(
+            plates,
+            { clipPath: PLATE_HIDDEN },
+            { clipPath: PLATE_SHOWN, duration: PLATE_DURATION, stagger: rippleDelay },
+            REVEAL_START + CASCADE_OFFSET,
           );
 
+        // ④: the names return as the title. Re-centre + shrink while
+        // invisible, then fade in. autoAlpha (not opacity) because the
+        // cover fade above also set visibility: hidden.
+        toTitleState(tl, TITLE_RETURN).to(
+          names,
+          { autoAlpha: 1, duration: TITLE_FADE_DURATION, ease: COVER_FADE_EASE },
+          TITLE_RETURN,
+        );
+
         // Cleanup for this matchMedia branch. mm.revert() undoes everything
-        // GSAP set on elements (the photo's clip, the names' and loader's
-        // fade), but the counter's TEXT was written by our own onUpdate,
-        // which GSAP doesn't track. If Reduce Motion switches on mid-count,
-        // put the finished number back by hand.
+        // GSAP set on elements (clips, fades, the loader's display, the
+        // names' scale), but the counter's TEXT was written by our own
+        // onUpdate, which GSAP doesn't track. If Reduce Motion switches on
+        // mid-count, put the finished number back by hand.
         return () => {
           counter.textContent = padPlateCount(total);
         };
       });
 
-      // Reduce Motion: a crossfade only. The photo starts transparent from
-      // CSS (motion-reduce:opacity-0 in OvertureRoom) and fades up, while
-      // the names and loader fade down in the same span. (Same reason as
-      // the motion branch: on landscape screens the plate doesn't cover
-      // them.) power1.inOut: an even fade with soft ends. expo's punch would
-      // read as a flash. If Reduce Motion is switched off, matchMedia reverts
-      // this and the motion branch above takes over.
+      // Reduce Motion: crossfades only. The grid starts transparent from CSS
+      // (motion-reduce:opacity-0 in OvertureRoom; the plates have no clip
+      // under Reduce Motion) and fades up, while the names and loader fade
+      // down in the same span. Then the names come back as the small title,
+      // exactly like ④ above. power1.inOut: an even fade with soft ends.
+      // expo's punch would read as a flash. If Reduce Motion is switched
+      // off, matchMedia reverts this and the motion branch takes over.
       mm.add(MQ.reduced, () => {
-        const fade = { delay: FADE_HOLD, duration: FADE_DURATION, ease: "power1.inOut" };
-        gsap.to(photo, { opacity: 1, ...fade });
-        gsap.to([names, loader], { opacity: 0, ...fade });
+        const fade = { duration: FADE_DURATION, ease: "power1.inOut" };
+        const tl = gsap
+          .timeline({ delay: FADE_HOLD })
+          .to(grid, { opacity: 1, ...fade }, 0)
+          .to([names, loader], { opacity: 0, ...fade }, 0);
+        // Once the names are fully faded, switch them to the title state
+        // and fade them back in.
+        toTitleState(tl, FADE_DURATION).to(names, { opacity: 1, ...fade }, FADE_DURATION);
       });
 
-      // mm.revert() kills the timeline and un-splits the text. useGSAP calls
-      // this on unmount (and on dev hot reloads).
+      // mm.revert() kills the timelines and un-splits the text. useGSAP
+      // calls this on unmount (and on dev hot reloads).
       return () => mm.revert();
     },
     { scope: rootRef },
@@ -241,7 +292,7 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
 
   return (
     // Just the animation scope: fills the section so both layers inside it
-    // (cover, photo) can position themselves with `absolute inset-0`.
+    // (cover, grid) can position themselves with `absolute inset-0`.
     <div ref={rootRef} className="absolute inset-0">
       {children}
     </div>

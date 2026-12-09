@@ -7,7 +7,7 @@
  * How to add a photo:
  *   1. Drop the file in src/assets/plates/  (JPG or PNG). Size by use:
  *      - rows/grids (Rooms I–III): ≥1280px on the long edge is enough
- *      - full-screen (Overture opener, The Wall's open view): ≥2400px
+ *      - full-screen (The Wall's open view): ≥2400px
  *        if you have it, or it will look soft on Retina/iPhone screens
  *      Next.js generates the smaller sizes and never upscales, so a
  *      bigger source only helps where a photo is shown big.

@@ -53,8 +53,28 @@ export interface Room {
 /* ------------------------------------------------------------------ */
 
 /**
+ * One photo in the Overture's opening grid.
+ *
+ * Its own type rather than a reused `Plate`: a Plate belongs to a room
+ * (`room: PhotoRoomId`) and is counted by the loader, while these photos
+ * belong only to the opening screen. Keeping them separate means adding a
+ * grid photo never changes Room I or the "013 plates" count.
+ */
+export interface OverturePlate {
+  /** Stable unique slug. Used as the React key. */
+  id: string;
+  /**
+   * A static import, so Next.js knows width/height at build time. The grid
+   * uses that ratio to size the photo uncropped inside its slot.
+   */
+  image: StaticImageData;
+  /** Screen-reader description. Never shown, like all alt text. */
+  alt: string;
+}
+
+/**
  * The data behind Room 00: the names that assemble letter by letter, and
- * the photo the slit mask opens onto.
+ * the grid of photos the intro opens onto.
  *
  * It's one object, not an array, because there is exactly one Overture.
  * Nothing here needs deriving (no orientation, no grouping), so it skips
@@ -68,25 +88,11 @@ export interface Overture {
    */
   names: [string, string];
   /**
-   * The full-bleed opener. Shown edge to edge on a 3× iPhone screen, so
-   * the source should be ≥2400px on the long edge (see plates.ts header).
+   * The opening grid, in slot order: the first photo takes the grid's
+   * first slot, and so on. The layout has 12 slots and is designed for
+   * 8–12 photos; extras beyond 12 aren't shown (see OvertureGrid.tsx).
    */
-  opener: StaticImageData;
-  /** Screen-reader description of the opener. Never shown, like all alt text. */
-  alt: string;
-  /**
-   * Optional focal point: which part of the photo stays in view when the
-   * screen crops it. A phone (tall) trims the sides; a desktop (wide) trims
-   * the top and bottom. "50% 50%" (the default) keeps the centre;
-   * "70% 65%" keeps a spot right of centre and a bit below the middle.
-   * Lives here, next to the photo, because the right value depends on
-   * where the people are in THIS photo. Swap the photo, revisit this.
-   *
-   * The template literal type only accepts "<number>% <number>%", so a
-   * typo like "70 65" or "70%,65%" fails the build instead of silently
-   * doing nothing.
-   */
-  focus?: `${number}% ${number}%`;
+  plates: OverturePlate[];
 }
 
 /* ------------------------------------------------------------------ */
