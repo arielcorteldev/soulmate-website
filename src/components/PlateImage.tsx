@@ -42,6 +42,24 @@ export function PlateImage({ plate, sizes, className = "" }: PlateImageProps) {
       // behind the blur. object-cover only matters if a room ever forces
       // both width AND height; with one dimension auto it's a no-op.
       className={`block bg-placeholder object-cover ${className}`}
+      // Lock the box to the ORIGINAL photo's ratio, so loading the file
+      // can never change the layout.
+      //
+      // Why it's needed: rooms size a plate by one side only (a fixed
+      // height, width auto, or the reverse), so the other side comes from a
+      // ratio. Without this, the browser's default is
+      // `aspect-ratio: auto <width> / <height>`. The "auto" means: use the
+      // width/height attributes UNTIL the image loads, then switch to the
+      // downloaded file's own ratio. Next.js serves a resized file (e.g.
+      // 960×1280 → 640×853), and rounding makes its ratio a hair off
+      // (0.7503 vs 0.75). So each plate changes size by a fraction of a
+      // pixel as it loads. In Room I that tipped the row's width by 1px
+      // mid-scrub, which made ScrollTrigger re-measure while pinned, and
+      // the row jumped (the photo 5–6 glitch).
+      //
+      // An explicit ratio without "auto" ignores the file and keeps the
+      // reserved box final from the first paint.
+      style={{ aspectRatio: `${plate.image.width} / ${plate.image.height}` }}
     />
   );
 }

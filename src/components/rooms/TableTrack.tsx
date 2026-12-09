@@ -48,6 +48,13 @@ const SCRUB_LAG = 1;
  */
 const TOUCH_DRIFT = "80vw";
 
+/**
+ * The row-width guard (bottom of useGSAP) ignores changes smaller than
+ * this, in px. Sub-pixel layout shifts can tip the rounded offsetWidth by
+ * 1px; re-measuring for that while pinned makes the row jump.
+ */
+const MIN_WIDTH_CHANGE = 2;
+
 interface TableTrackProps {
   /** Accessible name of the scrollable region, read by screen readers. */
   label: string;
@@ -147,7 +154,14 @@ export function TableTrack({ label, children }: TableTrackProps) {
         const width = row.offsetWidth;
         // RO also fires once on observe() and for height-only changes;
         // only a WIDTH change affects the slide distance.
-        if (width === lastWidth) return;
+        //
+        // And only a REAL one: anything under MIN_WIDTH_CHANGE is rounding
+        // noise (a sub-pixel resize tipping offsetWidth by 1px). A refresh
+        // mid-pin skips the scrub lag and visibly snaps the row forward, so
+        // it must never fire for noise. Real content changes (a photo added
+        // or removed) are hundreds of px. lastWidth is NOT updated on
+        // noise, so small drifts can't add up unnoticed.
+        if (Math.abs(width - lastWidth) < MIN_WIDTH_CHANGE) return;
         lastWidth = width;
         // Batch bursts of changes into one refresh on the next frame:
         // refresh() re-measures every ScrollTrigger on the page, so we
