@@ -23,12 +23,12 @@ The canvas predates the "photos and videos carry no text" decision. Where it sho
 
 ## Visual direction: "The Archive"
 
-The site is a catalogue, not a love-letter template. **Photos and videos carry no text:** no labels, titles, captions, dates, places, or numbers on or under any photo or video. Words live only in room markers, room headings, UI hints like "tap for sound", and the letters. Each photo and video still needs `alt` text for screen readers, which is never shown on screen. Food is the recurring thread, carried by Room I.
+The site is a catalogue, not a love-letter template. **Photos and videos carry no text:** no labels, titles, captions, dates, places, or numbers on or under any photo or video. Words live only in room markers, room headings, UI hints like "tap for sound", the letters, and Room II's line of place names (room-level backdrop type behind the whole collage, never tied to any one photo). Each photo and video still needs `alt` text for screen readers, which is never shown on screen. Food is the recurring thread, carried by Room I.
 
 - **Rooms, not a timeline.** The order lives in `src/content/rooms.ts`:
   - 00 Overture: our names assemble letter by letter, then a plate-count loader runs. As the names and hairline fade out, a contact sheet of exactly 12 photos unmasks plate by plate, rippling out from the centre. The cells are 3:4, each photo is cropped to fill its cell, and the cells are separated by 6px ink lines: 3×4 on portrait screens, 6×2 on landscape. The sheet is centred and sized to fit one screen. The names don't return; the grid is the end state. The photos are Overture-only (`src/content/overture.ts`, files in `src/assets/overture/`), separate from the plates and the plate count.
   - I At the Table (food): a long row of mixed-size plates at scattered heights. Desktop: the row pins and scrubs sideways as you scroll down. iPhone: no pin; the row drifts in from the right as it scrolls into view, then she swipes sideways.
-  - II Elsewhere (travel): overlapping photos at 3 parallax depths, with the place name huge in serif behind them, drifting the opposite way.
+  - II Elsewhere (travel): one layered collage (not one scene per trip). Photos overlap at 3 parallax depths (back, mid, front) and unmask once as they enter. All place names sit on one huge italic serif line behind the collage that drifts left as the photos rise. The names live in `src/content/elsewhere.ts`. Photo slots and depths are hand-tuned in `SLOTS` (`ElsewhereRoom.tsx`), and the motion lives in `ElsewhereParallax.tsx`.
   - Interlude, Moving Pictures: the background turns Night, and a small frame expands to full-bleed video via clip-path. Muted autoplay; tap for sound.
   - III Ordinary Days: a photo-only layout, to be designed when we build this room. (It used to be a title index, which was dropped when photos lost their text.)
   - IV Letters: one letter pinned per screen; words go from graphite to ink as you scroll.
@@ -92,6 +92,8 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Room I, At the Table: static layout + scatter, desktop pin/scrub, iPhone drift-in (`TableTrack.tsx`)
 - [x] Overture: names assemble, plate-count loader, 12-plate contact sheet with a centre-out cascade; Reduce Motion crossfade (`OvertureRoom.tsx`, `OvertureGrid.tsx`, `OvertureIntro.tsx`)
 - [x] Overture photos: 12 real photos with alt text, in final order
-- [ ] Remaining rooms: Elsewhere, Moving Pictures, Ordinary Days, Letters, The Wall
+- [x] Room II, Elsewhere: layered collage, 3-depth parallax, mask reveal, drifting place-name line; Reduce Motion is static (`ElsewhereRoom.tsx`, `ElsewhereParallax.tsx`)
+- [ ] Elsewhere content: real travel photos with alt text (replace the 7 `placeholder-*` entries in `plates.ts`, which inflate the Overture count) and real place names in `elsewhere.ts`
+- [ ] Remaining rooms: Moving Pictures, Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)
