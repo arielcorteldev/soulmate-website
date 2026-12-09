@@ -57,6 +57,7 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 - Pins last at most one screen. Horizontal scrubs become CSS scroll-snap swipe carousels with the next item peeking.
 - Parallax runs at about 40% strength (`PARALLAX_STRENGTH`).
 - Hover interactions become tap-to-expand, with tap targets of at least 44px.
+  - Exception: the Overture grid is look-only on touch. On desktop, hovering a plate zooms it to 105% inside its cell and dims the other plates to 35% (`OvertureGrid.tsx`). Both are gated by `@media (hover: hover)`, so touch screens get neither and there's nothing to tap.
 - Use `svh` units (`.h-screen-stable`), never `100vh`. `ScrollTrigger.config({ ignoreMobileResize: true })` is already set.
 - No horizontal overflow, ever.
 - Vertical (9:16) videos stay vertical and full-bleed on phones. Show the poster first and lazy-load the video.

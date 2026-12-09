@@ -75,8 +75,19 @@ export function OvertureGrid({ plates }: { plates: OverturePlate[] }) {
           - gap-1.5 / p-1.5 = 6px: the same ink line between cells and
             around the edge, so all the lines look alike.
           - No row count: rows are as tall as their cells (aspect-[3/4]),
-            and 12 cells fill 4 rows of 3, or 2 rows of 6. */}
-      <div className="grid w-[min(100%,calc((100svh_-_2rem)*9/16))] grid-cols-3 gap-1.5 p-1.5 landscape:w-[min(100%,calc((100svh_-_2rem)*9/4))] landscape:grid-cols-6">
+            and 12 cells fill 4 rows of 3, or 2 rows of 6.
+          - The hover SPOTLIGHT (the last class). Read it inside out:
+              &:has(>:hover)   this sheet, while one of its cells is hovered…
+              >:not(:hover)    …its OTHER cells…
+              opacity-35       …fade to 35%, so the ink shows through.
+            It keys on a hovered CELL, not on the sheet: with plain
+            group-hover, resting the mouse in a 6px gutter would dim all 12
+            with nothing in focus. Here, between cells, nothing matches and
+            everything is full strength. [@media(hover:hover)] keeps it off
+            touch screens (look-only on her iPhone), like Tailwind's own
+            hover: variant does for the zoom on the image below. It's a fade,
+            not motion, so it stays on under Reduce Motion. */}
+      <div className="grid w-[min(100%,calc((100svh_-_2rem)*9/16))] grid-cols-3 gap-1.5 p-1.5 landscape:w-[min(100%,calc((100svh_-_2rem)*9/4))] landscape:grid-cols-6 [@media(hover:hover)]:[&:has(>:hover)>:not(:hover)]:opacity-35">
         {placed.map((plate) => (
           // One cell. Its 3:4 box comes from aspect-[3/4] and the column
           // width. `relative` makes it the frame that the `fill` image
@@ -92,11 +103,15 @@ export function OvertureGrid({ plates }: { plates: OverturePlate[] }) {
           //     Motion there's no clip: the whole grid crossfades instead
           //     (see OvertureRoom).
           //   - overflow-hidden: belt and braces, so nothing of the image
-          //     ever pokes past its cell.
+          //     ever pokes past its cell. It also crops the hover zoom.
+          //   - transition-opacity …: the spotlight's dim (set on the sheet
+          //     above) fades at the same slow, heavy pace as the zoom, in
+          //     both directions, so moving across the grid feels like one
+          //     light drifting rather than cells flickering.
           <div
             key={plate.id}
             data-overture-plate
-            className="relative aspect-[3/4] overflow-hidden motion-safe:[clip-path:inset(100%_0_0_0)]"
+            className="relative aspect-[3/4] overflow-hidden transition-opacity duration-[1400ms] ease-archive motion-safe:[clip-path:inset(100%_0_0_0)]"
           >
             {/* - fill + object-cover: the photo covers its whole cell and the
                   overflow is cropped evenly from both sides (or top and
@@ -114,7 +129,18 @@ export function OvertureGrid({ plates }: { plates: OverturePlate[] }) {
               loading="eager"
               placeholder="blur"
               sizes="(orientation: landscape) 17vw, 34vw"
-              className="object-cover"
+              // Hover: a slow zoom INSIDE the cell. The photo scales to 105%
+              // but its cell (overflow-hidden, fixed 3:4) doesn't move, so
+              // the frame stays still and the photo drifts closer. Nothing
+              // flies, and the grid's lines never shift.
+              //   - transition-transform + duration-[1400ms] + ease-archive:
+              //     the "slow and heavy" motion rule (expo.out's CSS twin,
+              //     1.4s), both zooming in and settling back out.
+              //   - hover: Tailwind v4 wraps it in @media (hover: hover), so
+              //     touch screens never get it. That keeps the plates
+              //     look-only on her iPhone, with no "stuck" zoom after a tap.
+              //   - motion-safe: Reduce Motion users get no zoom at all.
+              className="object-cover transition-transform duration-[1400ms] ease-archive motion-safe:hover:scale-105"
               // Which part of the photo object-cover keeps, from the
               // content's focus point (default: the middle). An inline
               // style, not a Tailwind class: Tailwind only generates classes
