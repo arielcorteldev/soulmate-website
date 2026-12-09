@@ -3,26 +3,24 @@
  *
  * The only client part of the Overture. OvertureRoom (a Server Component)
  * renders both layers (the cover with names + loader, and the photo grid
- * under it) as plain HTML. This wrapper runs ONE GSAP timeline on them:
+ * above it) as plain HTML. This wrapper runs ONE GSAP timeline on them:
  *
  *   load ──► ① names assemble letter by letter
  *            ② plate-count loader 000 → NN, hairline fills
  *              (starts while ① is still landing, so they overlap)
  *            ③ names + loader fade out, and the grid's plates unmask one
- *              by one, rippling out from the centre of the screen
- *            ④ the names fade back in, small, as the title over the grid
+ *              by one, rippling out from the centre of the screen.
+ *              The grid is the Overture's final state.
  *
  *   time ─────────────────────────────────────────────────────────────►
  *   ① letters ████████
  *   ②            ████████████  (count + hairline)
  *   ③ fade                     ██████
  *   ③ plates                     ░▒▓████████  (centre first, edges last)
- *   ④ names back                        ██████
  *
  * With Reduce Motion none of the movement runs. The names and "013 plates"
- * show still, then the grid crossfades in as they fade out, and the names
- * fade back in small. Every change is opacity (plus a scale made while the
- * names are invisible), so nothing visibly moves across the screen.
+ * show still, then the grid crossfades in as they fade out. Opacity only,
+ * so nothing moves across the screen.
  *
  * Everything arrives as `children`, so it's real HTML before any JavaScript
  * runs (good for screen readers and slow connections). This file only finds
@@ -75,17 +73,9 @@ const CASCADE_SPREAD = 0.7;
 /** Each plate's own unmask. Uses the default expo.out ("slow and heavy"). */
 const PLATE_DURATION = 1.2;
 
-/** ④: the names come back at this fraction of their intro size. On an
- *  iPhone ~70px → ~28px; on desktop the 176px cap → ~70px. */
-const TITLE_SCALE = 0.4;
-/** ④ starts here: the cover fade is done, and the cascade has mostly landed. */
-const TITLE_RETURN = REVEAL_START + 1.6;
-/** ④'s fade-in. Same calm, even fade as the cover. */
-const TITLE_FADE_DURATION = 1;
-
 /** Reduce Motion: how long the names hold before the grid fades in. */
 const FADE_HOLD = 2;
-/** Reduce Motion: length of each crossfade. Slow, so it reads as calm. */
+/** Reduce Motion: length of the crossfade. Slow, so it reads as calm. */
 const FADE_DURATION = 1.2;
 
 /**
@@ -119,19 +109,6 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
 
       // The target number, set by the server from getPlateCount().
       const total = Number(counter.dataset.count);
-
-      /**
-       * Shared by both branches. Puts the names into their "title" state:
-       *   - the loader leaves the LAYOUT (display: none). The names and the
-       *     loader are stacked in one centred column, so with the loader
-       *     gone the names re-centre on the screen, in the grid's empty band.
-       *   - the names shrink to TITLE_SCALE (a transform: no reflow).
-       * It's only ever called while both are invisible, so neither the jump
-       * to centre nor the shrink is ever seen; the names just fade back in
-       * at the new size. GSAP records these sets, so mm.revert() undoes them.
-       */
-      const toTitleState = (tl: gsap.core.Timeline, at: number) =>
-        tl.set(loader, { display: "none" }, at).set(names, { scale: TITLE_SCALE }, at);
 
       const mm = gsap.matchMedia();
 
@@ -174,12 +151,13 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
         //   │   ▭ near            ▢ far │
         //   └───────────────────────────┘
         //
-        // Measured on screen rather than taken from the grid's slot order,
-        // so the ripple stays right for any slot layout and either screen
-        // orientation. (GSAP's built-in grid stagger assumes tidy rows,
-        // which a scattered layout doesn't have.) Measured once, here: the
-        // grid's layout is fixed by CSS before any photo loads, because
-        // each <img> carries its width/height.
+        // Measured on screen rather than worked out from column counts, so
+        // the same code is right for both 3×4 (portrait) and 6×2
+        // (landscape) without knowing which one is showing. On a uniform
+        // grid it ripples from the middle cells out to the corners.
+        // Measured once, here: each cell's size comes from CSS
+        // (aspect-[3/4] + the column width), so the layout is final before
+        // any photo has loaded.
         const rootBox = root.getBoundingClientRect();
         const cx = rootBox.left + rootBox.width / 2;
         const cy = rootBox.top + rootBox.height / 2;
@@ -195,7 +173,7 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
         // index, and uses the return value as that target's delay.
         const rippleDelay = (i: number) => ((distances[i] - nearest) / range) * CASCADE_SPREAD;
 
-        const tl = gsap
+        gsap
           .timeline({ delay: START_DELAY })
           // The <h1> is CSS-hidden until now so the finished names never
           // flash before the letters drop below their masks. autoAlpha sets
@@ -230,9 +208,17 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
           )
           // Beat ③, part 1: the names and loader (hairline included) fade
           // out. Opacity only, so the cascade below stays the one move.
+          //
+          // `opacity`, NOT `autoAlpha` (which beats ① and ② use to SHOW
+          // things). At 0, autoAlpha also sets visibility: hidden, and a
+          // visibility-hidden element is removed from the accessibility
+          // tree. The section is aria-labelledby this <h1>, so screen
+          // readers would lose the page's title for good. With opacity
+          // alone the names are invisible on screen but still read aloud.
+          // (The grid paints above them, so they can't peek through.)
           .to(
             [names, loader],
-            { autoAlpha: 0, duration: COVER_FADE_DURATION, ease: COVER_FADE_EASE },
+            { opacity: 0, duration: COVER_FADE_DURATION, ease: COVER_FADE_EASE },
             REVEAL_START,
           )
           // Beat ③, part 2: the cascade. Each plate's clip goes from cut
@@ -246,18 +232,9 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
             REVEAL_START + CASCADE_OFFSET,
           );
 
-        // ④: the names return as the title. Re-centre + shrink while
-        // invisible, then fade in. autoAlpha (not opacity) because the
-        // cover fade above also set visibility: hidden.
-        toTitleState(tl, TITLE_RETURN).to(
-          names,
-          { autoAlpha: 1, duration: TITLE_FADE_DURATION, ease: COVER_FADE_EASE },
-          TITLE_RETURN,
-        );
-
         // Cleanup for this matchMedia branch. mm.revert() undoes everything
-        // GSAP set on elements (clips, fades, the loader's display, the
-        // names' scale), but the counter's TEXT was written by our own
+        // GSAP set on elements (the plates' clips, the fades), but the
+        // counter's TEXT was written by our own
         // onUpdate, which GSAP doesn't track. If Reduce Motion switches on
         // mid-count, put the finished number back by hand.
         return () => {
@@ -265,22 +242,18 @@ export function OvertureIntro({ children }: { children: ReactNode }) {
         };
       });
 
-      // Reduce Motion: crossfades only. The grid starts transparent from CSS
-      // (motion-reduce:opacity-0 in OvertureRoom; the plates have no clip
-      // under Reduce Motion) and fades up, while the names and loader fade
-      // down in the same span. Then the names come back as the small title,
-      // exactly like ④ above. power1.inOut: an even fade with soft ends.
-      // expo's punch would read as a flash. If Reduce Motion is switched
-      // off, matchMedia reverts this and the motion branch takes over.
+      // Reduce Motion: a crossfade only. The grid starts transparent from
+      // CSS (motion-reduce:opacity-0 in OvertureRoom; the plates have no
+      // clip under Reduce Motion) and fades up, while the names and loader
+      // fade down in the same span. Opacity, like the motion branch, so the
+      // <h1> stays in the accessibility tree. power1.inOut: an even fade
+      // with soft ends; expo's punch would read as a flash. If Reduce Motion
+      // is switched off, matchMedia reverts this and the motion branch
+      // takes over.
       mm.add(MQ.reduced, () => {
-        const fade = { duration: FADE_DURATION, ease: "power1.inOut" };
-        const tl = gsap
-          .timeline({ delay: FADE_HOLD })
-          .to(grid, { opacity: 1, ...fade }, 0)
-          .to([names, loader], { opacity: 0, ...fade }, 0);
-        // Once the names are fully faded, switch them to the title state
-        // and fade them back in.
-        toTitleState(tl, FADE_DURATION).to(names, { opacity: 1, ...fade }, FADE_DURATION);
+        const fade = { delay: FADE_HOLD, duration: FADE_DURATION, ease: "power1.inOut" };
+        gsap.to(grid, { opacity: 1, ...fade });
+        gsap.to([names, loader], { opacity: 0, ...fade });
       });
 
       // mm.revert() kills the timelines and un-splits the text. useGSAP

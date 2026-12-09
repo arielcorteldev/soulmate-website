@@ -5,24 +5,24 @@
  * both and runs the timeline; everything in this file is server HTML.
  *
  *   ┌──────────────────────────────┐
- *   │ cover (z-10, transparent)    │ ← ON TOP: only text, no background
+ *   │ photo grid (OvertureGrid)    │ ← ON TOP: each plate clipped to
+ *   │ ▯ ▯ ▯ / ▯ ▯ ▯ ▯ ▯ ▯          │   nothing at first; beat ③ unmasks
+ *   ├──────────────────────────────┤   them, and the grid is the end state
+ *   │ cover (names + loader)       │
  *   │        Ariel & Ivana         │ ← beat ①: letters rise
  *   │        ───────────           │ ← beat ②: hairline fills…
  *   │        013 plates            │   …while the count runs 000 → 013
  *   ├──────────────────────────────┤
- *   │ photo grid (OvertureGrid)    │ ← each plate clipped to nothing at
- *   │ ▢   ▭    ▯   ▢               │   first; beat ③ unmasks them
- *   ├──────────────────────────────┤
- *   │ section background: ink      │ ← the "wall" between the plates
+ *   │ section background: ink      │ ← the lines between the plates
  *   └──────────────────────────────┘
  *
- * The cover sits ABOVE the grid so the names can return as the title over
- * it (beat ④). That only works because the cover has no background of its
- * own: the ink comes from the <section>, underneath everything, so the
- * cover never hides a plate. The grid leaves its middle rows empty, so the
- * names always land on clean ink.
+ * The names are a prelude: they fade out as the grid arrives and don't
+ * come back. So the grid simply paints above them (it comes later in the
+ * HTML; no z-index needed). The cover has no background of its own: the
+ * ink comes from the <section>, underneath everything, and shows through
+ * the gutters of the grid as the lines between plates.
  *
- * The grid's layout (slots, scatter, portrait vs landscape) lives in
+ * The grid's layout (12 plates, 3:4 cells, portrait vs landscape) lives in
  * OvertureGrid.tsx. Its photos are in the HTML from the start, so they're
  * already loaded by the time beat ③ reveals them. It doesn't use RoomSection: that shell is a
  * padded catalogue page with a marker and heading, and this room is
@@ -58,10 +58,9 @@ export function OvertureRoom({ room, overture, plateCount }: OvertureRoomProps) 
     >
       <OvertureIntro>
         {/* The cover: names and loader stacked in a centred column, filling
-            the section. z-10 lifts it above the grid (which comes later in
-            the HTML and would otherwise paint on top). No bg-ink: the
-            section's ink shows through, so the cover never hides a plate. */}
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4">
+            the section, under the grid. No bg-ink of its own: the section
+            provides the ink. */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
           {/* The page's only <h1>: the names are the title of the archive.
               - whitespace-nowrap + a vw-based size keep "Ariel & Ivana" on
                 ONE line at every width. The intro splits it into lines, and
@@ -114,7 +113,8 @@ export function OvertureRoom({ room, overture, plateCount }: OvertureRoomProps) 
           </div>
         </div>
 
-        {/* The photo grid, under the cover, filling the screen.
+        {/* The photo grid, above the cover (later in the HTML = painted on
+            top), filling the screen.
             Hidden in CSS (not JavaScript), so it never flashes on screen
             before the intro has loaded, in one of two ways:
               - motion allowed: each PLATE carries its own starting clip
