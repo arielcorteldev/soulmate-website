@@ -64,8 +64,8 @@ export interface OverturePlate {
   /** Stable unique slug. Used as the React key. */
   id: string;
   /**
-   * A static import, so Next.js knows width/height at build time. The grid
-   * uses that ratio to size the photo uncropped inside its slot.
+   * A static import, so Next.js knows width/height at build time and can
+   * make the blur placeholder. The grid crops it to a 3:4 cell.
    */
   image: StaticImageData;
   /** Screen-reader description. Never shown, like all alt text. */
@@ -88,9 +88,9 @@ export interface Overture {
    */
   names: [string, string];
   /**
-   * The opening grid, in slot order: the first photo takes the grid's
-   * first slot, and so on. The layout has 12 slots and is designed for
-   * 8–12 photos; extras beyond 12 aren't shown (see OvertureGrid.tsx).
+   * The opening contact sheet: exactly 12 photos, in reading order (left
+   * to right, top to bottom). Each is cropped to a 3:4 cell. Extras beyond
+   * 12 aren't shown, and fewer leave holes (see OvertureGrid.tsx).
    */
   plates: OverturePlate[];
 }

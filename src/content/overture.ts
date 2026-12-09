@@ -6,12 +6,13 @@
  * This file holds only the data; the layout lives in OvertureGrid.tsx and
  * the animation in OvertureIntro.tsx.
  *
- * To set the grid photos (8–12 of them):
- *   1. Drop the files in src/assets/overture/. Each is shown small (at most
- *      about half a phone screen wide), so ≥1280px on the long edge is plenty.
- *   2. Import each one below, and list them in `plates` in the order you
- *      want them to fill the slots (slot order is in OvertureGrid.tsx; the
- *      first few are spread around the screen so any count looks balanced).
+ * To set the grid photos (exactly 12):
+ *   1. Drop the files in src/assets/overture/. Each is shown small (about a
+ *      third of a phone screen wide), so ≥1280px on the long edge is plenty.
+ *      Every photo is CROPPED to a 3:4 portrait cell, keeping the middle,
+ *      so pick photos whose subject sits near the centre.
+ *   2. Import each one below, and list them in `plates` in reading order:
+ *      left to right, top to bottom (3 per row on a phone, 6 on desktop).
  *   3. Give each an `alt`.
  */
 import type { Overture } from "./types";
@@ -32,11 +33,13 @@ import lechonTogether from "@/assets/plates/lechon-together.jpeg";
 import makdoDate from "@/assets/plates/makdo-date.jpeg";
 import mangInasalDate from "@/assets/plates/mang-inasal-date.jpeg";
 import pedalingDate from "@/assets/plates/pedaling-date.jpeg";
+import shakeysDate from "@/assets/plates/shakeys-date.jpeg";
+import spysDate from "@/assets/plates/spys-date.jpeg";
 
 export const overture: Overture = {
   // Display order: Ariel first, then Ivana.
   names: ["Ariel", "Ivana"],
-  // 10 placeholders, the middle of the 8–12 range, to test a typical count.
+  // 12 placeholders: the grid's exact size (3×4 on a phone, 6×2 on desktop).
   plates: [
     { id: "placeholder-1", image: beach, alt: "[Overture photo 1 alt]" },
     { id: "placeholder-2", image: firstLaasin, alt: "[Overture photo 2 alt]" },
@@ -48,5 +51,7 @@ export const overture: Overture = {
     { id: "placeholder-8", image: makdoDate, alt: "[Overture photo 8 alt]" },
     { id: "placeholder-9", image: mangInasalDate, alt: "[Overture photo 9 alt]" },
     { id: "placeholder-10", image: pedalingDate, alt: "[Overture photo 10 alt]" },
+    { id: "placeholder-11", image: shakeysDate, alt: "[Overture photo 11 alt]" },
+    { id: "placeholder-12", image: spysDate, alt: "[Overture photo 12 alt]" },
   ],
 };
