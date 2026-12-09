@@ -14,8 +14,9 @@
  * Division of labour (same split as Room I):
  *   ElsewhereRoom (this file, Server Component): WHAT is shown. It decides
  *     each photo's slot, size and depth, rendered to HTML on the server.
- *   ElsewhereParallax (client, Step 2): HOW it moves. It reads `data-depth`
- *     and the reveal frames from this markup and animates them.
+ *   ElsewhereParallax (client component): HOW it moves. It reads
+ *     `data-depth`, the reveal frames and the backdrop line from this
+ *     markup and animates them.
  *
  * Depth and position are design choices, not facts about a photo, so they
  * live here and not in the selectors (the same rule as Room I's scatter).
@@ -24,6 +25,7 @@ import type { CSSProperties } from "react";
 import type { DisplayPlate, Room } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
 import { PlateImage } from "@/components/PlateImage";
+import { ElsewhereParallax } from "@/components/rooms/ElsewhereParallax";
 
 interface ElsewhereRoomProps {
   room: Room;
@@ -178,12 +180,15 @@ export function ElsewhereRoom({ room, plates, places }: ElsewhereRoomProps) {
         // instead of stopping at the text column.
         //
         // overflow-x-clip: the line is far wider than the screen (and will
-        // drift sideways in Step 2). `clip` cuts it off at the edges without
+        // drift sideways in ElsewhereParallax). `clip` cuts it off at the edges without
         // creating a scroll container. `overflow-x: hidden` would, and that
         // forces overflow-y to scroll too, which breaks ScrollTrigger and
         // could clip the parallax. This keeps the "no horizontal overflow,
         // ever" rule.
-        <div className="relative -mx-4 mt-16 overflow-x-clip md:-mx-20 md:mt-24">
+        //
+        // ElsewhereParallax renders this wrapper div and animates what's
+        // inside it; everything below is still rendered here, on the server.
+        <ElsewhereParallax className="relative -mx-4 mt-16 overflow-x-clip md:-mx-20 md:mt-24">
           {/* The backdrop line. Decorative, so hidden from screen readers
               (aria-hidden); they get the same names from the sr-only text
               below instead, read once, without the separators.
@@ -191,7 +196,7 @@ export function ElsewhereRoom({ room, plates, places }: ElsewhereRoomProps) {
               - text-paper-line: a whisper of grey on paper. It's texture,
                 not reading text, so it doesn't need AA contrast.
               - whitespace-nowrap: one unbroken line, however long.
-              - data-elsewhere-backdrop: the hook Step 2 drifts sideways. */}
+              - data-elsewhere-backdrop: the hook ElsewhereParallax drifts sideways. */}
           <p
             aria-hidden="true"
             data-elsewhere-backdrop
@@ -213,7 +218,7 @@ export function ElsewhereRoom({ room, plates, places }: ElsewhereRoomProps) {
                   //   - self-start: hug the top of the slot rather than
                   //     stretch, so the photo keeps its own height.
                   //   - relative: z-index only applies to positioned items.
-                  //   - data-depth: Step 2 moves this element at its
+                  //   - data-depth: ElsewhereParallax moves this element at its
                   //     depth's parallax speed.
                   <div
                     key={plate.id}
@@ -221,11 +226,19 @@ export function ElsewhereRoom({ room, plates, places }: ElsewhereRoomProps) {
                     style={placementVars(plate, index)}
                     className={`relative self-start [grid-column:var(--col)/span_var(--span)] [grid-row:var(--row)/span_var(--rows)] md:[grid-column:var(--md-col)/span_var(--md-span)] md:[grid-row:var(--md-row)/span_var(--md-rows)] ${DEPTH_Z[depth]}`}
                   >
-                    {/* Inner frame: Step 2 uncovers this with a clip-path
-                        mask. It's a separate element so the reveal (clip)
-                        and the parallax (transform on the outer frame)
-                        never fight over the same element's styles. */}
-                    <div data-elsewhere-reveal>
+                    {/* Inner frame: ElsewhereParallax uncovers this with a
+                        clip-path mask. It's a separate element so the reveal
+                        (clip) and the parallax (transform on the outer
+                        frame) never fight over the same element's styles.
+
+                        motion-safe:[clip-path:inset(100%_0_0_0)] is the
+                        CLOSED mask, already in the server HTML, so the photo
+                        never flashes on screen before the JS opens it (same
+                        pattern as the Overture grid). motion-safe: means it
+                        only applies when Reduce Motion is off, so a
+                        reduced-motion visitor never gets a hidden photo
+                        that nothing will open. */}
+                    <div data-elsewhere-reveal className="motion-safe:[clip-path:inset(100%_0_0_0)]">
                       <PlateImage plate={plate} sizes={sizesFor(index)} className="h-auto w-full" />
                     </div>
                   </div>
@@ -233,7 +246,7 @@ export function ElsewhereRoom({ room, plates, places }: ElsewhereRoomProps) {
               })}
             </div>
           </div>
-        </div>
+        </ElsewhereParallax>
       )}
     </RoomSection>
   );
