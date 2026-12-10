@@ -98,7 +98,7 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Elsewhere photos: 19 real photos with alt text, in final order
 - [x] Elsewhere place names: Bantayan, San Joaquin, Cebu City
 - [x] Moving Pictures: hero auto-expand, Night fade, later-clip reveals, one-at-a-time playback with tap for sound; Reduce Motion is tap to play (`MovingPicturesRoom.tsx`, `MovingPicturesExpand.tsx`, `MovingPicturesPlayer.tsx`)
-- [ ] Moving Pictures clips: real clips and posters for all 5+, with alt text (3 so far, alt text still `[bracketed]`)
+- [x] Moving Pictures clips: 6 clips with posters and alt text, in final order (boat is the one landscape clip)
 - [ ] Remaining rooms: Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)
