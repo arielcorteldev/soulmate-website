@@ -26,19 +26,27 @@
 import type { MovingPicture } from "./types";
 
 // Poster imports, in display order.
+// boat is the one LANDSCAPE clip (1280×720). Nothing to set here: the
+// selector reads that off this poster, and the room shows it full width
+// (with Night above and below on a vertical phone screen).
+import boatPoster from "@/assets/posters/boat.jpg";
 import kfcPoster from "@/assets/posters/kfc.jpg";
 import chowkingPoster from "@/assets/posters/chowking.jpg";
 import ukayUkayPoster from "@/assets/posters/ukay-ukay.jpg";
 import gerrysDatePoster from "@/assets/posters/gerrys-date.jpg";
 import mcdonaldsPoster from "@/assets/posters/mcdonalds.jpg";
-// boat is the one LANDSCAPE clip (1280×720). Nothing to set here: the
-// selector reads that off this poster, and the room shows it full width
-// with Night above and below instead of filling a vertical screen.
-import boatPoster from "@/assets/posters/boat.jpg";
 
 export const movingPictures: MovingPicture[] = [
   {
-    // First = the hero: the clip that expands to full-bleed.
+    // First = the hero: the clip that expands to full-bleed. A landscape
+    // clip on purpose: on a wide desktop screen it opens to (nearly) the
+    // whole screen, where a vertical hero would stop at a centred column.
+    id: "boat",
+    src: "/videos/boat.mp4",
+    poster: boatPoster,
+    alt: "Chilling at the boat",
+  },
+  {
     id: "kfc",
     src: "/videos/kfc.mp4",
     poster: kfcPoster,
@@ -67,11 +75,5 @@ export const movingPictures: MovingPicture[] = [
     src: "/videos/mcdonalds.mp4",
     poster: mcdonaldsPoster,
     alt: "Breakfast at McDonald's",
-  },
-  {
-    id: "boat",
-    src: "/videos/boat.mp4",
-    poster: boatPoster,
-    alt: "Chilling at the boat",
   },
 ];
