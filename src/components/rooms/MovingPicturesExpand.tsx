@@ -38,6 +38,10 @@
  *    video never scales or moves, it's uncovered ("reveal, don't fly").
  *    The pin is the room's one move: nothing else animates inside it.
  *
+ * 3. LATER CLIPS UNMASK: every clip after the hero opens once as it
+ *    enters, like a blind being raised (the same reveal as Room II's
+ *    photos). One move per screen: each clip has its own screen.
+ *
  * Same behaviour on desktop and iPhone, so ONE branch: MQ.motion (any
  * device, motion allowed). A one-screen pin is within the mobile rule
  * (pins last at most one screen). Reduce Motion gets no branch at all:
@@ -50,11 +54,12 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { MQ } from "@/lib/motion";
 
 /**
- * How small the hero starts: the % cropped off EACH side. 28% leaves a
- * window 44% of the frame's width and height (100 − 2 × 28). Tune after
- * viewing on the iPhone.
+ * How small the hero starts: the % cropped off EACH side. 34% leaves a
+ * window 32% of the frame's width and height (100 − 2 × 34). Tuned down
+ * from 28% (a 44% window) after viewing on the iPhone: smaller start,
+ * more dramatic open.
  */
-const HERO_START_INSET = 28;
+const HERO_START_INSET = 34;
 
 /** Scrub lag for the expand, in seconds. Same "slow and heavy" feel as Room I. */
 const SCRUB_LAG = 1;
@@ -161,6 +166,30 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
             },
           },
         );
+      });
+
+      /* ---------------- 3. Later clips unmask ---------------- */
+      // Its own matchMedia branch, outside the hero's: the hero section
+      // above returns early when there are no clips, and this must not
+      // depend on that. Same query, so it runs and reverts together.
+      mm.add(MQ.motion, () => {
+        gsap.utils.toArray<HTMLElement>("[data-clip-reveal]").forEach((frame) => {
+          // The closed mask (inset 100% from the top) is already in the
+          // HTML; opening the top inset to 0 uncovers the clip downwards.
+          // Nothing moves: the clip is uncovered where it hangs.
+          gsap.to(frame, {
+            clipPath: "inset(0% 0% 0% 0%)",
+            // duration + ease from lib/gsap.ts defaults (1.4s, expo.out).
+            scrollTrigger: {
+              trigger: frame,
+              // A little above the bottom edge, so she sees it happen.
+              start: "top 85%",
+              // Plays the first time only. Scrolling back up doesn't
+              // re-hide a clip she has already seen.
+              once: true,
+            },
+          });
+        });
       });
 
       return () => mm.revert();

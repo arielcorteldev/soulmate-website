@@ -117,9 +117,22 @@ export function MovingPicturesRoom({ room, clips }: MovingPicturesRoomProps) {
                 data-hero-stage={index === 0 ? "" : undefined}
                 className="h-screen-stable flex items-center justify-center"
               >
+                {/*
+                  The frame. The hero's is opened by the pin (data-hero-frame);
+                  every LATER clip unmasks once as it enters (data-clip-reveal).
+
+                  motion-safe:[clip-path:inset(100%_0_0_0)] is that later
+                  clips' CLOSED mask, already in the server HTML so no clip
+                  flashes before the JS opens it: the same pattern as Room
+                  II's photos. motion-safe: means Reduce Motion visitors
+                  never get a hidden clip that nothing will open.
+                */}
                 <div
                   data-hero-frame={index === 0 ? "" : undefined}
-                  className={`relative overflow-hidden ${FRAME_CLASSES[clip.orientation]}`}
+                  data-clip-reveal={index === 0 ? undefined : ""}
+                  className={`relative overflow-hidden ${FRAME_CLASSES[clip.orientation]} ${
+                    index === 0 ? "" : "motion-safe:[clip-path:inset(100%_0_0_0)]"
+                  }`}
                   // The clip's own shape, from the poster's real pixels. Only
                   // takes effect where one side is left free (desktop, or a
                   // landscape clip); see FRAME_CLASSES.

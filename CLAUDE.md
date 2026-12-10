@@ -29,7 +29,7 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
   - 00 Overture: our names assemble letter by letter, then a plate-count loader runs. As the names and hairline fade out, a contact sheet of exactly 12 photos unmasks plate by plate, rippling out from the centre. The cells are 3:4, each photo is cropped to fill its cell, and the cells are separated by 6px ink lines: 3×4 on portrait screens, 6×2 on landscape. The sheet is centred and sized to fit one screen. The names don't return; the grid is the end state. The photos are Overture-only (`src/content/overture.ts`, files in `src/assets/overture/`), separate from the plates and the plate count.
   - I At the Table (food): a long row of mixed-size plates at scattered heights. Desktop: the row pins and scrubs sideways as you scroll down. iPhone: no pin; the row drifts in from the right as it scrolls into view, then she swipes sideways.
   - II Elsewhere (travel): one layered collage (not one scene per trip). Photos overlap at 3 parallax depths (back, mid, front) and unmask once as they enter. All place names sit on one huge italic serif line behind the collage that drifts left as the photos rise. The names live in `src/content/elsewhere.ts`. Photo slots and depths are hand-tuned in `SLOTS` (`ElsewhereRoom.tsx`), and the motion lives in `ElsewhereParallax.tsx`.
-  - Interlude, Moving Pictures: the background turns Night, and a small frame expands to full-bleed video via clip-path. Muted autoplay; tap for sound.
+  - Interlude, Moving Pictures: a stack of clips (`src/content/movingPictures.ts`, array order = display order), one screen each with a band of Night between them. As the room arrives, the page background fades paper → Night, then back to paper as the room leaves. The fade animates `<body>`, because `layout.tsx` gives the body `bg-paper` and the body paints over `<html>`. The first clip is the hero: its stage pins for one screen while its clip-path opens from a small window (`HERO_START_INSET`) to full-bleed. Later clips unmask once as they enter, like Room II's photos (`MovingPicturesExpand.tsx`). Playback is one controller (`MovingPicturesPlayer.tsx`): only the clip on screen plays, muted, with one sticky "Tap for sound" button for the whole room; leaving the room pauses and re-mutes everything. Each clip's orientation is read off its poster by `getMovingPictures()`, so a poster must keep its clip's exact shape. On desktop a vertical clip is full height and centred on Night; on phones it fills the screen.
   - III Ordinary Days: a photo-only layout, to be designed when we build this room. (It used to be a title index, which was dropped when photos lost their text.)
   - IV Letters: one letter pinned per screen; words go from graphite to ink as you scroll.
   - Coda, The Wall: a drag-anywhere wall of every plate (garcy style); tap a plate to open the photo full-size. The page ends with the archive left open.
@@ -46,8 +46,10 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
   - Exception: in pinned rooms the pin is the only move, so there's no mask (see the next rule).
   - Exception: Room I's row drifts in from the right on iPhone (`TOUCH_DRIFT` in `TableTrack.tsx`).
 - **One move per screen.** If a section pins, nothing else animates inside it.
+- **Never pin a child of a flex container.** GSAP silently turns off pin spacing when the pinned element's parent is `display: flex`, so the content below scrolls over the pin. Use a block parent with margins (e.g. `space-y-*`) instead.
 - **Slow and heavy.** Default ease is `expo.out` at 1.2–1.6s (set in `lib/gsap.ts`); the CSS twin is `ease-archive`. Lenis lerp is 0.08.
 - **Reduced motion** gets the same rooms, static. Check with `gsap.matchMedia()` and the shared `MQ` queries in `lib/motion.ts`.
+  - Exception: Moving Pictures never autoplays. The sound button becomes "Tap to play" / "Pause", and a tapped clip plays with sound (`MovingPicturesPlayer.tsx`).
   - Exception: the Overture crossfades. The names and plate count hold, then fade out as the grid fades in (opacity only, nothing moves), so the names are never skipped (`OvertureIntro.tsx`).
   - The Overture's names fade with `opacity`, never `autoAlpha`. Visibility hidden would drop the `<h1>` (the section's label) from the accessibility tree.
 
@@ -95,6 +97,8 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Room II, Elsewhere: layered collage, 3-depth parallax, mask reveal, drifting place-name line; Reduce Motion is static (`ElsewhereRoom.tsx`, `ElsewhereParallax.tsx`)
 - [x] Elsewhere photos: 19 real photos with alt text, in final order
 - [x] Elsewhere place names: Bantayan, San Joaquin, Cebu City
-- [ ] Remaining rooms: Moving Pictures, Ordinary Days, Letters, The Wall
+- [x] Moving Pictures: hero pin + expand, Night fade, later-clip reveals, one-at-a-time playback with tap for sound; Reduce Motion is tap to play (`MovingPicturesRoom.tsx`, `MovingPicturesExpand.tsx`, `MovingPicturesPlayer.tsx`)
+- [ ] Moving Pictures clips: real clips and posters for all 5+, with alt text (3 so far, alt text still `[bracketed]`)
+- [ ] Remaining rooms: Ordinary Days, Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)

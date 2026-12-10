@@ -23,6 +23,12 @@
  *                                ▲
  *   button ── sound on/off ──────┘  (the playing clip picks up the state)
  *
+ * Reduce Motion: clips NEVER autoplay. A looping video that starts on its
+ * own and can't be paused fails accessibility (WCAG 2.2.2), and someone
+ * who asked their phone for less motion shouldn't get moving pictures
+ * uninvited. The same one button becomes "Tap to play" / "Pause" for the
+ * clip on screen, and a tapped clip plays with sound (she chose it).
+ *
  * IntersectionObserver instead of scroll listeners: the browser does the
  * geometry off the main thread and only calls us when something CROSSES a
  * threshold. It works the same with Lenis (desktop) and native iOS scroll,
@@ -30,7 +36,33 @@
  */
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { MQ } from "@/lib/motion";
+
+/* ------------------------------------------------------------------ */
+/* Reduce Motion, read live                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The OS "Reduce Motion" setting, as React state that updates when she
+ * flips it. useSyncExternalStore is React's built-in way to read a value
+ * that lives OUTSIDE React (here, a media query) and re-render when it
+ * changes, without the useState + useEffect dance (which renders once
+ * with the wrong value first).
+ *
+ * The server has no screen to ask, so getServerSnapshot says "false"
+ * (motion allowed); the browser then corrects it while hydrating.
+ */
+function subscribeReduced(onChange: () => void) {
+  const query = window.matchMedia(MQ.reduced);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const isReduced = () => window.matchMedia(MQ.reduced).matches;
+
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(subscribeReduced, isReduced, () => false);
+}
 
 /**
  * Start one clip, with or without sound, and handle the browser saying no.
@@ -80,6 +112,10 @@ export function MovingPicturesPlayer({ children }: { children: ReactNode }) {
   /** The clip that's currently ≥ 50% on screen (null between clips). */
   const visibleRef = useRef<HTMLVideoElement | null>(null);
 
+  /** For the button: is any clip playing right now? (Reduce Motion label.) */
+  const [playing, setPlaying] = useState(false);
+  const reduced = usePrefersReducedMotion();
+
   /** Turn sound off everywhere in our state: ref and button together. */
   const resetSound = useCallback(() => {
     soundOnRef.current = false;
@@ -103,6 +139,15 @@ export function MovingPicturesPlayer({ children }: { children: ReactNode }) {
       (event.currentTarget as HTMLVideoElement).dataset.playing = "";
     };
     for (const video of videos) video.addEventListener("playing", onFirstFrame, { once: true });
+
+    // Keep `playing` honest by listening to the videos themselves, not by
+    // guessing from our own calls: play() can be refused, and a clip can
+    // be paused by the observers, the button, or the browser.
+    const syncPlaying = () => setPlaying(videos.some((video) => !video.paused));
+    for (const video of videos) {
+      video.addEventListener("play", syncPlaying);
+      video.addEventListener("pause", syncPlaying);
+    }
 
     // 1. Warm up: rootMargin "100% 0px" grows the viewport by one screen
     //    above and below, so this fires a screen before a clip appears.
@@ -129,7 +174,11 @@ export function MovingPicturesPlayer({ children }: { children: ReactNode }) {
           const video = entry.target as HTMLVideoElement;
           if (entry.intersectionRatio >= 0.5) {
             visibleRef.current = video;
-            playClip(video, soundOnRef.current, resetSound);
+            // Reduce Motion: just remember which clip is on screen, so the
+            // button knows what to play. Never start it on our own.
+            // Checked live (not once at mount) so flipping the setting
+            // takes effect at the very next clip.
+            if (!isReduced()) playClip(video, soundOnRef.current, resetSound);
           } else {
             if (visibleRef.current === video) visibleRef.current = null;
             video.pause();
@@ -166,7 +215,11 @@ export function MovingPicturesPlayer({ children }: { children: ReactNode }) {
       warmUp.disconnect();
       visibility.disconnect();
       room.disconnect();
-      for (const video of videos) video.removeEventListener("playing", onFirstFrame);
+      for (const video of videos) {
+        video.removeEventListener("playing", onFirstFrame);
+        video.removeEventListener("play", syncPlaying);
+        video.removeEventListener("pause", syncPlaying);
+      }
     };
   }, [resetSound]);
 
@@ -178,6 +231,21 @@ export function MovingPicturesPlayer({ children }: { children: ReactNode }) {
    * a clip that Low Power Mode had blocked.
    */
   const toggleSound = () => {
+    // Reduce Motion: the button is play/pause for the clip on screen.
+    if (isReduced()) {
+      const video = visibleRef.current;
+      if (!video) return;
+      if (video.paused) {
+        // A real tap, so sound is allowed: she chose to watch it.
+        soundOnRef.current = true;
+        setSoundOn(true);
+        playClip(video, true, resetSound);
+      } else {
+        video.pause();
+      }
+      return;
+    }
+
     const next = !soundOnRef.current;
     soundOnRef.current = next;
     setSoundOn(next);
@@ -210,7 +278,7 @@ export function MovingPicturesPlayer({ children }: { children: ReactNode }) {
           // frame of video, bright or dark.
           className="label inline-flex min-h-11 items-center bg-night/70 px-4 text-paper backdrop-blur-sm"
         >
-          {soundOn ? "Sound on" : "Tap for sound"}
+          {reduced ? (playing ? "Pause" : "Tap to play") : soundOn ? "Sound on" : "Tap for sound"}
         </button>
       </div>
 
