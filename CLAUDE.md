@@ -55,11 +55,12 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 
 ## Mobile rules (iPhone is the primary device)
 
+- **Same experience, translated to touch.** The phone gets the same choreography and interactions as desktop, never a reduced version. A hover effect becomes press-and-hold rather than being dropped; a scroll-driven move stays scroll-driven.
 - Lenis is OFF on touch; use native iOS momentum.
 - Pins last at most one screen. Horizontal scrubs become CSS scroll-snap swipe carousels with the next item peeking.
 - Parallax runs at about 40% strength (`PARALLAX_STRENGTH`).
 - Hover interactions become tap-to-expand, with tap targets of at least 44px.
-  - Exception: the Overture grid is look-only on touch. On desktop, hovering a plate zooms it to 105% inside its cell and dims the other plates to 35% (`OvertureGrid.tsx`). Both are gated by `@media (hover: hover)`, so touch screens get neither and there's nothing to tap.
+  - Exception: the Overture grid uses press-and-hold, not tap. On desktop, hovering a plate zooms it to 105% inside its cell and dims the other plates to 35% (gated by `@media (hover: hover)`, `OvertureGrid.tsx`). On touch, holding a plate for 150ms zooms it to 110% and dims the others to 35%; lifting the finger settles it back, and starting a scroll cancels it (`OverturePress.tsx` sets `data-pressed` on the held cell). The iOS long-press callout is turned off on the sheet.
 - Use `svh` units (`.h-screen-stable`), never `100vh`. `ScrollTrigger.config({ ignoreMobileResize: true })` is already set.
 - No horizontal overflow, ever.
 - Vertical (9:16) videos stay vertical and full-bleed on phones. Show the poster first and lazy-load the video.
@@ -94,6 +95,7 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Room I, At the Table: static layout + scatter, desktop pin/scrub, iPhone drift-in (`TableTrack.tsx`)
 - [x] Overture: names assemble, plate-count loader, 12-plate contact sheet with a centre-out cascade; Reduce Motion crossfade (`OvertureRoom.tsx`, `OvertureGrid.tsx`, `OvertureIntro.tsx`)
 - [x] Overture photos: 12 real photos with alt text, in final order
+- [x] Overture press-and-hold on touch: the phone twin of the desktop hover spotlight (`OverturePress.tsx`)
 - [x] Room II, Elsewhere: layered collage, 3-depth parallax, mask reveal, drifting place-name line; Reduce Motion is static (`ElsewhereRoom.tsx`, `ElsewhereParallax.tsx`)
 - [x] Elsewhere photos: 19 real photos with alt text, in final order
 - [x] Elsewhere place names: Bantayan, San Joaquin, Cebu City

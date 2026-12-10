@@ -1,9 +1,11 @@
 /**
  * OvertureGrid.tsx — the Overture's contact sheet (Server Component).
  *
- * A still, one-screen grid of 12 equal plates: no scroll, no drag, nothing
- * to tap. OvertureRoom layers it over the section's ink, and OvertureIntro
- * reveals it plate by plate as beat ③.
+ * A still, one-screen grid of 12 equal plates: no scroll, no drag. On
+ * desktop, hovering a plate leans it closer and dims the rest; on touch,
+ * pressing and holding one does the same (OverturePress). OvertureRoom
+ * layers it over the section's ink, and OvertureIntro reveals it plate by
+ * plate as beat ③.
  *
  * THE SHAPE
  *
@@ -43,6 +45,7 @@
  */
 import Image from "next/image";
 import type { OverturePlate } from "@/content/types";
+import { OverturePress } from "@/components/rooms/OverturePress";
 
 /** Plates in the sheet: fills 3×4 (portrait) and 6×2 (landscape) exactly. */
 const GRID_SIZE = 12;
@@ -84,73 +87,90 @@ export function OvertureGrid({ plates }: { plates: OverturePlate[] }) {
             group-hover, resting the mouse in a 6px gutter would dim all 12
             with nothing in focus. Here, between cells, nothing matches and
             everything is full strength. [@media(hover:hover)] keeps it off
-            touch screens (look-only on her iPhone), like Tailwind's own
-            hover: variant does for the zoom on the image below. It's a fade,
-            not motion, so it stays on under Reduce Motion. */}
-      <div className="grid w-[min(100%,calc((100svh_-_2rem)*9/16))] grid-cols-3 gap-1.5 p-1.5 landscape:w-[min(100%,calc((100svh_-_2rem)*9/4))] landscape:grid-cols-6 [@media(hover:hover)]:[&:has(>:hover)>:not(:hover)]:opacity-35">
-        {placed.map((plate) => (
-          // One cell. Its 3:4 box comes from aspect-[3/4] and the column
-          // width. `relative` makes it the frame that the `fill` image
-          // below stretches across.
-          //
-          // The cell, not the <img>, is what beat ③ unmasks:
-          //   - data-overture-plate: the hook OvertureIntro uses.
-          //   - motion-safe:[clip-path:inset(100%_0_0_0)]: the starting
-          //     state, cut away from the top until nothing is left. The
-          //     intro animates it to inset(0) so it uncovers upward. It's
-          //     CSS, so the cell is hidden from the very first paint; it
-          //     must match PLATE_HIDDEN in OvertureIntro.tsx. Under Reduce
-          //     Motion there's no clip: the whole grid crossfades instead
-          //     (see OvertureRoom).
-          //   - overflow-hidden: belt and braces, so nothing of the image
-          //     ever pokes past its cell. It also crops the hover zoom.
-          //   - transition-opacity …: the spotlight's dim (set on the sheet
-          //     above) fades at the same slow, heavy pace as the zoom, in
-          //     both directions, so moving across the grid feels like one
-          //     light drifting rather than cells flickering.
-          <div
-            key={plate.id}
-            data-overture-plate
-            className="relative aspect-[3/4] overflow-hidden transition-opacity duration-[1400ms] ease-archive motion-safe:[clip-path:inset(100%_0_0_0)]"
-          >
-            {/* - fill + object-cover: the photo covers its whole cell and the
-                  overflow is cropped evenly from both sides (or top and
-                  bottom), keeping the middle.
-                - loading="eager": the plates are on the first screen, hidden
-                  only by a clip, so load them right away. They have ~3.6s
-                  (beats ① and ②) to arrive before beat ③ shows them.
-                - sizes: a cell is about a third of a phone's width, or a
-                  sixth of a landscape screen's. The browser picks a file
-                  from the srcset to match, instead of the full original. */}
-            <Image
-              src={plate.image}
-              alt={plate.alt}
-              fill
-              loading="eager"
-              placeholder="blur"
-              sizes="(orientation: landscape) 17vw, 34vw"
-              // Hover: a slow zoom INSIDE the cell. The photo scales to 105%
-              // but its cell (overflow-hidden, fixed 3:4) doesn't move, so
-              // the frame stays still and the photo drifts closer. Nothing
-              // flies, and the grid's lines never shift.
-              //   - transition-transform + duration-[1400ms] + ease-archive:
-              //     the "slow and heavy" motion rule (expo.out's CSS twin,
-              //     1.4s), both zooming in and settling back out.
-              //   - hover: Tailwind v4 wraps it in @media (hover: hover), so
-              //     touch screens never get it. That keeps the plates
-              //     look-only on her iPhone, with no "stuck" zoom after a tap.
-              //   - motion-safe: Reduce Motion users get no zoom at all.
-              className="object-cover transition-transform duration-[1400ms] ease-archive motion-safe:hover:scale-105"
-              // Which part of the photo object-cover keeps, from the
-              // content's focus point (default: the middle). An inline
-              // style, not a Tailwind class: Tailwind only generates classes
-              // it finds spelled out in the source, so a class built from
-              // data at runtime (object-[80%_50%]) would have no CSS.
-              style={{ objectPosition: plate.focus ?? "50% 50%" }}
-            />
-          </div>
-        ))}
-      </div>
+            touch screens, where a tapped cell would stay "hovered" after
+            the finger lifts. It's a fade, not motion, so it stays on under
+            Reduce Motion.
+          - The PRESS SPOTLIGHT (the touch twin): the same selector, keyed
+            on [data-pressed] instead of :hover. OverturePress (wrapped
+            around this sheet) sets that attribute on a cell while her
+            finger holds it, and removes it on release or scroll. No hover
+            gate needed: only a finger ever sets it.
+          - select-none + [-webkit-touch-callout:none]: a long press on iOS
+            would otherwise select text or pop the image "Save / Share"
+            sheet over the photo she's holding. */}
+      <OverturePress>
+        <div className="grid w-[min(100%,calc((100svh_-_2rem)*9/16))] grid-cols-3 gap-1.5 p-1.5 select-none [-webkit-touch-callout:none] landscape:w-[min(100%,calc((100svh_-_2rem)*9/4))] landscape:grid-cols-6 [@media(hover:hover)]:[&:has(>:hover)>:not(:hover)]:opacity-35 [&:has(>[data-pressed])>:not([data-pressed])]:opacity-35">
+          {placed.map((plate) => (
+            // One cell. Its 3:4 box comes from aspect-[3/4] and the column
+            // width. `relative` makes it the frame that the `fill` image
+            // below stretches across.
+            //
+            // The cell, not the <img>, is what beat ③ unmasks:
+            //   - data-overture-plate: the hook OvertureIntro uses.
+            //   - motion-safe:[clip-path:inset(100%_0_0_0)]: the starting
+            //     state, cut away from the top until nothing is left. The
+            //     intro animates it to inset(0) so it uncovers upward. It's
+            //     CSS, so the cell is hidden from the very first paint; it
+            //     must match PLATE_HIDDEN in OvertureIntro.tsx. Under Reduce
+            //     Motion there's no clip: the whole grid crossfades instead
+            //     (see OvertureRoom).
+            //   - overflow-hidden: belt and braces, so nothing of the image
+            //     ever pokes past its cell. It also crops the hover zoom.
+            //   - transition-opacity …: the spotlight's dim (set on the sheet
+            //     above) fades at the same slow, heavy pace as the zoom, in
+            //     both directions, so moving across the grid feels like one
+            //     light drifting rather than cells flickering.
+            <div
+              key={plate.id}
+              data-overture-plate
+              className="relative aspect-[3/4] overflow-hidden transition-opacity duration-[1400ms] ease-archive motion-safe:[clip-path:inset(100%_0_0_0)]"
+            >
+              {/* - fill + object-cover: the photo covers its whole cell and the
+                    overflow is cropped evenly from both sides (or top and
+                    bottom), keeping the middle.
+                  - loading="eager": the plates are on the first screen, hidden
+                    only by a clip, so load them right away. They have ~3.6s
+                    (beats ① and ②) to arrive before beat ③ shows them.
+                  - sizes: a cell is about a third of a phone's width, or a
+                    sixth of a landscape screen's. The browser picks a file
+                    from the srcset to match, instead of the full original. */}
+              <Image
+                src={plate.image}
+                alt={plate.alt}
+                fill
+                loading="eager"
+                placeholder="blur"
+                sizes="(orientation: landscape) 17vw, 34vw"
+                // Hover: a slow zoom INSIDE the cell. The photo scales to 105%
+                // but its cell (overflow-hidden, fixed 3:4) doesn't move, so
+                // the frame stays still and the photo drifts closer. Nothing
+                // flies, and the grid's lines never shift.
+                //   - transition-transform + duration-[1400ms] + ease-archive:
+                //     the "slow and heavy" motion rule (expo.out's CSS twin,
+                //     1.4s), both zooming in and settling back out.
+                //   - hover: Tailwind v4 wraps it in @media (hover: hover), so
+                //     touch screens never get it (no "stuck" zoom after a tap).
+                //   - [[data-pressed]_&]: the touch version. It compiles to
+                //     `[data-pressed] img`: this image, while its cell is being
+                //     held (OverturePress sets the attribute). 110%, not 105%:
+                //     a phone cell is only a third of the screen and sits under
+                //     her thumb, so the desktop amount barely reads there.
+                //     Same transition, so it leans in and settles back at the
+                //     same slow pace as the hover.
+                //   - motion-safe: Reduce Motion users get no zoom at all (the
+                //     dim on the sheet still works, for hover and press alike).
+                className="object-cover transition-transform duration-[1400ms] ease-archive motion-safe:hover:scale-105 motion-safe:[[data-pressed]_&]:scale-110"
+                // Which part of the photo object-cover keeps, from the
+                // content's focus point (default: the middle). An inline
+                // style, not a Tailwind class: Tailwind only generates classes
+                // it finds spelled out in the source, so a class built from
+                // data at runtime (object-[80%_50%]) would have no CSS.
+                style={{ objectPosition: plate.focus ?? "50% 50%" }}
+              />
+            </div>
+          ))}
+        </div>
+      </OverturePress>
     </div>
   );
 }
