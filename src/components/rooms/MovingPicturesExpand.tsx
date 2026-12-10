@@ -1,7 +1,7 @@
 /**
  * MovingPicturesExpand.tsx — the Interlude's scroll choreography.
  *
- * Two things, both scrubbed by scroll:
+ * Three things: a scroll-scrubbed fade, and two reveals that play once.
  *
  * 1. THE LIGHTS GO DOWN: the page background fades paper → Night as the
  *    room arrives, and Night → paper as it leaves.
@@ -21,30 +21,31 @@
  *    opaque paper body, invisible. Our inline style beats the class while
  *    motion runs, and matchMedia's revert hands it back to the class.
  *
- * 2. THE HERO EXPANDS: the first clip's stage pins for exactly one screen
- *    of scroll, and its frame's clip-path opens from a small window in
- *    the middle to the full frame:
+ * 2. THE HERO EXPANDS: the first clip scrolls in as a small window. Once
+ *    it's centred on screen, its frame's clip-path opens to the full
+ *    frame ON ITS OWN, in time rather than with scroll:
  *
  *      ┌─────────────┐      ┌─────────────┐
  *      │   ┌─────┐   │      │█████████████│
- *      │   │clip │   │ ───► │█████████████│   inset(28%) → inset(0%)
- *      │   └─────┘   │      │█████████████│
+ *      │   │clip │   │ ───► │█████████████│   inset(34%) → inset(0%)
+ *      │   └─────┘   │ 1.6s │█████████████│
  *      └─────────────┘      └─────────────┘
- *        pin starts            pin ends = full-bleed
+ *     hero centred           full-bleed
+ *
+ *    No pin: a pin only earns its place when scrolling DRIVES something.
+ *    With a timed expand it would just freeze her scroll for a screen.
  *
  *    A uniform inset (the same % on all four sides) shrinks the window
  *    to the frame's own shape, so the small frame is a miniature of the
  *    final picture (a tall one on a phone). clip-path only CROPS: the
  *    video never scales or moves, it's uncovered ("reveal, don't fly").
- *    The pin is the room's one move: nothing else animates inside it.
  *
  * 3. LATER CLIPS UNMASK: every clip after the hero opens once as it
  *    enters, like a blind being raised (the same reveal as Room II's
  *    photos). One move per screen: each clip has its own screen.
  *
  * Same behaviour on desktop and iPhone, so ONE branch: MQ.motion (any
- * device, motion allowed). A one-screen pin is within the mobile rule
- * (pins last at most one screen). Reduce Motion gets no branch at all:
+ * device, motion allowed). Reduce Motion gets no branch at all:
  * the static room from MovingPicturesRoom, hard Night edge, full frames.
  */
 "use client";
@@ -61,8 +62,12 @@ import { MQ } from "@/lib/motion";
  */
 const HERO_START_INSET = 34;
 
-/** Scrub lag for the expand, in seconds. Same "slow and heavy" feel as Room I. */
-const SCRUB_LAG = 1;
+/**
+ * How long the hero takes to open, in seconds. The top of the 1.2–1.6s
+ * "slow and heavy" range: it's the room's big moment, so it gets the
+ * longest landing. The ease is the default expo.out from lib/gsap.ts.
+ */
+const HERO_EXPAND_DURATION = 1.6;
 
 /**
  * The background fade has a little less lag: it's ambient, and trailing
@@ -145,24 +150,25 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
           // Both ends written out with all four values: GSAP interpolates
           // clip-path by matching numbers pairwise, so the two strings
           // need the same shape.
+          //
+          // A fromTo paints its START value as soon as it's created, so the
+          // hero scrolls in already small, and opens later.
           { clipPath: inset(HERO_START_INSET) },
           {
             clipPath: inset(0),
-            // Linear: scroll position IS the progress; the lag adds weight.
-            ease: "none",
+            // Timed, not scrubbed: the scroll position only decides WHEN it
+            // starts. Ease comes from the lib/gsap.ts default (expo.out):
+            // a quick opening that settles slowly into full-bleed.
+            duration: HERO_EXPAND_DURATION,
             scrollTrigger: {
               trigger: stage,
-              // Pin the moment the stage fills the screen…
-              start: "top top",
-              // …for exactly one screen of scroll (100% of the viewport),
-              // then let go at full-bleed and the page carries on.
-              end: "+=100%",
-              pin: true,
-              scrub: SCRUB_LAG,
-              // Pinning swaps the stage to position: fixed. anticipatePin
-              // applies that a hair early, so on fast scrolls the stage
-              // doesn't overshoot for a frame and snap back.
-              anticipatePin: 1,
+              // "In frame" = the stage's centre (where the small window
+              // sits) reaches the middle of the screen, so the whole
+              // opening happens in plain view, not half below the fold.
+              start: "center center",
+              // Plays once. Scrolling back up doesn't shrink it again,
+              // same as the later clips' reveals.
+              once: true,
             },
           },
         );
