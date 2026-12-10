@@ -6,15 +6,20 @@
  * 1. THE LIGHTS GO DOWN: the page background fades paper → Night as the
  *    room arrives, and Night → paper as it leaves.
  *
- *      Elsewhere ─────────┐ html bg: paper ──► night   (room top: bottom → 40%)
- *      Moving Pictures    │ section bg: transparent, so html shows through
- *      Ordinary Days ─────┘ html bg: night ──► paper   (room bottom: 60% → 20%)
+ *      Elsewhere ─────────┐ body bg: paper ──► night   (room top: bottom → 40%)
+ *      Moving Pictures    │ section bg: transparent, so body shows through
+ *      Ordinary Days ─────┘ body bg: night ──► paper   (room bottom: 60% → 20%)
  *
- *    We fade <html>, not the section, because only the html background
- *    covers the WHOLE screen: the tail of the room before (and the head
- *    of the room after) darken with it, so there's no hard edge. While
- *    this runs, the section's own bg-night is set transparent so it
- *    doesn't hide the fade.
+ *    We fade <body>, not the section, because the body background sits
+ *    behind EVERY room: the tail of the room before (and the head of the
+ *    room after) darken with it, so there's no hard edge. While this
+ *    runs, the section's own bg-night is set transparent so it doesn't
+ *    hide the fade.
+ *
+ *    Why body and not <html>: layout.tsx gives <body> `bg-paper`, and the
+ *    body paints ON TOP of html. Fading html would happen underneath an
+ *    opaque paper body, invisible. Our inline style beats the class while
+ *    motion runs, and matchMedia's revert hands it back to the class.
  *
  * 2. THE HERO EXPANDS: the first clip's stage pins for exactly one screen
  *    of scroll, and its frame's clip-path opens from a small window in
@@ -84,12 +89,12 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
       const mm = gsap.matchMedia();
 
       mm.add(MQ.motion, () => {
-        const html = document.documentElement;
+        const body = document.body;
         const paper = token("--color-paper", "#f2f1ed");
         const night = token("--color-night", "#0f0f0e");
 
         /* ---------------- 1. The lights go down ---------------- */
-        // Let the html fade show through the section. matchMedia records
+        // Let the body fade show through the section. matchMedia records
         // this and puts bg-night back if motion is switched off.
         gsap.set(section, { backgroundColor: "transparent" });
 
@@ -97,7 +102,7 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
         // of the screen to 40% from the top. The heading is paper-coloured,
         // so it emerges as the page darkens around it.
         gsap.fromTo(
-          html,
+          body,
           { backgroundColor: paper },
           {
             backgroundColor: night,
@@ -115,7 +120,7 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
         // Night over the whole page before she has scrolled at all. With
         // false, it stays silent until its own scroll range is reached.
         gsap.fromTo(
-          html,
+          body,
           { backgroundColor: night },
           {
             backgroundColor: paper,

@@ -94,12 +94,18 @@ export function MovingPicturesRoom({ room, clips }: MovingPicturesRoomProps) {
         exactly, so each stage spans the full screen width. Because it's
         an exact cancel, never more, it can't cause horizontal overflow.
 
-        gap-[12svh] leaves a band of Night between clips, so two full-bleed
-        videos never butt against each other and read as one picture.
+        space-y-[12svh] leaves a band of Night between clips, so two
+        full-bleed videos never butt against each other and read as one
+        picture.
+
+        It's a plain BLOCK with margins, deliberately not `flex flex-col
+        gap-…`: GSAP silently turns off pin spacing when a pinned element's
+        parent is display:flex. The hero stage is pinned, and without pin
+        spacing clip 2 scrolls straight over it before it can expand.
       */}
       <MovingPicturesExpand>
         <MovingPicturesPlayer>
-          <div className="-mx-4 mt-16 flex flex-col gap-[12svh] md:-mx-20 md:mt-24">
+          <div className="-mx-4 mt-16 space-y-[12svh] md:-mx-20 md:mt-24">
             {clips.map((clip, index) => (
               // The stage: exactly one screen tall (svh, so iOS's collapsing
               // toolbar never makes it jump), with the frame centred in it.
