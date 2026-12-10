@@ -1,0 +1,167 @@
+/**
+ * MovingPicturesExpand.tsx — the Interlude's scroll choreography.
+ *
+ * Two things, both scrubbed by scroll:
+ *
+ * 1. THE LIGHTS GO DOWN: the page background fades paper → Night as the
+ *    room arrives, and Night → paper as it leaves.
+ *
+ *      Elsewhere ─────────┐ html bg: paper ──► night   (room top: bottom → 40%)
+ *      Moving Pictures    │ section bg: transparent, so html shows through
+ *      Ordinary Days ─────┘ html bg: night ──► paper   (room bottom: 60% → 20%)
+ *
+ *    We fade <html>, not the section, because only the html background
+ *    covers the WHOLE screen: the tail of the room before (and the head
+ *    of the room after) darken with it, so there's no hard edge. While
+ *    this runs, the section's own bg-night is set transparent so it
+ *    doesn't hide the fade.
+ *
+ * 2. THE HERO EXPANDS: the first clip's stage pins for exactly one screen
+ *    of scroll, and its frame's clip-path opens from a small window in
+ *    the middle to the full frame:
+ *
+ *      ┌─────────────┐      ┌─────────────┐
+ *      │   ┌─────┐   │      │█████████████│
+ *      │   │clip │   │ ───► │█████████████│   inset(28%) → inset(0%)
+ *      │   └─────┘   │      │█████████████│
+ *      └─────────────┘      └─────────────┘
+ *        pin starts            pin ends = full-bleed
+ *
+ *    A uniform inset (the same % on all four sides) shrinks the window
+ *    to the frame's own shape, so the small frame is a miniature of the
+ *    final picture (a tall one on a phone). clip-path only CROPS: the
+ *    video never scales or moves, it's uncovered ("reveal, don't fly").
+ *    The pin is the room's one move: nothing else animates inside it.
+ *
+ * Same behaviour on desktop and iPhone, so ONE branch: MQ.motion (any
+ * device, motion allowed). A one-screen pin is within the mobile rule
+ * (pins last at most one screen). Reduce Motion gets no branch at all:
+ * the static room from MovingPicturesRoom, hard Night edge, full frames.
+ */
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { MQ } from "@/lib/motion";
+
+/**
+ * How small the hero starts: the % cropped off EACH side. 28% leaves a
+ * window 44% of the frame's width and height (100 − 2 × 28). Tune after
+ * viewing on the iPhone.
+ */
+const HERO_START_INSET = 28;
+
+/** Scrub lag for the expand, in seconds. Same "slow and heavy" feel as Room I. */
+const SCRUB_LAG = 1;
+
+/**
+ * The background fade has a little less lag: it's ambient, and trailing
+ * too far behind the scroll would leave paper text on a half-dark page.
+ */
+const FADE_LAG = 0.5;
+
+/** Read a palette token from globals.css, so the hex values live in ONE place. */
+function token(name: string, fallback: string) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+export function MovingPicturesExpand({ children }: { children: ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      // The section is rendered by RoomSection, outside this component;
+      // closest() walks up the DOM to find it.
+      const section = root?.closest("section");
+      // The hero is marked in MovingPicturesRoom's markup with data
+      // attributes, so this file doesn't depend on its class names.
+      const stage = root?.querySelector<HTMLElement>("[data-hero-stage]");
+      const frame = root?.querySelector<HTMLElement>("[data-hero-frame]");
+      if (!root || !section) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add(MQ.motion, () => {
+        const html = document.documentElement;
+        const paper = token("--color-paper", "#f2f1ed");
+        const night = token("--color-night", "#0f0f0e");
+
+        /* ---------------- 1. The lights go down ---------------- */
+        // Let the html fade show through the section. matchMedia records
+        // this and puts bg-night back if motion is switched off.
+        gsap.set(section, { backgroundColor: "transparent" });
+
+        // In: paper → night while the room's top travels from the bottom
+        // of the screen to 40% from the top. The heading is paper-coloured,
+        // so it emerges as the page darkens around it.
+        gsap.fromTo(
+          html,
+          { backgroundColor: paper },
+          {
+            backgroundColor: night,
+            ease: "none",
+            scrollTrigger: { trigger: section, start: "top bottom", end: "top 40%", scrub: FADE_LAG },
+          },
+        );
+
+        // Out: night → paper as the room's bottom leaves, timed so the last
+        // clip is about half off-screen when it starts.
+        //
+        // immediateRender: false matters here. A fromTo normally paints its
+        // START value the moment it's created. Two tweens on the same
+        // property would then fight on page load: this one would paint
+        // Night over the whole page before she has scrolled at all. With
+        // false, it stays silent until its own scroll range is reached.
+        gsap.fromTo(
+          html,
+          { backgroundColor: night },
+          {
+            backgroundColor: paper,
+            ease: "none",
+            immediateRender: false,
+            scrollTrigger: { trigger: section, start: "bottom 60%", end: "bottom 20%", scrub: FADE_LAG },
+          },
+        );
+
+        /* ---------------- 2. The hero expands ---------------- */
+        if (!stage || !frame) return; // no clips: only the fade runs
+
+        const inset = (pct: number) => `inset(${pct}% ${pct}% ${pct}% ${pct}%)`;
+
+        gsap.fromTo(
+          frame,
+          // Both ends written out with all four values: GSAP interpolates
+          // clip-path by matching numbers pairwise, so the two strings
+          // need the same shape.
+          { clipPath: inset(HERO_START_INSET) },
+          {
+            clipPath: inset(0),
+            // Linear: scroll position IS the progress; the lag adds weight.
+            ease: "none",
+            scrollTrigger: {
+              trigger: stage,
+              // Pin the moment the stage fills the screen…
+              start: "top top",
+              // …for exactly one screen of scroll (100% of the viewport),
+              // then let go at full-bleed and the page carries on.
+              end: "+=100%",
+              pin: true,
+              scrub: SCRUB_LAG,
+              // Pinning swaps the stage to position: fixed. anticipatePin
+              // applies that a hair early, so on fast scrolls the stage
+              // doesn't overshoot for a frame and snap back.
+              anticipatePin: 1,
+            },
+          },
+        );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: rootRef },
+  );
+
+  return <div ref={rootRef}>{children}</div>;
+}

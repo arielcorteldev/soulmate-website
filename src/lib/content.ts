@@ -7,6 +7,10 @@
  *                    │
  *                    └─ derives orientation from image.width / image.height
  *
+ *   movingPictures[] ──► getMovingPictures() ──► DisplayMovingPicture[]
+ *                             │
+ *                             └─ same orientation rule, read off the poster
+ *
  * Photos carry no visible text (see CLAUDE.md), so there are no numbers,
  * labels or dates to format — the selectors only add LAYOUT data and
  * group plates by room. Array order in plates.ts is display order.
@@ -18,7 +22,8 @@
  * nothing to drift between server and client.
  */
 import { plates } from "@/content/plates";
-import type { DisplayPlate, PhotoRoomId } from "@/content/types";
+import { movingPictures } from "@/content/movingPictures";
+import type { DisplayMovingPicture, DisplayPlate, PhotoRoomId } from "@/content/types";
 
 /**
  * Classify an image by aspect ratio (width ÷ height).
@@ -49,4 +54,19 @@ export function getPlatesByRoom(room: PhotoRoomId): DisplayPlate[] {
 /** Total plate count — the Overture loader counts up to this. */
 export function getPlateCount(): number {
   return plates.length;
+}
+
+/**
+ * Every video, in array order, with its orientation attached.
+ *
+ * We read the shape off the POSTER, not the video: a static image import
+ * carries its width/height at build time, while an MP4 in /public is just
+ * a path string the server knows nothing about. The poster is a still of
+ * the same clip, so its shape is the clip's shape.
+ */
+export function getMovingPictures(): DisplayMovingPicture[] {
+  return movingPictures.map((clip) => ({
+    ...clip, // keep every original field (id, src, poster, alt)
+    orientation: getOrientation(clip.poster.width, clip.poster.height),
+  }));
 }

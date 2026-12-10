@@ -12,12 +12,13 @@
 import { rooms } from "@/content/rooms";
 import { overture } from "@/content/overture";
 import { elsewhere } from "@/content/elsewhere";
-import { getPlateCount, getPlatesByRoom } from "@/lib/content";
+import { getMovingPictures, getPlateCount, getPlatesByRoom } from "@/lib/content";
 import type { PhotoRoomId, RoomId } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
 import { OvertureRoom } from "@/components/rooms/OvertureRoom";
 import { TableRoom } from "@/components/rooms/TableRoom";
 import { ElsewhereRoom } from "@/components/rooms/ElsewhereRoom";
+import { MovingPicturesRoom } from "@/components/rooms/MovingPicturesRoom";
 import { CatalogueIndex } from "@/components/CatalogueIndex";
 
 /**
@@ -55,12 +56,17 @@ export default function Home() {
               />
             );
           }
+          if (room.id === "moving-pictures") {
+            // Videos go through their own selector, which attaches each
+            // clip's orientation (read off its poster).
+            return <MovingPicturesRoom key={room.id} room={room} clips={getMovingPictures()} />;
+          }
 
           // Not-yet-built rooms keep the skeleton below.
           const count = isPhotoRoom(room.id) ? getPlatesByRoom(room.id).length : null;
 
           return (
-            <RoomSection key={room.id} room={room} tone={room.id === "moving-pictures" ? "night" : "paper"}>
+            <RoomSection key={room.id} room={room}>
               {/* Skeleton marker — removed as each room gets built. */}
               <p className="label mt-12 text-graphite">
                 {/* "1 plate" vs "2 plates": pluralise so the skeleton reads right. */}

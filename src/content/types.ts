@@ -169,15 +169,29 @@ export interface MovingPicture {
   id: string;
   /** Path under /public, e.g. "/videos/laughing.mp4" (H.264 MP4 for iPhone). */
   src: string;
-  /** Static import of a still frame, shown before the video loads. */
+  /**
+   * Static import of a still frame, shown before the video loads.
+   * Its width/height also tell the selectors the clip's shape (see
+   * DisplayMovingPicture), so a poster must have the same aspect ratio
+   * as its clip: a frame grab or screenshot of it, not a crop.
+   */
   poster: StaticImageData;
-  /** Most of your clips are vertical, so "portrait" is the common case. */
-  orientation: "portrait" | "landscape";
   /**
    * Read by screen readers; never shown. Like photos, videos carry no
    * visible text (no caption, date or place) — see CLAUDE.md.
    */
   alt: string;
+}
+
+/**
+ * A video after the selectors have processed it — what components receive.
+ * Same pattern as Plate → DisplayPlate: orientation is a FACT about the
+ * file, so it's derived (from the poster's dimensions) instead of typed by
+ * hand, which means it can never disagree with the actual clip.
+ */
+export interface DisplayMovingPicture extends MovingPicture {
+  /** Derived from poster width/height. Drives the desktop frame shape. */
+  orientation: DisplayPlate["orientation"];
 }
 
 /* ------------------------------------------------------------------ */
