@@ -10,23 +10,34 @@
  *
  * Structure (three boxes, each with one job):
  *
- *   root    ← the thing that PINS on desktop. No margins/classes on
- *   │          purpose: ScrollTrigger wraps a pinned element in a spacer,
- *   │          and plain boxes pin predictably.
- *   └─ win  ← the "window": bleeds to the screen edges and clips. On
- *      │       touch / reduced motion it's a native swipe carousel.
+ *   root    ← the thing that PINS. No margins/classes on purpose:
+ *   │          ScrollTrigger wraps a pinned element in a spacer, and
+ *   │          plain boxes pin predictably.
+ *   └─ win  ← the "window": bleeds to the screen edges and clips. Under
+ *      │       reduced motion it's a native swipe carousel.
  *      └─ row ← the long row of plates. This is what slides (x).
  *
  * Which behaviour runs is decided by gsap.matchMedia with the shared
  * queries in lib/motion.ts:
  *
- *   MQ.desktop → pin `root`, scrub `row` sideways as you scroll down
- *   MQ.touch   → no pin; `row` drifts in from the right, settles at 0
+ *   MQ.motion  → pin `root`, scrub `row` sideways as you scroll down.
+ *                Desktop AND iPhone: the phone gets the same move, not a
+ *                lighter one (CLAUDE.md, "Same experience, translated to
+ *                touch"). It used to only drift in on touch.
  *   MQ.reduced → no branch at all → the static swipe carousel
  *
- * matchMedia also UNDOES each branch automatically when its query stops
- * matching (resize, rotate, toggling Reduce Motion): pins are removed,
- * inline styles we set (overflow, x) are reverted.
+ *   scroll ↓                         row →
+ *   ┌──────────────┐ ── pin starts ──┐
+ *   │ [p1][p2][p3… │  1px down       │  the page stands still while
+ *   │              │  = 1px sideways │  the row slides the whole way,
+ *   └──────────────┘ ── pin ends ────┘  then the page carries on
+ *
+ * On a phone the row is ~4–5 screens long, so the pin lasts ~4–5 screens:
+ * a deliberate exception to the "pins ≤ 1 screen" mobile rule.
+ *
+ * matchMedia also UNDOES the branch automatically when its query stops
+ * matching (toggling Reduce Motion): the pin is removed, inline styles we
+ * set (overflow, x) are reverted.
  */
 "use client";
 
@@ -40,13 +51,6 @@ import { MQ } from "@/lib/motion";
  * `true` would lock it 1:1 with no trailing.
  */
 const SCRUB_LAG = 1;
-
-/**
- * iPhone drift: how far right the row starts before settling at 0.
- * 80vw ≈ one photo (photos are 78vw wide on phones). Tune after
- * viewing on the device.
- */
-const TOUCH_DRIFT = "80vw";
 
 /**
  * The row-width guard (bottom of useGSAP) ignores changes smaller than
@@ -78,12 +82,18 @@ export function TableTrack({ label, children }: TableTrackProps) {
 
       const mm = gsap.matchMedia();
 
-      /* ---------------- Desktop: pin + horizontal scrub ---------------- */
-      mm.add(MQ.desktop, () => {
+      /* ---------- Any screen with motion: pin + horizontal scrub ---------- */
+      // MQ.motion, not MQ.desktop + MQ.touch: the two would run identical
+      // code, and together they cover exactly "motion allowed". One query
+      // also means crossing the 768px breakpoint (rotating a tablet)
+      // doesn't tear the pin down and rebuild it; the function values
+      // below re-measure on refresh instead.
+      mm.add(MQ.motion, () => {
         // The row is moved by GSAP now, not by native scrolling. Hiding
-        // overflow removes the scrollbar and stops trackpad side-swipes
-        // from fighting the animation. matchMedia reverts this inline
-        // style if we leave desktop mode.
+        // overflow removes the scrollbar and stops sideways swipes (a
+        // trackpad on desktop, her finger on the iPhone) from fighting the
+        // animation: scrolling down is the one gesture. matchMedia reverts
+        // this inline style if Reduce Motion is turned on.
         gsap.set(win, { overflowX: "hidden" });
         win.scrollLeft = 0;
 
@@ -109,31 +119,15 @@ export function TableTrack({ label, children }: TableTrackProps) {
             // 1px down = 1px sideways. Then unpin and the page continues.
             end: () => `+=${distance()}`,
             pin: true,
+            // iOS momentum scrolling can carry the page a few px past the
+            // pin's start before ScrollTrigger catches it, which shows as a
+            // small jump. anticipatePin applies the pin slightly early
+            // (based on scroll speed) so a fast flick lands smoothly.
+            anticipatePin: 1,
             scrub: SCRUB_LAG,
             // Re-run the function values above on refresh, so a resized
-            // window gets a correctly re-measured distance.
+            // or rotated screen gets a correctly re-measured distance.
             invalidateOnRefresh: true,
-          },
-        });
-      });
-
-      /* ---------------- Touch: drift in, no pin ---------------- */
-      mm.add(MQ.touch, () => {
-        // gsap.from: start offset to the right, END at the row's natural
-        // position (x: 0). Ending at 0 matters: the first photo is always
-        // reachable and the scroll-snap points line up again once the
-        // drift is done, so her sideways swipe works normally.
-        gsap.from(row, {
-          x: TOUCH_DRIFT,
-          ease: "none",
-          scrollTrigger: {
-            trigger: win,
-            // From the moment the track peeks in at the bottom of the
-            // screen until it reaches the middle. Never pins (mobile rule:
-            // pins last at most one screen).
-            start: "top bottom",
-            end: "center center",
-            scrub: SCRUB_LAG,
           },
         });
       });
@@ -188,8 +182,8 @@ export function TableTrack({ label, children }: TableTrackProps) {
           bleeds to the screen edges (plates slide off-screen instead of
           being clipped at a margin).
         - overflow-x-auto + snap-x snap-mandatory: the native swipe
-          carousel (touch + reduced motion). Desktop motion overrides the
-          overflow to hidden while it runs.
+          carousel, which is what Reduce Motion gets. With motion on, the
+          pin branch overrides the overflow to hidden while it runs.
         - scroll-px-* makes snapping align plates with the heading's left
           edge, not the screen edge.
         - Scrollbar hidden on phones; thin on desktop for the reduced-
@@ -207,7 +201,7 @@ export function TableTrack({ label, children }: TableTrackProps) {
         {/*
           The row.
           - w-max: exactly as wide as its plates, so offsetWidth = the
-            row's true length (used for the desktop slide distance).
+            row's true length (used for the slide distance).
           - px-*: the side padding lives HERE, inside the row, so it's
             counted in that width — the last plate stops at the same
             margin the first one starts at.

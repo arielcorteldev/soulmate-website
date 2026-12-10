@@ -27,7 +27,7 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 
 - **Rooms, not a timeline.** The order lives in `src/content/rooms.ts`:
   - 00 Overture: our names assemble letter by letter, then a plate-count loader runs. As the names and hairline fade out, a contact sheet of exactly 12 photos unmasks plate by plate, rippling out from the centre. The cells are 3:4, each photo is cropped to fill its cell, and the cells are separated by 6px ink lines: 3×4 on portrait screens, 6×2 on landscape. The sheet is centred and sized to fit one screen. The names don't return; the grid is the end state. The photos are Overture-only (`src/content/overture.ts`, files in `src/assets/overture/`), separate from the plates and the plate count.
-  - I At the Table (food): a long row of mixed-size plates at scattered heights. Desktop: the row pins and scrubs sideways as you scroll down. iPhone: no pin; the row drifts in from the right as it scrolls into view, then she swipes sideways.
+  - I At the Table (food): a long row of mixed-size plates at scattered heights. On desktop and iPhone alike, the row pins and scrubs sideways as you scroll down, 1:1 (1px down = 1px sideways), so on a phone the pin lasts about 4–5 screens. Sideways swipes on the row do nothing while it's pinned. Reduce Motion gets a static swipe carousel instead.
   - II Elsewhere (travel): one layered collage (not one scene per trip). Photos overlap at 3 parallax depths (back, mid, front) and unmask once as they enter. All place names sit on one huge italic serif line behind the collage that drifts left as the photos rise. The names live in `src/content/elsewhere.ts`. Photo slots and depths are hand-tuned in `SLOTS` (`ElsewhereRoom.tsx`), and the motion lives in `ElsewhereParallax.tsx`.
   - Interlude, Moving Pictures: a stack of clips (`src/content/movingPictures.ts`, array order = display order), one screen each with a band of Night between them. As the room arrives, the page background fades paper → Night, then back to paper as the room leaves. The fade animates `<body>`, because `layout.tsx` gives the body `bg-paper` and the body paints over `<html>`. The first clip is the hero: it scrolls in as a small window (`HERO_START_INSET`), and once it's centred on screen its clip-path opens to full-bleed by itself (timed, not scrubbed, plays once; no pin). Later clips unmask once as they enter, like Room II's photos (`MovingPicturesExpand.tsx`). Playback is one controller (`MovingPicturesPlayer.tsx`): only the clip on screen plays, muted, with one sticky "Tap for sound" button for the whole room; leaving the room pauses and re-mutes everything. Each clip's orientation is read off its poster by `getMovingPictures()`, so a poster must keep its clip's exact shape. On desktop a vertical clip is full height and centred on Night; on phones it fills the screen. A landscape clip would be full width on every screen, with Night above and below (supported, but none in use). The hero is vertical (`kfc`), because the iPhone is the main device and a vertical hero opens to its whole screen; a landscape hero only wins on desktop. Six clips is the right length for an Interlude and 7 is the ceiling: to add a clip, swap out the weakest one rather than growing the room.
   - III Ordinary Days: a photo-only layout, to be designed when we build this room. (It used to be a title index, which was dropped when photos lost their text.)
@@ -44,7 +44,6 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 
 - **Reveal, don't fly.** Photos uncover through clip-path masks; nothing slides in from far away.
   - Exception: in pinned rooms the pin is the only move, so there's no mask (see the next rule).
-  - Exception: Room I's row drifts in from the right on iPhone (`TOUCH_DRIFT` in `TableTrack.tsx`).
 - **One move per screen.** If a section pins, nothing else animates inside it.
 - **Never pin a child of a flex container.** GSAP silently turns off pin spacing when the pinned element's parent is `display: flex`, so the content below scrolls over the pin. Use a block parent with margins (e.g. `space-y-*`) instead.
 - **Slow and heavy.** Default ease is `expo.out` at 1.2–1.6s (set in `lib/gsap.ts`); the CSS twin is `ease-archive`. Lenis lerp is 0.08.
@@ -58,6 +57,7 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 - **Same experience, translated to touch.** The phone gets the same choreography and interactions as desktop, never a reduced version. A hover effect becomes press-and-hold rather than being dropped; a scroll-driven move stays scroll-driven.
 - Lenis is OFF on touch; use native iOS momentum.
 - Pins last at most one screen. Horizontal scrubs become CSS scroll-snap swipe carousels with the next item peeking.
+  - Exception: Room I pins and scrubs on iPhone just like desktop, for about 4–5 screens (a deliberate choice, `TableTrack.tsx`). Its swipe carousel is only the Reduce Motion fallback.
 - Parallax runs at about 40% strength (`PARALLAX_STRENGTH`).
 - Hover interactions become tap-to-expand, with tap targets of at least 44px.
   - Exception: the Overture grid uses press-and-hold, not tap. On desktop, hovering a plate zooms it to 105% inside its cell and dims the other plates to 35% (gated by `@media (hover: hover)`, `OvertureGrid.tsx`). On touch, holding a plate for 150ms zooms it to 110% and dims the others to 35%; lifting the finger settles it back, and starting a scroll cancels it (`OverturePress.tsx` sets `data-pressed` on the held cell). The iOS long-press callout is turned off on the sheet.
@@ -92,7 +92,7 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Foundation: tokens, fonts, Lenis ↔ ScrollTrigger sync, types, room skeleton
 - [x] Selectors in `src/lib/content.ts`
 - [x] Room I plates: 13 photos with real alt text, in final order
-- [x] Room I, At the Table: static layout + scatter, desktop pin/scrub, iPhone drift-in (`TableTrack.tsx`)
+- [x] Room I, At the Table: static layout + scatter, pin/scrub on desktop and iPhone alike (`TableTrack.tsx`)
 - [x] Overture: names assemble, plate-count loader, 12-plate contact sheet with a centre-out cascade; Reduce Motion crossfade (`OvertureRoom.tsx`, `OvertureGrid.tsx`, `OvertureIntro.tsx`)
 - [x] Overture photos: 12 real photos with alt text, in final order
 - [x] Overture press-and-hold on touch: the phone twin of the desktop hover spotlight (`OverturePress.tsx`)

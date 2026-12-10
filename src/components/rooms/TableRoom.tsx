@@ -12,7 +12,7 @@
  *   TableRoom  (this file, Server Component) — WHAT is shown: each plate's
  *              size and scatter, rendered to HTML on the server.
  *   TableTrack (client component)            — HOW it moves: pin + scrub on
- *              desktop, drift-in on iPhone, static under Reduce Motion.
+ *              desktop and iPhone alike, static under Reduce Motion.
  */
 import type { DisplayPlate, Room } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
@@ -139,12 +139,19 @@ export function TableRoom({ room, plates }: TableRoomProps) {
             </TableTrack>
           </div>
 
-          {/* Plain-text affordance + count. Phone says swipe; desktop says
-              scroll, which is true whether the row is pinned or static. */}
+          {/* Plain-text affordance + count. The hint names the gesture
+              that actually moves the row:
+                motion on (any screen)        → pinned scrub  → "scroll →"
+                Reduce Motion, desktop        → scrollbar     → "scroll →"
+                Reduce Motion, phone (<768px) → swipe carousel → "swipe →"
+              So only one case says swipe. max-md: = below 768px, and
+              motion-reduce: = the OS "Reduce Motion" setting; stacked,
+              both must be true. Pure CSS, so it's right on first paint
+              with no JavaScript. */}
           <p className="label mt-2 text-graphite">
             {plates.length} {plates.length === 1 ? "plate" : "plates"} ·{" "}
-            <span className="md:hidden">swipe →</span>
-            <span className="hidden md:inline">scroll →</span>
+            <span className="hidden max-md:motion-reduce:inline">swipe →</span>
+            <span className="max-md:motion-reduce:hidden">scroll →</span>
           </p>
         </>
       )}
