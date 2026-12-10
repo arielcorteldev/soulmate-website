@@ -39,6 +39,27 @@ function desktopHeight(plate: DisplayPlate, index: number): string {
   return "md:h-[min(60svh,560px)]"; // portrait / square: the tall plates
 }
 
+/**
+ * Phone image widths, chosen per plate: the iPhone twin of desktopHeight.
+ *
+ * Phones size by WIDTH (height auto) instead, because the screen is narrow:
+ * a width in vw guarantees the next plate peeks in at the edge. Portrait
+ * vs. landscape already varies the height; on top of that, the same
+ * "every 3rd plate is a small side dish" rhythm as desktop keeps the row,
+ * which now slides past as she scrolls, from reading as a uniform strip.
+ *
+ *   index:  0     1     2     3     4     5    …
+ *   width: 78vw  78vw  56vw  78vw  78vw  56vw  …
+ *
+ * Same index rule as desktopHeight on purpose, so a plate is "small" on
+ * both screens. md:w-auto (in TableRoom's className) hands width back to
+ * the desktop height above 768px.
+ */
+function phoneWidth(index: number): string {
+  if (index % 3 === 2) return "w-[56vw]"; // small "side dish"
+  return "w-[78vw]";
+}
+
 /* ------------------------------------------------------------------ */
 /* Scatter: "random" vertical offsets that are the same on every visit */
 /* ------------------------------------------------------------------ */
@@ -126,13 +147,15 @@ export function TableRoom({ room, plates }: TableRoomProps) {
                   plate={plate}
                   // shrink-0: flex items would otherwise squeeze to fit the
                   // row; plates must keep their size and overflow sideways.
-                  // Phone: fixed 78vw width, height follows the photo.
+                  // Phone: fixed width (see phoneWidth), height follows.
                   // Desktop: fixed height (see desktopHeight), width follows.
                   // Lift: this plate's scattered vertical offset.
-                  className={`shrink-0 snap-start w-[78vw] h-auto md:w-auto ${desktopHeight(plate, index)} ${LIFT_CLASSES[lifts[index]]}`}
-                  // Matches the rendered widths above: 78vw on phones; on
-                  // desktop the widest case (tall portrait / wide landscape)
-                  // is roughly 40% of the viewport.
+                  className={`shrink-0 snap-start ${phoneWidth(index)} h-auto md:w-auto ${desktopHeight(plate, index)} ${LIFT_CLASSES[lifts[index]]}`}
+                  // The widest rendered size, so the browser never picks a
+                  // file too small: 78vw on phones (the small 56vw plates
+                  // just get a slightly sharper file than they need); on
+                  // desktop the widest case (tall portrait / wide
+                  // landscape) is roughly 40% of the viewport.
                   sizes="(min-width: 768px) 40vw, 78vw"
                 />
               ))}

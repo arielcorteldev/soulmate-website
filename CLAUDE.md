@@ -59,8 +59,8 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 - Pins last at most one screen. Horizontal scrubs become CSS scroll-snap swipe carousels with the next item peeking.
   - Exception: Room I pins and scrubs on iPhone just like desktop, for about 4–5 screens (a deliberate choice, `TableTrack.tsx`). Its swipe carousel is only the Reduce Motion fallback.
 - Parallax runs at about 40% strength (`PARALLAX_STRENGTH`).
-- Hover interactions become tap-to-expand, with tap targets of at least 44px.
-  - Exception: the Overture grid uses press-and-hold, not tap. On desktop, hovering a plate zooms it to 105% inside its cell and dims the other plates to 35% (gated by `@media (hover: hover)`, `OvertureGrid.tsx`). On touch, holding a plate for 150ms zooms it to 110% and dims the others to 35%; lifting the finger settles it back, and starting a scroll cancels it (`OverturePress.tsx` sets `data-pressed` on the held cell). The iOS long-press callout is turned off on the sheet.
+- Hover effects become press-and-hold on touch (hold to see the effect, release to settle back). Tap is for things that open something (e.g. The Wall's full-size photo), with tap targets of at least 44px.
+  - The Overture grid is the first press-and-hold. On desktop, hovering a plate zooms it to 105% inside its cell and dims the other plates to 35% (gated by `@media (hover: hover)`, `OvertureGrid.tsx`). On touch, holding a plate for 150ms zooms it to 110% and dims the others to 35%; lifting the finger settles it back, and starting a scroll cancels it (`OverturePress.tsx` sets `data-pressed` on the held cell). The iOS long-press callout is turned off on the sheet.
 - Use `svh` units (`.h-screen-stable`), never `100vh`. `ScrollTrigger.config({ ignoreMobileResize: true })` is already set.
 - No horizontal overflow, ever.
 - Vertical (9:16) videos stay vertical and full-bleed on phones. Show the poster first and lazy-load the video.
