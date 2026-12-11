@@ -114,8 +114,8 @@ request ─► src/proxy.ts (runs before every request)
 - [x] Visual direction approved
 - [x] Foundation: tokens, fonts, Lenis ↔ ScrollTrigger sync, types, room skeleton
 - [x] Selectors in `src/lib/content.ts`
-- [x] Room I plates: 13 photos with real alt text, in final order
-- [x] Room I, At the Table: static layout + scatter, pin/scrub on desktop and iPhone alike (`TableTrack.tsx`)
+- [x] Room I plates: 13 real photos (`food-date-pics-1` … `13`, second set, replacing the first), in final order, one shared alt text (generated from the `tablePhotos` list in `plates.ts`, like Room III)
+- [x] Room I, At the Table: static layout + scatter, pin/scrub on desktop and iPhone alike (`TableTrack.tsx`). Each plate's lift is seeded from a hash of its id; `hash()` in `TableRoom.tsx` ends with a MurmurHash3 mix, because plain djb2 gives numbered ids consecutive lifts (a staircase). The Wall's own djb2 copy (`WallRoom.tsx`) was left unmixed on purpose: simulated on the real 86 photos it shows no room clumping, and changing it would reshuffle a layout that has no overlaps
 - [x] Overture: names assemble, plate-count loader, 12-plate contact sheet with a centre-out cascade; Reduce Motion crossfade (`OvertureRoom.tsx`, `OvertureGrid.tsx`, `OvertureIntro.tsx`)
 - [x] Overture photos: 12 real photos with alt text, in final order (second set, replacing the first: `erickas-debut` … `hs-days`). Photos that aren't 3:4 are cropped centred; a plate's `focus` (CSS `object-position`) moves the crop when the centre cuts a face (`pogi-selfie` 9:16 → `50% 20%`, `with-pets` 4:3 → `80% 50%`)
 - [x] Overture press-and-hold on touch: the phone twin of the desktop hover spotlight (`OverturePress.tsx`)
