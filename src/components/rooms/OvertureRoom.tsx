@@ -26,8 +26,8 @@
  * OvertureGrid.tsx. Its photos are in the HTML from the start, so they're
  * already loaded by the time beat ③ reveals them. It doesn't use RoomSection: that shell is a
  * padded catalogue page with a marker and heading, and this room is
- * full-bleed. The section still has id="overture" so the index nav links
- * to it.
+ * full-bleed. The section still has id="overture", like every room, so
+ * #overture links to it.
  */
 import type { Overture, Room } from "@/content/types";
 import { padPlateCount } from "@/lib/format";

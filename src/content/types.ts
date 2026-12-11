@@ -39,7 +39,7 @@ export interface Room {
   id: RoomId;
   /** Catalogue marker shown in mono, e.g. "I", "II", "Interlude". */
   marker: string;
-  /** Short name used in the index nav, e.g. "At the Table". */
+  /** Room name, shown after the marker in mono: "I · At the Table". */
   name: string;
   /**
    * Headline in serif. Wrap the emotional word in *asterisks* to italicise

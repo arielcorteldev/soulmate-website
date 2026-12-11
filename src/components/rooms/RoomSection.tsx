@@ -2,7 +2,7 @@
  * RoomSection.tsx — the shared shell every room sits inside.
  *
  * It owns what is identical across rooms:
- *   - the <section> with an id, so the index nav can link to #table etc.
+ *   - the <section> with an id, so a link like #table jumps to the room
  *   - the catalogue marker ("I · At the Table") and the serif headline
  *   - aria-labelledby, so screen readers announce the room by name
  *

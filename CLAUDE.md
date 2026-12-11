@@ -38,7 +38,7 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 - **Type:**
   - Instrument Serif for display headings. Use `*word*` in a heading to italicise the emotional word.
   - Inter Tight for body text.
-  - JetBrains Mono for small UI labels (room markers, the index nav, hints), via the `.label` utility.
+  - JetBrains Mono for small UI labels (room markers, hints, buttons), via the `.label` utility.
 - **Avoid:** hearts, pink gradients, timelines, script fonts, and hero + feature-card layouts.
 
 ## Motion rules
@@ -64,7 +64,7 @@ The site is a catalogue, not a love-letter template. **Photos and videos carry n
 - Use `svh` units (`.h-screen-stable`), never `100vh`. `ScrollTrigger.config({ ignoreMobileResize: true })` is already set.
 - No horizontal overflow, ever.
 - Vertical (9:16) videos stay vertical and full-bleed on phones. Show the poster first and lazy-load the video.
-- The room index becomes a bottom sheet on mobile (not built yet).
+- No room index, on any screen. The archive is meant to be walked in order, once: the choreography (Overture, the pinned table, the Night fades, the inking letter) depends on scrolling into each room in sequence, and an index would invite jumping to the end. (A desktop corner list, `CatalogueIndex`, existed and was removed; a mobile bottom sheet was planned and dropped.)
 
 ## Architecture
 
@@ -109,5 +109,5 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Coda, The Non-Negotiable: opens full-bleed by itself when centred, Play button fades in partway through the open, tap to play with sound, Night to the end (`MessageRoom.tsx`, `MessagePlayer.tsx`)
 - [x] Coda wording: name "The Non-Negotiable", heading "Your Birthday *Video* Greeting"
 - [ ] Coda video: the real recording, poster and alt text (placeholder clip until then)
-- [ ] Mobile bottom-sheet index
+- [x] Room index removed on every screen (desktop corner list deleted; mobile bottom sheet dropped)
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)
