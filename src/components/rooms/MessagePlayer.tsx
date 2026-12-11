@@ -18,9 +18,11 @@
  *      │  ┌─────┐  │ ──────► │███████████│ ─────► │███████████│
  *      │  │post.│  │  1.6s   │█ poster ██│        │█  video  █│
  *      │  └─────┘  │         │███████████│        │███████████│
- *      │  [Play]   │         │  [Play]   │        │  [Pause]  │
+ *      │           │         │  [Play]   │        │  [Pause]  │
  *      └───────────┘         └───────────┘        └───────────┘
  *        inset 34%    ──►      inset 0             play() WITH sound
+ *        no button             button fades in
+ *                              40% into the open
  *
  *    Scroll only decides WHEN it starts (the stage's centre reaching the
  *    screen's centre); then it runs on time, once. Because it fires with
@@ -66,6 +68,16 @@ const START_INSET = 34;
  */
 const EXPAND_DURATION = 1.6;
 
+/**
+ * How far into the open the Play button appears, as a fraction of the
+ * tween (0–1). Why not at the very end: expo.out does most of its moving
+ * early and then crawls into place. At 0.4 of the TIME (0.64s) the frame
+ * is already about 94% open (expo.out at 0.4 = 1 − 2^(−10 × 0.4) ≈ 0.94),
+ * so it looks open to the eye, and waiting the full 1.6s felt late.
+ * Raise it toward 1 to hold the button back longer.
+ */
+const BUTTON_AT = 0.4;
+
 /** Lag on the scrubbed Night fade. Same as the Interlude's. */
 const FADE_LAG = 0.5;
 
@@ -91,6 +103,15 @@ const inset = (pct: number) => `inset(${pct}% ${pct}% ${pct}% ${pct}%)`;
 export function MessagePlayer({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
+
+  /**
+   * Has the frame finished opening? The button stays hidden until then, so
+   * there's nothing to tap while the video is still a small window: the
+   * open always comes first, then the invitation to play.
+   * Starts false on the server too, so the button is hidden in the first
+   * HTML and never flashes in before the open.
+   */
+  const [opened, setOpened] = useState(false);
 
   /* ---------------- 1 + 2. Night fade, and the open ---------------- */
   useGSAP(
@@ -157,8 +178,30 @@ export function MessagePlayer({ children }: { children: ReactNode }) {
               // One-way: scrolling back up doesn't shrink it again.
               once: true,
             },
+            // Runs every frame of the open. Once the tween passes BUTTON_AT,
+            // reveal the Play button. setOpened(true) again on later frames
+            // is harmless: React skips a re-render when the value is the
+            // same.
+            //
+            // A regular function (not an arrow) on purpose: GSAP calls it
+            // with `this` = the tween, so we read the progress from `this`.
+            // Don't store the tween in a const and read that instead: if
+            // the page is already scrolled past the trigger (a refresh or
+            // hot reload partway down), ScrollTrigger renders the tween
+            // WHILE gsap.fromTo() is still building it, so onUpdate runs
+            // before the const is assigned → "Cannot access before
+            // initialization".
+            onUpdate: function (this: gsap.core.Tween) {
+              if (this.progress() >= BUTTON_AT) setOpened(true);
+            },
           },
         );
+      });
+
+      // Reduce Motion: there's no open (the frame is full from the start),
+      // so the button is there from the start too.
+      mm.add(MQ.reduced, () => {
+        setOpened(true);
       });
 
       return () => mm.revert();
@@ -250,8 +293,15 @@ export function MessagePlayer({ children }: { children: ReactNode }) {
 
       {/*
         The one button. Absolute at the bottom-centre of this wrapper, which
-        is the bottom of the stage: under the small window as it arrives,
-        over the bottom of the frame once it's full-bleed.
+        is the bottom of the stage: over the bottom of the full-bleed frame.
+
+        Hidden until the frame is mostly open (`opened`, see BUTTON_AT),
+        then it fades in while the open finishes settling.
+        `invisible` (visibility: hidden), not just opacity-0: a see-through
+        button could still be tapped, focused with Tab, and read by a screen
+        reader. Visibility hides it from all three. Transitioning BOTH
+        opacity and visibility lets the fade play: visibility flips to
+        visible at the start of the fade-in.
 
         z-10 keeps it above the video. min-h-11 = 44px, the minimum
         comfortable tap target on iPhone. The Night chip behind paper text
@@ -261,7 +311,9 @@ export function MessagePlayer({ children }: { children: ReactNode }) {
       <button
         type="button"
         onClick={onTap}
-        className="label absolute bottom-8 left-1/2 z-10 inline-flex min-h-11 -translate-x-1/2 items-center bg-night/70 px-4 text-paper backdrop-blur-sm"
+        className={`label absolute bottom-8 left-1/2 z-10 inline-flex min-h-11 -translate-x-1/2 items-center bg-night/70 px-4 text-paper backdrop-blur-sm transition-[opacity,visibility] duration-700 ease-archive ${
+          opened ? "visible opacity-100" : "invisible opacity-0"
+        }`}
       >
         {LABELS[status]}
       </button>
