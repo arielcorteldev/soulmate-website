@@ -13,7 +13,7 @@ export const rooms: Room[] = [
   { id: "table", marker: "I", name: "At the Table", heading: "Our Kind of *Date*" },
   { id: "elsewhere", marker: "II", name: "Elsewhere", heading: "Places, *layered*" },
   { id: "moving-pictures", marker: "Interlude", name: "Moving Pictures", heading: "The lights *go down*" },
-  { id: "ordinary-days", marker: "III", name: "Ordinary Days", heading: "An *index* of days" },
+  { id: "ordinary-days", marker: "III", name: "Ordinary Days", heading: "Days that *add up*" },
   { id: "letters", marker: "IV", name: "Letters", heading: "Read *at your pace*" },
   { id: "wall", marker: "Coda", name: "The Wall", heading: "Every plate, *at once*" },
 ];
