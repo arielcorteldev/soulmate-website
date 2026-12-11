@@ -22,21 +22,23 @@ import type { Overture } from "./types";
 // a BUILD error, not a broken image, so renaming a photo means updating
 // its import here too.
 //
-// Almost all are 3:4 portrait already, so the crop to the cell is a no-op
-// (with-rumi is a touch wider and loses a sliver at the sides). The one
-// landscape photo, with-pets (4:3), keeps only the middle ~56% of its width.
+// Most are 3:4 portrait already, so the crop to the cell is a no-op.
+// Two are 9:16 (erickas-debut, pogi-selfie): the 3:4 cell keeps 960 of
+// their 1280px height, centred unless a `focus` says otherwise. The one
+// landscape photo, with-pets (4:3), keeps only ~56% of its width.
+// hs-days is smaller (540×720) but still covers a cell on a 3× iPhone.
+import erickasDebut from "@/assets/overture/erickas-debut.jpg";
+import circleMirror from "@/assets/overture/circle-mirror.jpg";
+import cuteSelfie from "@/assets/overture/cute-selfie.jpg";
 import beachPhoto from "@/assets/overture/beach-photo.jpg";
-import elevatorPhoto from "@/assets/overture/elevator-photo.jpeg";
-import freddyWednesday from "@/assets/overture/freddy-wednesday.jpeg";
-import massPhoto from "@/assets/overture/mass-photo.jpeg";
-import mirrorPhoto2 from "@/assets/overture/mirror-photo-2.jpeg";
-import ridingPhoto from "@/assets/overture/riding-photo.jpeg";
-import selfiePic from "@/assets/overture/selfie-pic.jpeg";
-import mirrorPhoto from "@/assets/overture/mirror-photo.jpeg";
-import withCoco from "@/assets/overture/with-coco.jpeg";
-import withRumi from "@/assets/overture/with-rumi.jpeg";
-import throwbackPhoto from "@/assets/overture/throwback-photo.jpeg";
-import withPets from "@/assets/overture/with-pets.jpeg";
+import massSelfie from "@/assets/overture/mass-selfie.jpg";
+import pogiSelfie from "@/assets/overture/pogi-selfie.jpg";
+import withPets from "@/assets/overture/with-pets.jpg";
+import mirrorPic from "@/assets/overture/mirror-pic.jpg";
+import ridePhoto from "@/assets/overture/ride-photo.jpg";
+import withCoco from "@/assets/overture/with-coco.jpg";
+import freddyWednesday from "@/assets/overture/freddy-wednesday.jpg";
+import hsDays from "@/assets/overture/hs-days.jpg";
 
 export const overture: Overture = {
   // Display order: Ariel first, then Ivana.
@@ -44,21 +46,26 @@ export const overture: Overture = {
   // Ariel's chosen order. Reading order: on a phone rows of 3 (1–3 on top),
   // on desktop rows of 6 (1–6 on top).
   plates: [
+    { id: "erickas-debut", image: erickasDebut, alt: "Together since 2012" },
+    { id: "circle-mirror", image: circleMirror, alt: "Our mirror photo" },
+    { id: "cute-selfie", image: cuteSelfie, alt: "Sweet selfie in my room" },
     { id: "beach-photo", image: beachPhoto, alt: "Having fun at the beach" },
-    { id: "elevator-photo", image: elevatorPhoto, alt: "Photo time in the elevator" },
-    { id: "freddy-wednesday", image: freddyWednesday, alt: "Us dressed as Freddy and Wednesday" },
-    { id: "mass-photo", image: massPhoto, alt: "Attending the Holy Mass together" },
-    { id: "mirror-photo-2", image: mirrorPhoto2, alt: "Mirror photo with my soulmate" },
-    { id: "riding-photo", image: ridingPhoto, alt: "Riding a motorcycle with my soulmate" },
-    { id: "selfie-pic", image: selfiePic, alt: "Selfie with my soulmate" },
-    { id: "mirror-photo", image: mirrorPhoto, alt: "Another mirror pic with my soulmate" },
-    { id: "with-coco", image: withCoco, alt: "Us with Coco" },
-    { id: "with-rumi", image: withRumi, alt: "Us with Rumi" },
-    { id: "throwback-photo", image: throwbackPhoto, alt: "Us from a long time ago" },
+    { id: "mass-selfie", image: massSelfie, alt: "Us going to mass together" },
+    {
+      id: "pogi-selfie",
+      image: pogiSelfie,
+      alt: "Fun selfie",
+      // 720×1280 (9:16): the 3:4 cell shows 960 of its 1280px height.
+      // Centred (y 160–1120), the window clipped the tops of both heads and
+      // kept the bag at the bottom. 20% slides it up to y 64–1024: both
+      // foreheads stay in, and the bag mostly drops out.
+      // (Window start = (1280 − 960) × 20% = 64px.)
+      focus: "50% 20%",
+    },
     {
       id: "with-pets",
       image: withPets,
-      alt: "With our babies - Rumi and Coco",
+      alt: "Us with Coco and Rumi",
       // 1280×960 landscape: the 3:4 cell shows only 720 of its 1280px width.
       // Centred, that window (x 280–1000) cut Ivana's face in half. 80%
       // slides it to x ≈ 448–1168: Rumi's face, both of us, and Coco all
@@ -66,5 +73,10 @@ export const overture: Overture = {
       // (Window start = (1280 − 720) × 80% = 448px.)
       focus: "80% 50%",
     },
+    { id: "mirror-pic", image: mirrorPic, alt: "Mirror selfie with my Soulmate" },
+    { id: "ride-photo", image: ridePhoto, alt: "Having fun riding around Bantayan" },
+    { id: "with-coco", image: withCoco, alt: "Me and my soulmate with Coco" },
+    { id: "freddy-wednesday", image: freddyWednesday, alt: "Us as Freddy and Wednesday" },
+    { id: "hs-days", image: hsDays, alt: "Throwback to our HS days" },
   ],
 };
