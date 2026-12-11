@@ -11,6 +11,22 @@ const nextConfig: NextConfig = {
   // the router hands out. Has no effect on the production build.
   allowedDevOrigins: ["192.168.*.*"],
   partialPrefetching: true,
+  images: {
+    // Which formats next/image may convert the photos to. The browser says
+    // what it supports in its `Accept` header, and Next picks the FIRST
+    // match in this list:
+    //
+    //   iPhone (iOS 16+), modern Chrome/Firefox → AVIF  (~20% smaller than WebP)
+    //   older browsers                          → WebP  (the old default)
+    //   neither                                 → the original JPEG
+    //
+    // With ~100 photos, 20% smaller adds up on mobile data. The cost:
+    // AVIF is slower to ENCODE, so the very first request for each photo
+    // (at each size) takes longer; after that it's served from the cache.
+    // So after each deploy, scroll the whole site once yourself before
+    // sending her the link, and she gets the cached, fast versions.
+    formats: ["image/avif", "image/webp"],
+  },
   turbopack: {
     rules: {
       "*.css": {
