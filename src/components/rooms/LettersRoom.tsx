@@ -21,14 +21,17 @@
  * one screen, and at a readable serif size on an iPhone this letter can't,
  * so its ending would be cut off. So the page scrolls normally, and the
  * "reading" move (words going graphite → ink) is tied to the scroll
- * instead of to a pin. That move lives in a small client component added
- * in the next step; this file only renders the text.
+ * instead of to a pin. That move lives in LettersInk; this file only
+ * renders the text.
  *
  * Division of labour (same split as Room III):
  *   LettersRoom (this file, Server Component): WHAT is shown. Plain HTML
  *     paragraphs, so the letter is fully there with no JavaScript at all.
- *   LettersInk (client, next step): HOW it's read. Splits the words and
- *     inks them as they scroll past a reading line.
+ *   LettersInk (client): HOW it's read. Splits the words and inks them as
+ *     they scroll past a reading line.
+ *
+ *   LettersInk        ← client wrapper, the scroll trigger
+ *   └─ <article>      ← server HTML: paragraphs + signature
  *
  * The letter itself comes from content/letters.ts via page.tsx. Nothing
  * about it needs deriving, so it skips the selectors (like the Overture
@@ -36,6 +39,7 @@
  */
 import type { Letter, Room } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
+import { LettersInk } from "@/components/rooms/LettersInk";
 
 interface LettersRoomProps {
   room: Room;
@@ -48,60 +52,65 @@ export function LettersRoom({ room, letters }: LettersRoomProps) {
       {/* No letters yet: heading only, like the photo rooms do. Each letter
           is its own <article>: a self-contained piece of writing, which is
           exactly what the element means to screen readers. In practice
-          there's one. */}
+          there's one.
+
+          LettersInk wraps the article and is its scroll trigger, so the
+          gap above the letter (mt-*) lives on the wrapper, not the article:
+          that way the trigger's top edge is exactly the letter's first
+          line. The article inside is still rendered here, on the server. */}
       {letters.map((letter) => (
-        <article
-          key={letter.id}
-          /*
-            The type and colour live HERE, on the article, so the paragraphs
-            and the scroll motion share them:
+        <LettersInk key={letter.id} className="mt-16 md:mt-24">
+          <article
+            /*
+              The type and colour live HERE, on the article, so the paragraphs
+              and the scroll motion share them:
 
-            - font-serif + clamp(28px, 3.2vw, 40px): Instrument Serif, about
-              28px on an iPhone, growing to 40px on wide screens. Big enough
-              that the word-by-word inking reads as a move, small enough to
-              keep a few words per line on a phone.
-            - leading-[1.2]: tight-ish, like the canvas. Serif display type
-              looks loose at body-text line heights.
-            - max-w-[30ch]: a narrow measure (~30 characters a line). Keeps
-              the column calm and letter-like on desktop, where a full-width
-              line of 40px serif would be very hard to read. On a phone the
-              screen is narrower than this anyway, so it has no effect there.
-            - text-ink motion-safe:text-graphite: the starting colour.
-              With motion allowed, the letter starts in graphite and the
-              client component inks each word as she reaches it. With
-              Reduce Motion on, motion-safe: doesn't apply, so the letter is
-              simply ink, and nothing will ever animate it. The same trick
-              as Room III's closed masks. Graphite (≈5:1 on paper) still
-              passes AA, so even unread words are readable.
-            - mt-*: the gap between the heading and the letter's first line.
-          */
-          className="mt-16 max-w-[30ch] font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.2] text-ink motion-safe:text-graphite md:mt-24"
-        >
-          {/* space-y-[1em]: one em of space between paragraphs, so the gap
-              scales with the type (28px on a phone, 40px on desktop) and a
-              new paragraph reads as a breath, not a section break.
-              A plain block parent on purpose (not flex): the "never pin a
-              child of a flex container" rule doesn't bite here since
-              nothing pins, but block + margins is the house pattern. */}
-          <div className="space-y-[1em]">
-            {letter.paragraphs.map((paragraph, index) => (
-              // Paragraphs have no id of their own, and their order never
-              // changes at runtime, so the index is a safe key here.
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
+              - font-serif + clamp(28px, 3.2vw, 40px): Instrument Serif, about
+                28px on an iPhone, growing to 40px on wide screens. Big enough
+                that the word-by-word inking reads as a move, small enough to
+                keep a few words per line on a phone.
+              - leading-[1.2]: tight-ish, like the canvas. Serif display type
+                looks loose at body-text line heights.
+              - max-w-[30ch]: a narrow measure (~30 characters a line). Keeps
+                the column calm and letter-like on desktop, where a full-width
+                line of 40px serif would be very hard to read. On a phone the
+                screen is narrower than this anyway, so it has no effect there.
+              - text-ink motion-safe:text-graphite: the starting colour.
+                With motion allowed, the letter starts in graphite and the
+                client component inks each word as she reaches it. With
+                Reduce Motion on, motion-safe: doesn't apply, so the letter is
+                simply ink, and nothing will ever animate it. The same trick
+                as Room III's closed masks. Graphite (≈5:1 on paper) still
+                passes AA, so even unread words are readable.
+            */
+            className="max-w-[30ch] font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.2] text-ink motion-safe:text-graphite"
+          >
+            {/* space-y-[1em]: one em of space between paragraphs, so the gap
+                scales with the type (28px on a phone, 40px on desktop) and a
+                new paragraph reads as a breath, not a section break.
+                A plain block parent on purpose (not flex): the "never pin a
+                child of a flex container" rule doesn't bite here since
+                nothing pins, but block + margins is the house pattern. */}
+            <div className="space-y-[1em]">
+              {letter.paragraphs.map((paragraph, index) => (
+                // Paragraphs have no id of their own, and their order never
+                // changes at runtime, so the index is a safe key here.
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
 
-          {letter.signature && (
-            // The sign-off, in the catalogue's mono voice (.label: 12px,
-            // uppercase, tracked). It inherits the article's colour, so it
-            // starts graphite and is inked last, after the final word.
-            // mt-12 / md:mt-16 (48px → 64px): a longer pause than between
-            // paragraphs, so the signature sits apart from the letter, the
-            // way it would on paper. Fixed px, not em: .label sets this
-            // <p>'s own font size to 12px, so "2em" here would only be 24px.
-            <p className="label mt-12 md:mt-16">{letter.signature}</p>
-          )}
-        </article>
+            {letter.signature && (
+              // The sign-off, in the catalogue's mono voice (.label: 12px,
+              // uppercase, tracked). It inherits the article's colour, so it
+              // starts graphite and is inked last, after the final word.
+              // mt-12 / md:mt-16 (48px → 64px): a longer pause than between
+              // paragraphs, so the signature sits apart from the letter, the
+              // way it would on paper. Fixed px, not em: .label sets this
+              // <p>'s own font size to 12px, so "2em" here would only be 24px.
+              <p className="label mt-12 md:mt-16">{letter.signature}</p>
+            )}
+          </article>
+        </LettersInk>
       ))}
     </RoomSection>
   );
