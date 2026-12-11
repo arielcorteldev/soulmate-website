@@ -18,7 +18,8 @@ export const rooms: Room[] = [
   // Pictures"), and the heading borrows the letter's own words. The id
   // stays "letters": it's internal (the #letters anchor, RoomId), never shown.
   { id: "letters", marker: "IV", name: "In Writing", heading: "For every *little* thing" },
-  // The Coda: one video message from Ariel, the last thing on the page.
-  // Name and heading are placeholders until Ariel writes the real wording.
-  { id: "message", marker: "Coda", name: "[Room name]", heading: "[Heading with one *italic* word]" },
+  // The Coda: Ariel's birthday video message, the last thing on the page.
+  // *Video* is the italic word: it's the point of the room, and it pairs
+  // with "The Non-Negotiable" (a video, every year, no exceptions).
+  { id: "message", marker: "Coda", name: "The Non-Negotiable", heading: "Your Birthday *Video* Greeting" },
 ];
