@@ -13,22 +13,13 @@ import { rooms } from "@/content/rooms";
 import { overture } from "@/content/overture";
 import { elsewhere } from "@/content/elsewhere";
 import { getMovingPictures, getPlateCount, getPlatesByRoom } from "@/lib/content";
-import type { PhotoRoomId, RoomId } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
 import { OvertureRoom } from "@/components/rooms/OvertureRoom";
 import { TableRoom } from "@/components/rooms/TableRoom";
 import { ElsewhereRoom } from "@/components/rooms/ElsewhereRoom";
 import { MovingPicturesRoom } from "@/components/rooms/MovingPicturesRoom";
-import { OrdinaryDaysRoom } from "@/components/rooms/OrdinaryDaysRoom";import { CatalogueIndex } from "@/components/CatalogueIndex";
-
-/**
- * Type guard: narrows a RoomId to PhotoRoomId when it holds photos.
- * After `if (isPhotoRoom(id))`, TypeScript KNOWS id is a PhotoRoomId,
- * so we can pass it to getPlatesByRoom() without an unsafe `as` cast.
- */
-function isPhotoRoom(id: RoomId): id is PhotoRoomId {
-  return id === "table" || id === "elsewhere" || id === "ordinary-days";
-}
+import { OrdinaryDaysRoom } from "@/components/rooms/OrdinaryDaysRoom";
+import { CatalogueIndex } from "@/components/CatalogueIndex";
 
 export default function Home() {
   return (
@@ -62,21 +53,17 @@ export default function Home() {
             return <MovingPicturesRoom key={room.id} room={room} clips={getMovingPictures()} />;
           }
           if (room.id === "ordinary-days") {
-            // Same selector as Rooms I and II; the room decides each
-            // photo's width and position itself.
+            // Same selector as Rooms I and II; the room lays out its grid
+            // and opens photos in the shared PhotoViewer itself.
             return <OrdinaryDaysRoom key={room.id} room={room} plates={getPlatesByRoom("ordinary-days")} />;
           }
-          // Not-yet-built rooms keep the skeleton below.
-          const count = isPhotoRoom(room.id) ? getPlatesByRoom(room.id).length : null;
-
+          // Not-yet-built rooms (Letters, The Wall) keep the skeleton below.
+          // Neither holds photos of its own, so the old "· N plates hung"
+          // count (and the isPhotoRoom check that fed it) is gone.
           return (
             <RoomSection key={room.id} room={room}>
               {/* Skeleton marker — removed as each room gets built. */}
-              <p className="label mt-12 text-graphite">
-                {/* "1 plate" vs "2 plates": pluralise so the skeleton reads right. */}
-                Room under construction
-                {count !== null ? ` · ${count} plate${count === 1 ? "" : "s"} hung` : ""}
-              </p>
+              <p className="label mt-12 text-graphite">Room under construction</p>
             </RoomSection>
           );
         })}
