@@ -102,7 +102,7 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Moving Pictures: hero auto-expand, Night fade, later-clip reveals, one-at-a-time playback with tap for sound; Reduce Motion is tap to play (`MovingPicturesRoom.tsx`, `MovingPicturesExpand.tsx`, `MovingPicturesPlayer.tsx`)
 - [x] Moving Pictures clips: 5 clips with posters and alt text, in final order (`boat` removed for now; its files are still in `public/videos/` and `src/assets/posters/`, unused)
 - [x] Room III, Ordinary Days: 4:5 grid (3 / 6 columns, wide gaps), row reveals, tap to open in the shared `PhotoViewer` with swipe/arrows; Reduce Motion is static (`OrdinaryDaysRoom.tsx`, `OrdinaryDaysReveal.tsx`, `OrdinaryDaysGallery.tsx`, `PhotoViewer.tsx`)
-- [ ] Ordinary Days photos: real photos with alt text (8 `tmp-` duplicates borrowed from Rooms I and II stand in for now)
+- [x] Ordinary Days photos: 42 real photos (`ordinary-days-pic1` … `pic42`), in final order, one shared alt text (generated from the `ordinaryDaysPhotos` list in `plates.ts`)
 - [ ] Remaining rooms: Letters, The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)

@@ -68,6 +68,68 @@ import dinnerWithShamie from "@/assets/plates/dinner-with-shamie.jpeg";
 import elevatorPhoto from "@/assets/plates/elevator-photo.jpeg";
 import chosenBuns from "@/assets/plates/chosen-buns.jpeg";
 
+// Room III, Ordinary Days. Numbered files (ordinary-days-pic1 … pic42), in
+// display order. Mind the extensions: pic1–pic4 are .jpg, the rest .jpeg.
+import odPic1 from "@/assets/plates/ordinary-days-pic1.jpg";
+import odPic2 from "@/assets/plates/ordinary-days-pic2.jpg";
+import odPic3 from "@/assets/plates/ordinary-days-pic3.jpg";
+import odPic4 from "@/assets/plates/ordinary-days-pic4.jpg";
+import odPic5 from "@/assets/plates/ordinary-days-pic5.jpeg";
+import odPic6 from "@/assets/plates/ordinary-days-pic6.jpeg";
+import odPic7 from "@/assets/plates/ordinary-days-pic7.jpeg";
+import odPic8 from "@/assets/plates/ordinary-days-pic8.jpeg";
+import odPic9 from "@/assets/plates/ordinary-days-pic9.jpeg";
+import odPic10 from "@/assets/plates/ordinary-days-pic10.jpeg";
+import odPic11 from "@/assets/plates/ordinary-days-pic11.jpeg";
+import odPic12 from "@/assets/plates/ordinary-days-pic12.jpeg";
+import odPic13 from "@/assets/plates/ordinary-days-pic13.jpeg";
+import odPic14 from "@/assets/plates/ordinary-days-pic14.jpeg";
+import odPic15 from "@/assets/plates/ordinary-days-pic15.jpeg";
+import odPic16 from "@/assets/plates/ordinary-days-pic16.jpeg";
+import odPic17 from "@/assets/plates/ordinary-days-pic17.jpeg";
+import odPic18 from "@/assets/plates/ordinary-days-pic18.jpeg";
+import odPic19 from "@/assets/plates/ordinary-days-pic19.jpeg";
+import odPic20 from "@/assets/plates/ordinary-days-pic20.jpeg";
+import odPic21 from "@/assets/plates/ordinary-days-pic21.jpeg";
+import odPic22 from "@/assets/plates/ordinary-days-pic22.jpeg";
+import odPic23 from "@/assets/plates/ordinary-days-pic23.jpeg";
+import odPic24 from "@/assets/plates/ordinary-days-pic24.jpeg";
+import odPic25 from "@/assets/plates/ordinary-days-pic25.jpeg";
+import odPic26 from "@/assets/plates/ordinary-days-pic26.jpeg";
+import odPic27 from "@/assets/plates/ordinary-days-pic27.jpeg";
+import odPic28 from "@/assets/plates/ordinary-days-pic28.jpeg";
+import odPic29 from "@/assets/plates/ordinary-days-pic29.jpeg";
+import odPic30 from "@/assets/plates/ordinary-days-pic30.jpeg";
+import odPic31 from "@/assets/plates/ordinary-days-pic31.jpeg";
+import odPic32 from "@/assets/plates/ordinary-days-pic32.jpeg";
+import odPic33 from "@/assets/plates/ordinary-days-pic33.jpeg";
+import odPic34 from "@/assets/plates/ordinary-days-pic34.jpeg";
+import odPic35 from "@/assets/plates/ordinary-days-pic35.jpeg";
+import odPic36 from "@/assets/plates/ordinary-days-pic36.jpeg";
+import odPic37 from "@/assets/plates/ordinary-days-pic37.jpeg";
+import odPic38 from "@/assets/plates/ordinary-days-pic38.jpeg";
+import odPic39 from "@/assets/plates/ordinary-days-pic39.jpeg";
+import odPic40 from "@/assets/plates/ordinary-days-pic40.jpeg";
+import odPic41 from "@/assets/plates/ordinary-days-pic41.jpeg";
+import odPic42 from "@/assets/plates/ordinary-days-pic42.jpeg";
+
+/**
+ * Room III's photos in display order (grid order: left to right, top to
+ * bottom). To reorder, move an import name in this list. To add one, add
+ * its import above and its name here; its id comes from its position.
+ */
+const ordinaryDaysPhotos = [
+  odPic1, odPic2, odPic3, odPic4, odPic5, odPic6, odPic7,
+  odPic8, odPic9, odPic10, odPic11, odPic12, odPic13, odPic14,
+  odPic15, odPic16, odPic17, odPic18, odPic19, odPic20, odPic21,
+  odPic22, odPic23, odPic24, odPic25, odPic26, odPic27, odPic28,
+  odPic29, odPic30, odPic31, odPic32, odPic33, odPic34, odPic35,
+  odPic36, odPic37, odPic38, odPic39, odPic40, odPic41, odPic42,
+];
+
+/** One alt text for every Room III photo (Ariel's choice; never shown). */
+const ORDINARY_DAYS_ALT = "A photo with my soulmate in our ordinary days";
+
 // Order here = order in Room I's row (Ariel's chosen sequence).
 export const plates: Plate[] = [
   { id: "first-laasin", room: "table", image: firstLaasin, alt: "Table filled with food from La Asin" },
@@ -107,19 +169,17 @@ export const plates: Plate[] = [
   { id: "elevator-photo", room: "elsewhere", image: elevatorPhoto, alt: "Photo snap inside the elevator" },
   { id: "chosen-buns", room: "elsewhere", image: chosenBuns, alt: "Us eating at the Chosen Buns" },
 
-  // Room III, Ordinary Days. TEMPORARY: 8 photos BORROWED from Rooms I and
-  // II (same files, same alt text) so we can tune the stack of prints
-  // before the real photos are chosen. They're duplicates, not moves, so
-  // Rooms I and II are unchanged. Side effect: the Overture's plate count
-  // reads 40 instead of 32 until these are replaced. Swap each line for a
-  // real photo (new import + new id) when they arrive. Order = pile order:
-  // the first lands at the bottom, the last on top.
-  { id: "tmp-first-laasin", room: "ordinary-days", image: firstLaasin, alt: "Table filled with food from La Asin" },
-  { id: "tmp-mirror-photo-1", room: "ordinary-days", image: mirrorPhoto1, alt: "Mirror photo with my soulmate" },
-  { id: "tmp-us-with-coco", room: "ordinary-days", image: usWithCoco, alt: "Me, my soulmate and Coco" },
-  { id: "tmp-donuts-at-home", room: "ordinary-days", image: donutsAtHome, alt: "Me and my soulmate eating donuts and fries at home" },
-  { id: "tmp-dinner-with-shamie", room: "ordinary-days", image: dinnerWithShamie, alt: "Me, Ivana and Shamie having dinner" },
-  { id: "tmp-elevator-photo", room: "ordinary-days", image: elevatorPhoto, alt: "Photo snap inside the elevator" },
-  { id: "tmp-beach-feet", room: "ordinary-days", image: beachFeet, alt: "Our feet together at the beach" },
-  { id: "tmp-riding-photo-1", room: "ordinary-days", image: ridingPhoto1, alt: "Us riding together" },
+  // Room III, Ordinary Days: 42 photos, generated from the list above
+  // instead of 42 near-identical lines. Each entry is an ordinary Plate,
+  // so the selectors, the plate count and The Wall treat them exactly
+  // like the rest. `...` spreads the 42 generated entries into this array.
+  // id: "ordinary-days-pic1", "…pic2", … matching the file names.
+  ...ordinaryDaysPhotos.map(
+    (image, i): Plate => ({
+      id: `ordinary-days-pic${i + 1}`,
+      room: "ordinary-days",
+      image,
+      alt: ORDINARY_DAYS_ALT,
+    }),
+  ),
 ];
