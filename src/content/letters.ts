@@ -8,11 +8,10 @@
  *     signature: "— A.",
  *   },
  *
- * Right now there's ONE letter, and it's a placeholder: every [bracketed]
- * line below is waiting for the real words. Paste each paragraph of the
- * real letter as its own string (a blank line in your draft = a new
- * string here). Length doesn't matter: the room flows, so a long letter
- * just scrolls longer. Nothing gets cut off.
+ * There's ONE letter. Each paragraph of the draft is its own string (a
+ * blank line in the draft = a new string here), including the greeting
+ * and the closing lines. Length doesn't matter: the room flows, so a long
+ * letter just scrolls longer. Nothing gets cut off.
  *
  * Array order is display order, if more letters are ever added.
  */
@@ -22,11 +21,16 @@ export const letters: Letter[] = [
   {
     id: "birthday-letter",
     paragraphs: [
-      "[First paragraph of your letter. A few sentences long, so the room can be tested with something close to the real length.]",
-      "[Second paragraph. The words start out in graphite and turn to ink as they cross the reading line, so she reads at her own pace.]",
-      "[Third paragraph. Long letters are fine here: the room isn't pinned, so the whole letter scrolls past and nothing gets cut off on her phone.]",
-      "[Last paragraph, right before the sign-off.]",
+      "Lablab,",
+      "Thank you for who I am today. A big part of the person I’ve become is because of you. Thank you for making me want to be the best version of myself. Thank you for being the reason for me to keep going, to keep trying, and to never give up, even if I keep failing.",
+      "Thank you for making me happy. For making me laugh. For filling my days, my heart, and my stomach. Thank you for being my favorite foodie partner, my movie trip buddy, and the person who makes every weekend something to look forward to, no matter how exhausting the workdays have been.",
+      "Thank you for planning trips with me and sharing the excitement of discovering new places together. We haven’t traveled as much as we’d like to yet, but just thinking about all the adventures waiting for us makes me happy. I look forward to seeing more places, trying more food, making more memories, and experiencing more of life with you.",
+      "Thank you for accepting me. Thank you for your patience, for giving me all these chances, and for choosing not to give up on us. Thank you for always being there, for understanding me.",
+      "Thank you for every little thing and every big thing. For the moments we remember and even the ordinary ones we might overlook.",
+      "Thank you for loving me.",
+      "I love you, forever and always.",
+      "Stay with me, and let’s keep adding more memories here.",
     ],
-    signature: "[— A.]",
+    signature: "— Ariel",
   },
 ];

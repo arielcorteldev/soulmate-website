@@ -104,7 +104,7 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Room III, Ordinary Days: 4:5 grid (3 / 6 columns, wide gaps), row reveals, tap to open in the shared `PhotoViewer` with swipe/arrows; Reduce Motion is static (`OrdinaryDaysRoom.tsx`, `OrdinaryDaysReveal.tsx`, `OrdinaryDaysGallery.tsx`, `PhotoViewer.tsx`)
 - [x] Ordinary Days photos: 42 real photos (`ordinary-days-pic1` … `pic42`), in final order, one shared alt text (generated from the `ordinaryDaysPhotos` list in `plates.ts`)
 - [x] Room IV, Letters: flowing letter, words go graphite → ink on scroll, mono signature; Reduce Motion is static ink (`LettersRoom.tsx`, `LettersInk.tsx`)
-- [ ] Letter text: still a `[bracketed]` placeholder in `src/content/letters.ts`
+- [x] Letter text: the real letter (9 paragraphs, "Lablab," … "Stay with me…"), signed "— Ariel", curly apostrophes
 - [ ] Remaining rooms: The Wall
 - [ ] Mobile bottom-sheet index
 - [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)
