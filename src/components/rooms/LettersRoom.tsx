@@ -1,11 +1,12 @@
 /**
- * LettersRoom.tsx — Room IV, "Letters": the letter, read at her pace.
+ * LettersRoom.tsx — Room IV, "In Writing": the letter, read at her pace.
+ * (The files keep the "Letters" name, matching the room's internal id.)
  *
  * One long letter in large serif, set as a single narrow column, signed in
  * mono underneath:
  *
- *   IV · LETTERS
- *   Read at your pace
+ *   IV · IN WRITING
+ *   For every little thing
  *
  *   [First paragraph of the
  *   letter, in big serif, a

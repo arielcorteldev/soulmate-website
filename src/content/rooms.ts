@@ -14,6 +14,9 @@ export const rooms: Room[] = [
   { id: "elsewhere", marker: "II", name: "Elsewhere", heading: "Places, *layered*" },
   { id: "moving-pictures", marker: "Interlude", name: "Moving Pictures", heading: "The lights *go down*" },
   { id: "ordinary-days", marker: "III", name: "Ordinary Days", heading: "Days that *add up*" },
-  { id: "letters", marker: "IV", name: "Letters", heading: "Read *at your pace*" },
+  // Room IV holds ONE letter, so it's named for its medium (like "Moving
+  // Pictures"), and the heading borrows the letter's own words. The id
+  // stays "letters": it's internal (the #letters anchor, RoomId), never shown.
+  { id: "letters", marker: "IV", name: "In Writing", heading: "For every *little* thing" },
   { id: "wall", marker: "Coda", name: "The Wall", heading: "Every plate, *at once*" },
 ];
