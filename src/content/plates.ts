@@ -106,4 +106,20 @@ export const plates: Plate[] = [
   { id: "dinner-with-shamie", room: "elsewhere", image: dinnerWithShamie, alt: "Me, Ivana and Shamie having dinner" },
   { id: "elevator-photo", room: "elsewhere", image: elevatorPhoto, alt: "Photo snap inside the elevator" },
   { id: "chosen-buns", room: "elsewhere", image: chosenBuns, alt: "Us eating at the Chosen Buns" },
+
+  // Room III, Ordinary Days. TEMPORARY: 8 photos BORROWED from Rooms I and
+  // II (same files, same alt text) so we can tune the stack of prints
+  // before the real photos are chosen. They're duplicates, not moves, so
+  // Rooms I and II are unchanged. Side effect: the Overture's plate count
+  // reads 40 instead of 32 until these are replaced. Swap each line for a
+  // real photo (new import + new id) when they arrive. Order = pile order:
+  // the first lands at the bottom, the last on top.
+  { id: "tmp-first-laasin", room: "ordinary-days", image: firstLaasin, alt: "Table filled with food from La Asin" },
+  { id: "tmp-mirror-photo-1", room: "ordinary-days", image: mirrorPhoto1, alt: "Mirror photo with my soulmate" },
+  { id: "tmp-us-with-coco", room: "ordinary-days", image: usWithCoco, alt: "Me, my soulmate and Coco" },
+  { id: "tmp-donuts-at-home", room: "ordinary-days", image: donutsAtHome, alt: "Me and my soulmate eating donuts and fries at home" },
+  { id: "tmp-dinner-with-shamie", room: "ordinary-days", image: dinnerWithShamie, alt: "Me, Ivana and Shamie having dinner" },
+  { id: "tmp-elevator-photo", room: "ordinary-days", image: elevatorPhoto, alt: "Photo snap inside the elevator" },
+  { id: "tmp-beach-feet", room: "ordinary-days", image: beachFeet, alt: "Our feet together at the beach" },
+  { id: "tmp-riding-photo-1", room: "ordinary-days", image: ridingPhoto1, alt: "Us riding together" },
 ];

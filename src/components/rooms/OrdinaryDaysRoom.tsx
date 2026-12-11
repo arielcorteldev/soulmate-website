@@ -1,0 +1,158 @@
+/**
+ * OrdinaryDaysRoom.tsx — Room III, "Ordinary Days": a stack of prints.
+ *
+ * Each print scrolls up, sticks at the centre of the screen, and the next
+ * one slides up over it, so the pile grows day upon day:
+ *
+ *   stack <ul> (one block parent for ALL prints)
+ *   ├─ li  sticky top:20svh  h:60svh   ← print 1, tilt −3°
+ *   ├─ li  sticky top:20svh  h:60svh   ← print 2 (60svh below print 1 in flow)
+ *   ├─ …                                  each arrives after 60svh more scroll
+ *   ├─ li  sticky top:20svh  h:60svh   ← print 8, painted over the rest
+ *   └─ spacer h:40svh                  ← the finished pile rests, then leaves
+ *
+ * The whole room is CSS. There's no GSAP and no "use client": the browser's
+ * own scrolling does the motion, so this ships zero JavaScript, and Reduce
+ * Motion needs no special branch (nothing here is an animation, see
+ * CLAUDE.md). It's still "one move per screen": sticky is the only move.
+ *
+ * How sticky works here, and why the structure matters:
+ *
+ *   - A sticky element sticks only while its PARENT is on screen. If each
+ *     print had its own wrapper, it would unstick as soon as its wrapper
+ *     scrolled past. So every print is a direct child of the same <ul>,
+ *     and the pile stays together until the <ul> itself ends.
+ *   - Every slot is exactly 60svh tall, so print N+1 sits 60svh below
+ *     print N in the normal flow. When print N is stuck, print N+1 needs
+ *     60svh more scroll to arrive. That's the "about 0.6 of a screen per
+ *     print" rule, the same for every print whatever its shape.
+ *   - Each slot sticks at top 20svh and centres its photo, so a photo's
+ *     centre sits at 20 + 60/2 = 50svh, the middle of the screen. A photo
+ *     taller than its slot just overflows evenly and stays centred.
+ *   - Later siblings paint over earlier ones by default, so the newest
+ *     print lands on top without any z-index.
+ *   - Sticky breaks if any ancestor has overflow: hidden (it would become
+ *     the scroll container). The stack uses overflow-x: clip instead, which
+ *     trims a rotated corner without creating a scroll container. html and
+ *     body also use clip (globals.css), so nothing above us breaks it.
+ *
+ * Total hold: 8 prints × 0.6 + 0.4 spacer ≈ 5.2 screens, which is the
+ * documented exception to "pins last at most one screen".
+ */
+import type { CSSProperties } from "react";
+import type { DisplayPlate, Room } from "@/content/types";
+import { RoomSection } from "@/components/rooms/RoomSection";
+import { PlateImage } from "@/components/PlateImage";
+
+interface OrdinaryDaysRoomProps {
+  room: Room;
+  plates: DisplayPlate[];
+}
+
+/**
+ * The cap. Each print adds 0.6 of a screen of hold, so the count is what
+ * keeps the room from turning into a long pin on the phone. It lives here,
+ * not in the selectors, because it's a design decision about this room,
+ * not a fact about the photos. Photos past the 8th simply aren't shown.
+ */
+const MAX_PRINTS = 8;
+
+/**
+ * Hand-set tilt per print, in degrees, and a small sideways nudge in % of
+ * the print's own width. Index = print position (print 1 uses [0]).
+ *
+ * Hand-set rather than random so the pile looks the same on every visit
+ * and on the server and client alike (Room I's scatter follows the same
+ * rule). The signs alternate so neighbours lean against each other, the
+ * way real prints land when dropped one by one. Kept small: past about 4°
+ * it stops reading as "a pile" and starts reading as "a gimmick".
+ */
+const TILTS = [-3, 2, -1.5, 3, -2.5, 1, -1, 2.5] as const;
+const NUDGES = [-4, 3, -2, 4, -3, 2, -1, 3] as const;
+
+/**
+ * Print size, by orientation. Same approach as Room I:
+ *
+ *   phone   → size by WIDTH (h-auto). Portraits at 72vw are about 96vw tall,
+ *             well inside a 60svh slot on an iPhone. Landscapes go wider
+ *             (86vw), so the two shapes feel about the same weight.
+ *   desktop → size by HEIGHT (w-auto), capped so a print never fills the
+ *             screen on a tall monitor. 56svh keeps a portrait inside its
+ *             60svh slot; landscapes are shorter so they don't get too wide.
+ *
+ * Full class names in a lookup (not built from strings) so Tailwind's
+ * scanner finds them.
+ */
+const PRINT_SIZE = {
+  portrait: "w-[72vw] h-auto md:w-auto md:h-[min(56svh,560px)]",
+  square: "w-[72vw] h-auto md:w-auto md:h-[min(50svh,500px)]",
+  landscape: "w-[86vw] h-auto md:w-auto md:h-[min(44svh,440px)]",
+} as const;
+
+/** The `sizes` hint, by orientation: the widest each shape gets drawn. */
+const PRINT_SIZES = {
+  portrait: "(min-width: 768px) 32vw, 72vw",
+  square: "(min-width: 768px) 36vw, 72vw",
+  landscape: "(min-width: 768px) 46vw, 86vw",
+} as const;
+
+/** Tilt + nudge for print `index`, as an inline style. */
+function printStyle(index: number): CSSProperties {
+  return {
+    // The individual `rotate` and `translate` properties (not `transform`),
+    // so each reads as its own setting. Supported in every current browser,
+    // including iOS Safari 14.5+.
+    rotate: `${TILTS[index % TILTS.length]}deg`,
+    translate: `${NUDGES[index % NUDGES.length]}% 0`,
+  };
+}
+
+export function OrdinaryDaysRoom({ room, plates }: OrdinaryDaysRoomProps) {
+  const prints = plates.slice(0, MAX_PRINTS);
+
+  return (
+    <RoomSection room={room}>
+      {/* No photos yet: show the heading only, like Elsewhere's guard. */}
+      {prints.length > 0 && (
+        // The stack. A plain block (never flex) holding every print as a
+        // sibling, so they all share one sticky parent (see the top note).
+        //
+        // overflow-x-clip: a tilted print's corners poke out a few pixels
+        // past its box. clip trims them without becoming a scroll
+        // container, so sticky keeps working and the page never scrolls
+        // sideways ("no horizontal overflow, ever").
+        <ul className="mt-16 overflow-x-clip md:mt-24">
+          {prints.map((plate, index) => (
+            // One slot per print: sticky at 20svh, exactly 60svh tall, the
+            // photo centred inside it. flex here only centres the photo
+            // within the slot; it's the slot's parent (the <ul>) that must
+            // stay a block.
+            <li key={plate.id} className="sticky top-[20svh] flex h-[60svh] items-center justify-center">
+              {/* The print: tilt + nudge + shadow on a wrapper, so the
+                  image itself stays a plain PlateImage.
+
+                  The shadow is what makes the pile read as separate prints
+                  lying on top of each other. Without it, two photos with
+                  similar colours would merge into one collage. Ink at low
+                  alpha so it stays a soft paper-on-paper shadow, never a
+                  floating "card" look. */}
+              <div style={printStyle(index)} className="shadow-[0_2px_14px_rgb(22_21_19/0.18)]">
+                <PlateImage
+                  plate={plate}
+                  sizes={PRINT_SIZES[plate.orientation]}
+                  className={PRINT_SIZE[plate.orientation]}
+                />
+              </div>
+            </li>
+          ))}
+          {/* The rest: once the last print lands, the pile holds for 40svh
+              more before the room scrolls away. Without this, the stack
+              would end the instant print 8 arrived, and it would leave
+              straight away. aria-hidden: a blank spacer, nothing to
+              announce. */}
+          <li aria-hidden="true" className="h-[40svh]" />
+        </ul>
+      )}
+    </RoomSection>
+  );
+}
