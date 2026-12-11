@@ -137,5 +137,5 @@ request ─► src/proxy.ts (runs before every request)
 - [x] Performance audit: static page (57KB gzipped HTML), ~255KB gzipped JS, 6KB CSS, fonts fetched only when used, the 12 Overture photos preloaded and everything else lazy, videos `preload="none"` until a screen before. Nothing heavy except the videos.
 - [x] AVIF images (`next.config.ts`)
 - [x] Passcode gate: proxy, unlock endpoint, passcode screen (see Hosting and privacy)
-- [ ] Deploy to Vercel with `SITE_PASSCODE`, then Lighthouse (Mobile) on the live URL and a real-iPhone check
+- [ ] Deploy to Vercel with `SITE_PASSCODE`, then Lighthouse (Mobile) on the live URL and a real-iPhone check. **On hold:** Ariel is polishing the photo and video selection first. Don't raise deploying until he says the content is final.
 - [ ] Re-encode the final clips to ~2 Mbps H.264 with ffmpeg (about 40% smaller). Deferred until the videos, including the Coda recording, are final; ffmpeg isn't installed yet.
