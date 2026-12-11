@@ -117,7 +117,7 @@ request ─► src/proxy.ts (runs before every request)
 - [x] Room I plates: 13 photos with real alt text, in final order
 - [x] Room I, At the Table: static layout + scatter, pin/scrub on desktop and iPhone alike (`TableTrack.tsx`)
 - [x] Overture: names assemble, plate-count loader, 12-plate contact sheet with a centre-out cascade; Reduce Motion crossfade (`OvertureRoom.tsx`, `OvertureGrid.tsx`, `OvertureIntro.tsx`)
-- [x] Overture photos: 12 real photos with alt text, in final order
+- [x] Overture photos: 12 real photos with alt text, in final order (second set, replacing the first: `erickas-debut` … `hs-days`). Photos that aren't 3:4 are cropped centred; a plate's `focus` (CSS `object-position`) moves the crop when the centre cuts a face (`pogi-selfie` 9:16 → `50% 20%`, `with-pets` 4:3 → `80% 50%`)
 - [x] Overture press-and-hold on touch: the phone twin of the desktop hover spotlight (`OverturePress.tsx`)
 - [x] Room II, Elsewhere: layered collage, 3-depth parallax, mask reveal, drifting place-name line; Reduce Motion is static (`ElsewhereRoom.tsx`, `ElsewhereParallax.tsx`)
 - [x] Elsewhere photos: 19 real photos with alt text, in final order
