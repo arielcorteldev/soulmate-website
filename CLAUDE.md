@@ -86,6 +86,28 @@ src/components/rooms/ room components          — render + purely visual choice
 - Fonts are self-hosted through `next/font/local` (`src/app/fonts.ts`). Don't switch to `next/font/google`.
 - Every image and video needs `alt` text. Use real `<button>`/`<a>` elements, keep visible focus, and meet AA contrast.
 - Prefer CSS/Tailwind for static layout and GSAP for scroll choreography. Don't add animation libraries beyond GSAP and Lenis.
+- Images: `next.config.ts` sets `images.formats: ["image/avif", "image/webp"]`. iPhones get AVIF (about 34% smaller than WebP on our photos). AVIF is slow to encode the first time each photo is requested, so after each deploy, scroll the whole site once before she opens it, to warm the cache.
+
+## Hosting and privacy
+
+The site is private: only Ariel and her get in, with one shared passcode. It's hosted on **Vercel** (free Hobby plan, default `.vercel.app` address). Vercel's built-in password protection for production is a paid add-on, so the gate is our own code:
+
+```
+request ─► src/proxy.ts (runs before every request)
+             ├─ /unlock, /api/unlock, /_next/static/*  → always open
+             ├─ valid "archive-access" cookie          → through
+             └─ else: page → 307 to /unlock · resized photo / video → 401
+<form> on /unlock ─► POST /api/unlock ─► right? → set cookie, 303 to /
+                                          └─ wrong → wait 1s, 303 to /unlock?wrong=1
+```
+
+- **The passcode lives only in the `SITE_PASSCODE` env var**: `.env.local` locally (gitignored), Project Settings → Environment Variables on Vercel. It's never in the code, and Claude never reads `.env.local`. If it isn't set, the site fails closed: everything stays locked.
+- **`src/lib/access.ts`** holds the shared rules. The cookie stores an HMAC token of the passcode, not the passcode. Comparisons are constant-time. Input is trimmed and case-insensitive (the iPhone keyboard capitalises the first letter). The cookie is httpOnly, Secure in production (off in dev so testing over LAN http works), `sameSite: lax`, and lasts 400 days. Changing `SITE_PASSCODE` locks everyone out; bumping `"the-archive:v1"` does the same without changing the passcode.
+- **`src/proxy.ts`** (Next 16's renamed `middleware.ts`, Node runtime). Its matcher covers everything except `/_next/static/` and the favicon. **Don't gate `/_next/static/media/`**, even though the original photos live there: Next's image optimizer (and Vercel's) fetches originals with a cookieless internal request (`fetchInternalImage`, `headers: {}`), so gating them makes every resized photo 401 even after unlocking. They stay private in practice because every URL carries a random content hash and appears only in the gated page, never in the public JS/CSS (checked). The bundles hold no private text either.
+- **`src/app/api/unlock/route.ts`**: a POST-only form endpoint (GET → 405). It answers with 303 redirects, so a refresh never re-submits.
+- **`src/app/unlock/page.tsx`**: the passcode screen, and the only page a stranger can see, so it carries nothing personal: mono "Private archive", serif "Enter the *archive*", one password field, a 44px "Enter" button. It's a plain `<form method="post">` (no JS needed). The input is 18px so iOS doesn't zoom, with autocapitalise and autocorrect off, and `autoComplete="current-password"` so her Keychain can save it. Only the "Not quite. Try again." hint reads `searchParams`, inside `<Suspense>`, so the page stays a prerendered shell (`◐` in the build output).
+- `noindex`: the root layout sets `robots: { index: false, follow: false }`.
+- **Deploy checklist:** push → import the repo on Vercel → add `SITE_PASSCODE` → deploy → unlock and scroll the whole site once (warms AVIF) → send her the link and the passcode.
 
 ## Status
 
@@ -112,4 +134,8 @@ src/components/rooms/ room components          — render + purely visual choice
 - [x] Appendix, Our Photo Wall: every photo (plates + Overture), best-candidate scatter, drag to wander, one-time unmask, "The archive is *still open*." line, colophon; Reduce Motion is static but draggable (`WallRoom.tsx`, `WallReveal.tsx`, `WallDrag.tsx`)
 - [x] Appendix wording: name "Our Photo Wall", heading "Every *last* one", colophon "Catalogued by Ariel, for Ivana · December 17, 2026"
 - [x] Room index removed on every screen (desktop corner list deleted; mobile bottom sheet dropped)
-- [ ] Performance pass (image sizes, video weight, Lighthouse on iPhone)
+- [x] Performance audit: static page (57KB gzipped HTML), ~255KB gzipped JS, 6KB CSS, fonts fetched only when used, the 12 Overture photos preloaded and everything else lazy, videos `preload="none"` until a screen before. Nothing heavy except the videos.
+- [x] AVIF images (`next.config.ts`)
+- [x] Passcode gate: proxy, unlock endpoint, passcode screen (see Hosting and privacy)
+- [ ] Deploy to Vercel with `SITE_PASSCODE`, then Lighthouse (Mobile) on the live URL and a real-iPhone check
+- [ ] Re-encode the final clips to ~2 Mbps H.264 with ffmpeg (about 40% smaller). Deferred until the videos, including the Coda recording, are final; ffmpeg isn't installed yet.
