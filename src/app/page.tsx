@@ -18,7 +18,8 @@ import { RoomSection } from "@/components/rooms/RoomSection";
 import { OvertureRoom } from "@/components/rooms/OvertureRoom";
 import { TableRoom } from "@/components/rooms/TableRoom";
 import { ElsewhereRoom } from "@/components/rooms/ElsewhereRoom";
-import { MovingPicturesRoom } from "@/components/rooms/MovingPicturesRoom";import { CatalogueIndex } from "@/components/CatalogueIndex";
+import { MovingPicturesRoom } from "@/components/rooms/MovingPicturesRoom";
+import { OrdinaryDaysRoom } from "@/components/rooms/OrdinaryDaysRoom";import { CatalogueIndex } from "@/components/CatalogueIndex";
 
 /**
  * Type guard: narrows a RoomId to PhotoRoomId when it holds photos.
@@ -59,6 +60,11 @@ export default function Home() {
             // Videos go through their own selector, which attaches each
             // clip's orientation (read off its poster).
             return <MovingPicturesRoom key={room.id} room={room} clips={getMovingPictures()} />;
+          }
+          if (room.id === "ordinary-days") {
+            // Same selector as Rooms I and II; the room decides each
+            // photo's width and position itself.
+            return <OrdinaryDaysRoom key={room.id} room={room} plates={getPlatesByRoom("ordinary-days")} />;
           }
           // Not-yet-built rooms keep the skeleton below.
           const count = isPhotoRoom(room.id) ? getPlatesByRoom(room.id).length : null;
