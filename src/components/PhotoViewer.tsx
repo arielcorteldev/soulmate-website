@@ -1,9 +1,9 @@
 /**
  * PhotoViewer.tsx — open a photo full-size, and flip through the rest.
  *
- * Shared on purpose: Room III (Ordinary Days) uses it now, and The Wall
- * (Coda) will reuse it for its own tap-to-open. It lives in components/,
- * not components/rooms/, because it belongs to no single room.
+ * Room III (Ordinary Days) is its only user. It lives in components/,
+ * not components/rooms/, because it's a self-contained viewer that knows
+ * nothing about the room around it (the room hands it photos + an index).
  *
  * It's a CONTROLLED component: the room decides which photo is open
  * (`index`), and the viewer only renders and animates it:

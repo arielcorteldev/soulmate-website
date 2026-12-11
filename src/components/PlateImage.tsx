@@ -8,7 +8,7 @@
  *                                └─► blur placeholder while loading
  *
  * Plain Server Component: no state, no animation. It's the reusable unit —
- * Room I uses it now; Elsewhere, Ordinary Days and The Wall will reuse it,
+ * Room I uses it now; Elsewhere and Ordinary Days can reuse it,
  * each passing its own sizing, which is why sizing comes in via props.
  */
 import Image from "next/image";

@@ -65,9 +65,8 @@ export default function Home() {
             // no selector for it.
             return <LettersRoom key={room.id} room={room} letters={letters} />;
           }
-          // Not-yet-built room (The Wall) keeps the skeleton below. It
-          // holds no photos of its own, so the old "· N plates hung" count
-          // (and the isPhotoRoom check that fed it) is gone.
+          // Not-yet-built room (the Coda's video message) keeps the
+          // skeleton below until its own component replaces it.
           return (
             <RoomSection key={room.id} room={room}>
               {/* Skeleton marker — removed as each room gets built. */}

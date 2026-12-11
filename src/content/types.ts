@@ -29,7 +29,7 @@ export type RoomId =
   | "moving-pictures"
   | "ordinary-days"
   | "letters"
-  | "wall";
+  | "message";
 
 /** Rooms that hold photographs (plates). */
 export type PhotoRoomId = Extract<RoomId, "table" | "elsewhere" | "ordinary-days">;

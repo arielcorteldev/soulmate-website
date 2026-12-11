@@ -7,7 +7,7 @@
  * How to add a photo:
  *   1. Drop the file in src/assets/plates/  (JPG or PNG). Size by use:
  *      - rows/grids (Rooms I–III): ≥1280px on the long edge is enough
- *      - full-screen (The Wall's open view): ≥2400px
+ *      - full-screen (Room III's PhotoViewer): ≥2400px
  *        if you have it, or it will look soft on Retina/iPhone screens
  *      Next.js generates the smaller sizes and never upscales, so a
  *      bigger source only helps where a photo is shown big.
@@ -171,7 +171,7 @@ export const plates: Plate[] = [
 
   // Room III, Ordinary Days: 42 photos, generated from the list above
   // instead of 42 near-identical lines. Each entry is an ordinary Plate,
-  // so the selectors, the plate count and The Wall treat them exactly
+  // so the selectors and the plate count treat them exactly
   // like the rest. `...` spreads the 42 generated entries into this array.
   // id: "ordinary-days-pic1", "…pic2", … matching the file names.
   ...ordinaryDaysPhotos.map(
