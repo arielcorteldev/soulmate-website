@@ -23,7 +23,8 @@
  */
 import { plates } from "@/content/plates";
 import { movingPictures } from "@/content/movingPictures";
-import type { DisplayMovingPicture, DisplayPlate, PhotoRoomId } from "@/content/types";
+import { overture } from "@/content/overture";
+import type { DisplayMovingPicture, DisplayPlate, PhotoRoomId, WallPlate } from "@/content/types";
 
 /**
  * Classify an image by aspect ratio (width ÷ height).
@@ -69,4 +70,29 @@ export function getMovingPictures(): DisplayMovingPicture[] {
     ...clip, // keep every original field (id, src, poster, alt)
     orientation: getOrientation(clip.poster.width, clip.poster.height),
   }));
+}
+
+/**
+ * Every photo in the archive, for the Wall: all plates (Rooms I–III)
+ * followed by the Overture's 12.
+ *
+ *   plates[]          ─┐
+ *                      ├─► getWallPlates() ──► WallPlate[]  (86 today)
+ *   overture.plates[] ─┘
+ *
+ * This is a selector (not something WallRoom does itself) because it
+ * MERGES two content sources, and components never touch raw arrays.
+ * It only gathers; it doesn't shuffle or place anything. Where a photo
+ * hangs on the Wall is a visual choice, so that lives in WallRoom.tsx.
+ *
+ * Overture ids get an "overture-" prefix: the two lists were written
+ * separately, so nothing stops a plate and an Overture photo from sharing
+ * an id, and React keys (and the Wall's shuffle, which hashes ids) need
+ * every id to be unique.
+ */
+export function getWallPlates(): WallPlate[] {
+  return [
+    ...plates.map(({ id, image, alt }) => ({ id, image, alt })),
+    ...overture.plates.map(({ id, image, alt }) => ({ id: `overture-${id}`, image, alt })),
+  ];
 }

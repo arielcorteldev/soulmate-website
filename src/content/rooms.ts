@@ -26,4 +26,7 @@ export const rooms: (OvertureEntry | Room)[] = [
   // *Video* is the italic word: it's the point of the room, and it pairs
   // with "The Non-Negotiable" (a video, every year, no exceptions).
   { id: "message", marker: "Coda", name: "The Non-Negotiable", heading: "Your Birthday *Video* Greeting" },
+  // The Wall: every photo at once, dragged around on Night. The last room.
+  // [Placeholders]: Ariel supplies the marker, name and heading.
+  { id: "wall", marker: "[Marker]", name: "[Room name]", heading: "[Heading]" },
 ];

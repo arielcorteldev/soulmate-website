@@ -14,7 +14,8 @@ import { overture } from "@/content/overture";
 import { elsewhere } from "@/content/elsewhere";
 import { letters } from "@/content/letters";
 import { message } from "@/content/message";
-import { getMovingPictures, getPlateCount, getPlatesByRoom } from "@/lib/content";
+import { wall } from "@/content/wall";
+import { getMovingPictures, getPlateCount, getPlatesByRoom, getWallPlates } from "@/lib/content";
 import { OvertureRoom } from "@/components/rooms/OvertureRoom";
 import { TableRoom } from "@/components/rooms/TableRoom";
 import { ElsewhereRoom } from "@/components/rooms/ElsewhereRoom";
@@ -22,6 +23,7 @@ import { MovingPicturesRoom } from "@/components/rooms/MovingPicturesRoom";
 import { OrdinaryDaysRoom } from "@/components/rooms/OrdinaryDaysRoom";
 import { LettersRoom } from "@/components/rooms/LettersRoom";
 import { MessageRoom } from "@/components/rooms/MessageRoom";
+import { WallRoom } from "@/components/rooms/WallRoom";
 
 export default function Home() {
   return (
@@ -67,6 +69,12 @@ export default function Home() {
           // The Coda: one video, read directly like letters. It's always
           // vertical, so there's no selector to derive anything.
           return <MessageRoom key={room.id} room={room} video={message} />;
+        }
+        if (room.id === "wall") {
+          // The last room: every photo (through the selector, which merges
+          // the plates and the Overture's 12) plus its two lines of text
+          // (read directly, like letters).
+          return <WallRoom key={room.id} room={room} plates={getWallPlates()} wall={wall} />;
         }
         // Every room in rooms.ts is built, so nothing reaches here. A new
         // id added to rooms.ts renders nothing until it gets its branch.

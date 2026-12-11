@@ -29,7 +29,8 @@ export type RoomId =
   | "moving-pictures"
   | "ordinary-days"
   | "letters"
-  | "message";
+  | "message"
+  | "wall";
 
 /** Rooms that hold photographs (plates). */
 export type PhotoRoomId = Extract<RoomId, "table" | "elsewhere" | "ordinary-days">;
@@ -177,6 +178,40 @@ export interface Plate {
 export interface DisplayPlate extends Plate {
   /** Derived from image width/height — drives layout decisions (sizing). */
   orientation: "portrait" | "landscape" | "square";
+}
+
+/* ------------------------------------------------------------------ */
+/* The Wall (the last room)                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * One print on the Wall: every photo in the archive, wherever it hangs.
+ *
+ * Only the three fields a Plate and an OverturePlate have in common. The
+ * Wall doesn't care which room a photo came from (it mixes them all), and
+ * it never crops, so it needs no `room`, `orientation` or `focus`. A
+ * narrow type also means the Wall can't accidentally depend on them.
+ */
+export interface WallPlate {
+  /** Unique across BOTH sources (see getWallPlates). Used as the React key. */
+  id: string;
+  image: StaticImageData;
+  /** Screen-reader description. Never shown. */
+  alt: string;
+}
+
+/**
+ * The words in the Wall room. Plain room content, like letters.ts, so
+ * Ariel edits wording here and never inside a component.
+ */
+export interface Wall {
+  /**
+   * The line fixed in the middle of the Wall, above the photos. Use
+   * *word* to italicise, as in room headings.
+   */
+  line: string;
+  /** One small mono line under the Wall: the last words on the page. */
+  colophon: string;
 }
 
 /* ------------------------------------------------------------------ */
