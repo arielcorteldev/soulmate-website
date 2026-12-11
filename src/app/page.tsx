@@ -6,21 +6,22 @@
  * Only the animated parts of each room will be client components, so
  * the page ships as little JavaScript as possible.
  *
- * Right now every room is an empty shell (heading only). Each later build
- * step replaces one room's placeholder with its real component.
+ * Each room id in rooms.ts gets its own branch below, which hands that
+ * room its data and lets it render itself.
  */
 import { rooms } from "@/content/rooms";
 import { overture } from "@/content/overture";
 import { elsewhere } from "@/content/elsewhere";
 import { letters } from "@/content/letters";
+import { message } from "@/content/message";
 import { getMovingPictures, getPlateCount, getPlatesByRoom } from "@/lib/content";
-import { RoomSection } from "@/components/rooms/RoomSection";
 import { OvertureRoom } from "@/components/rooms/OvertureRoom";
 import { TableRoom } from "@/components/rooms/TableRoom";
 import { ElsewhereRoom } from "@/components/rooms/ElsewhereRoom";
 import { MovingPicturesRoom } from "@/components/rooms/MovingPicturesRoom";
 import { OrdinaryDaysRoom } from "@/components/rooms/OrdinaryDaysRoom";
 import { LettersRoom } from "@/components/rooms/LettersRoom";
+import { MessageRoom } from "@/components/rooms/MessageRoom";
 import { CatalogueIndex } from "@/components/CatalogueIndex";
 
 export default function Home() {
@@ -65,14 +66,14 @@ export default function Home() {
             // no selector for it.
             return <LettersRoom key={room.id} room={room} letters={letters} />;
           }
-          // Not-yet-built room (the Coda's video message) keeps the
-          // skeleton below until its own component replaces it.
-          return (
-            <RoomSection key={room.id} room={room}>
-              {/* Skeleton marker — removed as each room gets built. */}
-              <p className="label mt-12 text-graphite">Room under construction</p>
-            </RoomSection>
-          );
+          if (room.id === "message") {
+            // The Coda: one video, read directly like letters. It's always
+            // vertical, so there's no selector to derive anything.
+            return <MessageRoom key={room.id} room={room} video={message} />;
+          }
+          // Every room in rooms.ts is built, so nothing reaches here. A new
+          // id added to rooms.ts renders nothing until it gets its branch.
+          return null;
         })}
       </main>
     </>
