@@ -12,6 +12,7 @@
 import { rooms } from "@/content/rooms";
 import { overture } from "@/content/overture";
 import { elsewhere } from "@/content/elsewhere";
+import { letters } from "@/content/letters";
 import { getMovingPictures, getPlateCount, getPlatesByRoom } from "@/lib/content";
 import { RoomSection } from "@/components/rooms/RoomSection";
 import { OvertureRoom } from "@/components/rooms/OvertureRoom";
@@ -19,6 +20,7 @@ import { TableRoom } from "@/components/rooms/TableRoom";
 import { ElsewhereRoom } from "@/components/rooms/ElsewhereRoom";
 import { MovingPicturesRoom } from "@/components/rooms/MovingPicturesRoom";
 import { OrdinaryDaysRoom } from "@/components/rooms/OrdinaryDaysRoom";
+import { LettersRoom } from "@/components/rooms/LettersRoom";
 import { CatalogueIndex } from "@/components/CatalogueIndex";
 
 export default function Home() {
@@ -57,9 +59,15 @@ export default function Home() {
             // and opens photos in the shared PhotoViewer itself.
             return <OrdinaryDaysRoom key={room.id} room={room} plates={getPlatesByRoom("ordinary-days")} />;
           }
-          // Not-yet-built rooms (Letters, The Wall) keep the skeleton below.
-          // Neither holds photos of its own, so the old "· N plates hung"
-          // count (and the isPhotoRoom check that fed it) is gone.
+          if (room.id === "letters") {
+            // Plain room content, read directly like the Overture: a letter
+            // has no derived values (no orientation, no grouping), so there's
+            // no selector for it.
+            return <LettersRoom key={room.id} room={room} letters={letters} />;
+          }
+          // Not-yet-built room (The Wall) keeps the skeleton below. It
+          // holds no photos of its own, so the old "· N plates hung" count
+          // (and the isPhotoRoom check that fed it) is gone.
           return (
             <RoomSection key={room.id} room={room}>
               {/* Skeleton marker — removed as each room gets built. */}

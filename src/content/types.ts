@@ -198,14 +198,22 @@ export interface DisplayMovingPicture extends MovingPicture {
 /* Letters                                                             */
 /* ------------------------------------------------------------------ */
 
+/**
+ * One letter in Room IV.
+ *
+ * Deliberately just the words and a sign-off. There's no title and no
+ * date: the room shows the letter itself, signed, and nothing else. (Both
+ * fields were removed once that was decided, so the type can't hint at
+ * text the room never shows.)
+ */
 export interface Letter {
+  /** Stable unique slug. Used as the React key. */
   id: string;
-  /** Optional title in serif. */
-  title?: string;
-  /** "YYYY-MM-DD". */
-  date?: string;
-  /** One string per paragraph. The Letters room reveals them word by word. */
+  /**
+   * One string per paragraph, in reading order. Each becomes its own <p>,
+   * and the room inks them word by word as she scrolls.
+   */
   paragraphs: string[];
-  /** Sign-off line, e.g. "— A." */
+  /** Sign-off line under the letter, set in mono, e.g. "— A." */
   signature?: string;
 }

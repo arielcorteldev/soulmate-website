@@ -1,0 +1,108 @@
+/**
+ * LettersRoom.tsx — Room IV, "Letters": the letter, read at her pace.
+ *
+ * One long letter in large serif, set as a single narrow column, signed in
+ * mono underneath:
+ *
+ *   IV · LETTERS
+ *   Read at your pace
+ *
+ *   [First paragraph of the
+ *   letter, in big serif, a
+ *   narrow column so each line
+ *   reads like handwriting…]
+ *
+ *   [Next paragraph…]
+ *
+ *   — A.                         ← mono signature
+ *
+ * Why it FLOWS instead of pinning (the old plan was "one letter pinned per
+ * screen"): the letter is long, 250+ words. A pinned element must fit on
+ * one screen, and at a readable serif size on an iPhone this letter can't,
+ * so its ending would be cut off. So the page scrolls normally, and the
+ * "reading" move (words going graphite → ink) is tied to the scroll
+ * instead of to a pin. That move lives in a small client component added
+ * in the next step; this file only renders the text.
+ *
+ * Division of labour (same split as Room III):
+ *   LettersRoom (this file, Server Component): WHAT is shown. Plain HTML
+ *     paragraphs, so the letter is fully there with no JavaScript at all.
+ *   LettersInk (client, next step): HOW it's read. Splits the words and
+ *     inks them as they scroll past a reading line.
+ *
+ * The letter itself comes from content/letters.ts via page.tsx. Nothing
+ * about it needs deriving, so it skips the selectors (like the Overture
+ * and Room II's place names).
+ */
+import type { Letter, Room } from "@/content/types";
+import { RoomSection } from "@/components/rooms/RoomSection";
+
+interface LettersRoomProps {
+  room: Room;
+  letters: Letter[];
+}
+
+export function LettersRoom({ room, letters }: LettersRoomProps) {
+  return (
+    <RoomSection room={room}>
+      {/* No letters yet: heading only, like the photo rooms do. Each letter
+          is its own <article>: a self-contained piece of writing, which is
+          exactly what the element means to screen readers. In practice
+          there's one. */}
+      {letters.map((letter) => (
+        <article
+          key={letter.id}
+          /*
+            The type and colour live HERE, on the article, so the paragraphs
+            and the scroll motion share them:
+
+            - font-serif + clamp(28px, 3.2vw, 40px): Instrument Serif, about
+              28px on an iPhone, growing to 40px on wide screens. Big enough
+              that the word-by-word inking reads as a move, small enough to
+              keep a few words per line on a phone.
+            - leading-[1.2]: tight-ish, like the canvas. Serif display type
+              looks loose at body-text line heights.
+            - max-w-[30ch]: a narrow measure (~30 characters a line). Keeps
+              the column calm and letter-like on desktop, where a full-width
+              line of 40px serif would be very hard to read. On a phone the
+              screen is narrower than this anyway, so it has no effect there.
+            - text-ink motion-safe:text-graphite: the starting colour.
+              With motion allowed, the letter starts in graphite and the
+              client component inks each word as she reaches it. With
+              Reduce Motion on, motion-safe: doesn't apply, so the letter is
+              simply ink, and nothing will ever animate it. The same trick
+              as Room III's closed masks. Graphite (≈5:1 on paper) still
+              passes AA, so even unread words are readable.
+            - mt-*: the gap between the heading and the letter's first line.
+          */
+          className="mt-16 max-w-[30ch] font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.2] text-ink motion-safe:text-graphite md:mt-24"
+        >
+          {/* space-y-[1em]: one em of space between paragraphs, so the gap
+              scales with the type (28px on a phone, 40px on desktop) and a
+              new paragraph reads as a breath, not a section break.
+              A plain block parent on purpose (not flex): the "never pin a
+              child of a flex container" rule doesn't bite here since
+              nothing pins, but block + margins is the house pattern. */}
+          <div className="space-y-[1em]">
+            {letter.paragraphs.map((paragraph, index) => (
+              // Paragraphs have no id of their own, and their order never
+              // changes at runtime, so the index is a safe key here.
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+
+          {letter.signature && (
+            // The sign-off, in the catalogue's mono voice (.label: 12px,
+            // uppercase, tracked). It inherits the article's colour, so it
+            // starts graphite and is inked last, after the final word.
+            // mt-12 / md:mt-16 (48px → 64px): a longer pause than between
+            // paragraphs, so the signature sits apart from the letter, the
+            // way it would on paper. Fixed px, not em: .label sets this
+            // <p>'s own font size to 12px, so "2em" here would only be 24px.
+            <p className="label mt-12 md:mt-16">{letter.signature}</p>
+          )}
+        </article>
+      ))}
+    </RoomSection>
+  );
+}
