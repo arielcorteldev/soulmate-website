@@ -367,12 +367,22 @@ export function WallRoom({ room, plates, wall }: WallRoomProps) {
               data-wall-line=""
               className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center motion-safe:opacity-0"
             >
-              <div className="bg-[radial-gradient(closest-side,var(--color-night)_40%,transparent)] px-16 py-20">
+              {/* px-8 on phones: the one-line text is nearly screen-wide
+                  there, and the glow must still reach past both ends. */}
+              <div className="bg-[radial-gradient(closest-side,var(--color-night)_40%,transparent)] px-8 py-20 md:px-16">
                 <Heading
                   text={wall.line}
                   // h3: it sits under the room's own h2 heading.
                   level="h3"
-                  className="max-w-[12ch] text-center text-[clamp(2.5rem,7vw,6rem)]"
+                  // One line, always: whitespace-nowrap stops the wrap, and
+                  // the size keeps that line inside the screen.
+                  //   clamp(24px, 7vw, 56px)
+                  //   iPhone (390px) → ≈27px → the line is ≈300px wide
+                  //   desktop        → caps at 56px, a quiet line on the wall
+                  // Even on a 320px screen the floor (24px) fits; if it ever
+                  // didn't, the stage's overflow-hidden would clip it, never
+                  // the page.
+                  className="whitespace-nowrap text-center text-[clamp(1.5rem,7vw,3.5rem)]"
                 />
               </div>
             </div>
@@ -382,7 +392,32 @@ export function WallRoom({ room, plates, wall }: WallRoomProps) {
 
       {/* The gesture hint, then the colophon: the last words on the page. */}
       <p className="label mt-4 text-paper-line">drag to wander</p>
-      <p className="label mt-16 text-paper-line md:mt-24">{wall.colophon}</p>
+      {/*
+        The colophon, on ONE line at every width.
+
+        It's ~50 characters of mono. In JetBrains Mono every character is
+        0.6em wide, plus .label's 0.06em tracking = 0.66em each, so the
+        line is about 33em wide. At .label's usual 12px that's ~400px,
+        wider than an iPhone's text column (390px − 32px of padding), and
+        "2026" wrapped.
+
+        On phones (max-md:) the size becomes
+          min(10px, (100vw − 2rem) / 34)
+        → 10px on most phones (≈330px of line, fits a 375px screen)
+        → shrinks a little on smaller ones, so it always fits (34, not 33,
+          leaves a hair of slack). Never wider than the column, so
+          whitespace-nowrap can't push the page sideways (no horizontal
+          overflow, ever).
+        Desktop keeps 12px: the line fits easily from 768px up.
+
+        `length:` tells Tailwind the arbitrary value is a font SIZE, not a
+        colour (text-[…] can be either). The trailing `!` is needed because
+        .label lives in the same utilities layer as Tailwind's classes, so
+        without it .label's 12px could win on source order.
+      */}
+      <p className="label mt-16 whitespace-nowrap text-paper-line max-md:text-[length:min(0.625rem,calc((100vw-2rem)/34))]! md:mt-24">
+        {wall.colophon}
+      </p>
     </RoomSection>
   );
 }
