@@ -29,7 +29,10 @@
  * It's scrubbed, not played: scroll back up and the words go back to
  * graphite. The reading position follows her thumb, which is the "read at
  * your pace" idea. No pin: the letter is too long to fit one phone screen
- * (see LettersRoom.tsx), so the page just keeps scrolling.
+ * (see LettersRoom.tsx), so the page just keeps scrolling. (A version that
+ * pinned each paragraph for its own screen was tried and dropped: about
+ * 12–15 phone screens of scrolling against flow's 3, and the middle of the
+ * letter dragged.)
  *
  * Which behaviour runs is decided by gsap.matchMedia:
  *

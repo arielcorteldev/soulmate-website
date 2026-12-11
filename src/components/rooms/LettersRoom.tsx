@@ -69,8 +69,12 @@ export function LettersRoom({ room, letters }: LettersRoomProps) {
                 28px on an iPhone, growing to 40px on wide screens. Big enough
                 that the word-by-word inking reads as a move, small enough to
                 keep a few words per line on a phone.
-              - leading-[1.2]: tight-ish, like the canvas. Serif display type
-                looks loose at body-text line heights.
+              - leading-[1.45] md:leading-[1.35]: room between the lines for
+                reading 300 words, not glancing at a heading. (It started at
+                the canvas's 1.2, which felt cramped.) Phones get MORE: their
+                column is narrow, so lines are short and wrap often, and the
+                eye needs a clearer path back to the start of each one.
+                Desktop's longer 30ch lines read fine a touch tighter.
               - max-w-[30ch]: a narrow measure (~30 characters a line). Keeps
                 the column calm and letter-like on desktop, where a full-width
                 line of 40px serif would be very hard to read. On a phone the
@@ -83,7 +87,7 @@ export function LettersRoom({ room, letters }: LettersRoomProps) {
                 as Room III's closed masks. Graphite (≈5:1 on paper) still
                 passes AA, so even unread words are readable.
             */
-            className="max-w-[30ch] font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.2] text-ink motion-safe:text-graphite"
+            className="max-w-[30ch] font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.45] text-ink motion-safe:text-graphite md:leading-[1.35]"
           >
             {/* space-y-[1em]: one em of space between paragraphs, so the gap
                 scales with the type (28px on a phone, 40px on desktop) and a
