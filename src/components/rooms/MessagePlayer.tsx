@@ -12,24 +12,26 @@
  *    as the room arrives (scrubbed), and never fades back. The page ends
  *    in the dark, like a screening.
  *
- * 2. TAP → OPEN + PLAY, as one gesture:
+ * 2. THE FRAME OPENS BY ITSELF, the same move as the Interlude's hero:
  *
- *      ┌───────────┐  tap   ┌───────────┐
- *      │  ┌─────┐  │ ─────► │███████████│  clip-path inset 34% → 0 (1.6s)
- *      │  │post.│  │        │███████████│  + video.play() WITH sound
- *      │  └─────┘  │        │███████████│  + page glides so the stage
- *      │  [Play]   │        │  [Pause]  │    fills the screen exactly
- *      └───────────┘        └───────────┘
+ *      ┌───────────┐ centred ┌───────────┐  tap   ┌───────────┐
+ *      │  ┌─────┐  │ ──────► │███████████│ ─────► │███████████│
+ *      │  │post.│  │  1.6s   │█ poster ██│        │█  video  █│
+ *      │  └─────┘  │         │███████████│        │███████████│
+ *      │  [Play]   │         │  [Play]   │        │  [Pause]  │
+ *      └───────────┘         └───────────┘        └───────────┘
+ *        inset 34%    ──►      inset 0             play() WITH sound
  *
- *    Why a tap and not autoplay: iOS only plays SOUND when play() is
- *    called inside a real user gesture. Autoplaying muted would mean she
- *    misses the first words of a spoken message. So play() is the very
- *    first thing the click handler does, synchronously, before anything
- *    else can break the "inside the gesture" chain.
+ *    Scroll only decides WHEN it starts (the stage's centre reaching the
+ *    screen's centre); then it runs on time, once. Because it fires with
+ *    the stage centred, the full-bleed frame already fills the screen.
  *
- *    The open is one-way: once full-bleed, it stays full-bleed.
+ * 3. TAP → PLAY. Why a tap and not autoplay: iOS only plays SOUND when
+ *    play() is called inside a real user gesture. Autoplaying muted would
+ *    mean she misses the first words of a spoken message. So play() is
+ *    called synchronously, straight from the click handler.
  *
- * 3. THE BUTTON, driven by the video's own events (not guesses, because
+ *    The button is driven by the video's own events (not guesses, because
  *    play() can be refused and the browser can pause on its own):
  *
  *      idle ──tap──► playing ◄──tap──► paused
@@ -40,7 +42,7 @@
  *    "Play": it never resumes by itself, so sound never starts uninvited.
  *
  * Reduce Motion: no fade (the section's own bg-night gives a hard edge),
- * no mask (the frame is full from the start, see MessageRoom), no glide.
+ * no mask (the frame is full from the start, see MessageRoom), no open.
  * The button and playback are identical: playback is HER choice, so it
  * isn't motion we impose.
  */
@@ -48,7 +50,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { MQ, prefersReducedMotion } from "@/lib/motion";
+import { MQ } from "@/lib/motion";
 
 /**
  * The small window's inset, % cropped off EACH side. Must match the
@@ -90,17 +92,7 @@ export function MessagePlayer({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
 
-  /** Has the frame opened yet? A ref: the click handler reads it, nothing renders from it. */
-  const expandedRef = useRef(false);
-
-  /**
-   * Undo whatever the tap started (the open + glide tweens, the
-   * scroll-cancel listeners). The tap handler fills it in; the effect
-   * below calls it on unmount, so nothing keeps animating a dead page.
-   */
-  const stopTapRef = useRef<(() => void) | null>(null);
-
-  /* ---------------- 1. The lights go down ---------------- */
+  /* ---------------- 1 + 2. Night fade, and the open ---------------- */
   useGSAP(
     () => {
       const root = rootRef.current;
@@ -138,6 +130,35 @@ export function MessagePlayer({ children }: { children: ReactNode }) {
           },
         );
         // No fade-out tween on purpose: the page ends on Night.
+
+        /* ---------- 2. The frame opens by itself ---------- */
+        const stage = root.querySelector<HTMLElement>("[data-message-stage]");
+        const frame = root.querySelector<HTMLElement>("[data-message-frame]");
+        if (!stage || !frame) return;
+
+        gsap.fromTo(
+          frame,
+          // Starts where the server HTML's closed mask already is, so there's
+          // no jump when GSAP takes over. Both ends have all four values,
+          // because GSAP tweens clip-path number by number.
+          { clipPath: inset(START_INSET) },
+          {
+            clipPath: inset(0),
+            // Timed, not scrubbed: scroll only picks the moment. Ease is the
+            // default expo.out (lib/gsap.ts). Clip-path only uncovers; the
+            // video never moves or scales ("reveal, don't fly").
+            duration: EXPAND_DURATION,
+            scrollTrigger: {
+              trigger: stage,
+              // The stage's centre (where the small window sits) reaches the
+              // middle of the screen, so the whole open happens in plain view
+              // and lands with the frame filling the screen.
+              start: "center center",
+              // One-way: scrolling back up doesn't shrink it again.
+              once: true,
+            },
+          },
+        );
       });
 
       return () => mm.revert();
@@ -199,88 +220,28 @@ export function MessagePlayer({ children }: { children: ReactNode }) {
       video.removeEventListener("pause", onPause);
       video.removeEventListener("ended", onEnded);
       video.removeEventListener("playing", onFirstFrame);
-      // Kill the tap's tweens and listeners, if it ever ran.
-      stopTapRef.current?.();
     };
   }, []);
 
-  /* ---------------- 2. Tap → open + play ---------------- */
+  /* ---------------- 3. Tap → play ---------------- */
   // A plain click handler: it only runs on her tap, never during render.
-  // Its tweens are cleaned up through stopTapRef (see the effect above).
   const onTap = () => {
-    const root = rootRef.current;
-    const video = root?.querySelector("video");
-    const stage = root?.querySelector<HTMLElement>("[data-message-stage]");
-    const frame = root?.querySelector<HTMLElement>("[data-message-frame]");
-    if (!video || !stage || !frame) return;
+    const video = rootRef.current?.querySelector("video");
+    if (!video) return;
 
-    // Playing → this tap is "Pause". Nothing else to do.
+    // Playing → this tap is "Pause".
     if (!video.paused) {
       video.pause();
       return;
     }
 
-    // FIRST, while we're still synchronously inside her tap: start the
-    // video with sound. "Watch again" rewinds to 0:00 before playing.
-    // If the browser still refuses (rare after a real tap), the button
-    // simply stays on "Play", because status only changes on real events.
+    // Synchronously inside her tap: start the video WITH sound. "Watch
+    // again" rewinds to 0:00 first. If the browser still refuses (rare
+    // after a real tap), the button stays on "Play", because status only
+    // changes on the video's real events.
     if (video.ended) video.currentTime = 0;
     video.muted = false;
     video.play().catch(() => {});
-
-    // Everything below happens once, on the first tap only.
-    if (expandedRef.current) return;
-    expandedRef.current = true;
-
-    // Reduce Motion: the frame is already full (no mask) and we don't
-    // glide the page. Done.
-    if (prefersReducedMotion()) return;
-
-    // Open the window to full-bleed. Timed, not scrubbed. Nothing moves or
-    // scales: clip-path only uncovers ("reveal, don't fly").
-    const open = gsap.fromTo(
-      frame,
-      { clipPath: inset(START_INSET) },
-      { clipPath: inset(0), duration: EXPAND_DURATION },
-    );
-
-    // Glide the page so the stage fills the screen exactly. She may have
-    // tapped with the stage a little off-centre, and full-bleed should
-    // mean the WHOLE screen. We tween a plain number and write it to the
-    // real scroll position each frame. That works for both native iOS
-    // scrolling and Lenis on desktop (Lenis re-syncs to the real scroll
-    // position when something else moves it).
-    const from = window.scrollY;
-    const to = from + stage.getBoundingClientRect().top;
-    stopTapRef.current = () => open.kill();
-    if (Math.abs(to - from) < 2) return; // already aligned
-
-    const scroll = { y: from };
-    const glide = gsap.to(scroll, {
-      y: to,
-      duration: EXPAND_DURATION,
-      onUpdate: () => window.scrollTo(0, scroll.y),
-      onComplete: stopListening,
-    });
-
-    // If she scrolls herself during the glide, let go at once: fighting a
-    // finger or a wheel feels broken.
-    function cancel() {
-      glide.kill();
-      stopListening();
-    }
-    function stopListening() {
-      window.removeEventListener("wheel", cancel);
-      window.removeEventListener("touchstart", cancel);
-    }
-    window.addEventListener("wheel", cancel, { passive: true });
-    window.addEventListener("touchstart", cancel, { passive: true });
-
-    // On unmount: stop both tweens and drop the listeners.
-    stopTapRef.current = () => {
-      open.kill();
-      cancel();
-    };
   };
 
   return (
@@ -289,8 +250,8 @@ export function MessagePlayer({ children }: { children: ReactNode }) {
 
       {/*
         The one button. Absolute at the bottom-centre of this wrapper, which
-        is the bottom of the stage: under the small window before the tap,
-        over the bottom of the video once it's full-bleed.
+        is the bottom of the stage: under the small window as it arrives,
+        over the bottom of the frame once it's full-bleed.
 
         z-10 keeps it above the video. min-h-11 = 44px, the minimum
         comfortable tap target on iPhone. The Night chip behind paper text

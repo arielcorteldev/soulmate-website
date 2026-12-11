@@ -13,9 +13,10 @@
  *   │         [Play]           │  │ ← the one button (MessagePlayer)
  *   └──────────────────────────┘ ─┘
  *
- * Before the tap the frame is masked down to a small window in the middle
- * of the stage. Her tap opens it to full-bleed AND starts the video with
- * sound, as one gesture (see MessagePlayer for why it must be a tap).
+ * The frame arrives masked down to a small window in the middle of the
+ * stage and opens to full-bleed by itself once it's centred. Then it waits
+ * on the poster: her tap starts the video with sound (see MessagePlayer
+ * for why playback must be a tap).
  *
  * The frame is two layers, like the Interlude's clips:
  *   <video>   (top)    transparent until its first frame plays
