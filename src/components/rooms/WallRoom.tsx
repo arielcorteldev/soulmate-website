@@ -20,9 +20,13 @@
  *           catches a touch: pointer-events-none)
  *
  * This file is a Server Component: it decides WHERE every print hangs and
- * renders it to HTML. The drag lives in a small client wrapper, WallDrag,
- * which finds the stage and canvas through the data-wall-* attributes
- * below. So the 86 images stay server-rendered and only the drag ships JS.
+ * renders it to HTML. Two small client wrappers add the motion, finding
+ * their elements through the data-wall-* attributes below:
+ *
+ *   WallReveal   the arrival: the stage unmasks once, then the line fades in
+ *   └─ WallDrag  the drag: she moves the canvas around inside the stage
+ *
+ * So the 86 images stay server-rendered and only the motion ships JS.
  *
  * The photos carry no text (CLAUDE.md). The line belongs to the ROOM, like
  * Room II's place names: it floats over the whole wall, never under or on
@@ -33,6 +37,7 @@ import type { Room, Wall, WallPlate } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
 import { Heading } from "@/components/ui/Heading";
 import { WallDrag } from "@/components/rooms/WallDrag";
+import { WallReveal } from "@/components/rooms/WallReveal";
 
 interface WallRoomProps {
   room: Room;
@@ -291,75 +296,89 @@ export function WallRoom({ room, plates, wall }: WallRoomProps) {
         runs edge to edge without overflowing. select-none and
         [-webkit-touch-callout:none] stop text selection and the iOS
         long-press "Save image" sheet from interrupting a drag.
+
+        motion-safe:[clip-path:inset(100%_0_0_0)] is the CLOSED mask (the
+        blind fully down), already in the server HTML so the wall never
+        flashes before WallReveal raises it. motion-safe: means Reduce
+        Motion never gets the mask, so the wall is simply there.
       */}
-      <WallDrag>
-        <div
-          data-wall-stage=""
-          className="relative -mx-4 mt-16 h-[75svh] select-none overflow-hidden [-webkit-touch-callout:none] md:-mx-20 md:mt-24"
-        >
-          {/*
-          The canvas: far bigger than the stage, centred on it.
-
-          Width is in vw so the prints have a sensible size on each screen:
-            phone   340vw → the widest print ≈ 41vw
-            desktop 160vw → the widest print ≈ 19vw
-          (the widest is a large landscape: see printWidth)
-          Its height comes from aspect-ratio (1 : height, both in canvas
-          widths, see placePrints), so the scatter keeps its shape at
-          every width.
-
-          Centring uses left/top 50% plus Tailwind's -translate-*. In
-          Tailwind v4 those set the CSS `translate` property, which is
-          separate from `transform`, so GSAP's drag (which writes
-          `transform`) adds to it instead of overwriting it.
-        */}
+      <WallReveal>
+        <WallDrag>
           <div
-            data-wall-canvas=""
-            className="absolute left-1/2 top-1/2 w-[340vw] -translate-x-1/2 -translate-y-1/2 md:w-[160vw]"
-            style={{ aspectRatio: `1 / ${height}` }}
+            data-wall-stage=""
+            className="relative -mx-4 mt-16 h-[75svh] select-none overflow-hidden [-webkit-touch-callout:none] motion-safe:[clip-path:inset(100%_0_0_0)] md:-mx-20 md:mt-24"
           >
-            {prints.map(({ plate, left, top, width }) => (
-              <Image
-                key={plate.id}
-                src={plate.image}
-                alt={plate.alt}
-                // Widest print ≈ 41vw on phones and 19vw on desktop (see the
-                // canvas above), so the browser never fetches a file too
-                // small for the largest prints, or a huge one for any. Lazy by default: only prints near the
-                // screen load, which matters with 86 of them.
-                sizes="(min-width: 768px) 20vw, 42vw"
-                placeholder="blur"
-                // Stops the browser's own "drag the image out" ghost, which
-                // would hijack the wall's drag on desktop.
-                draggable={false}
-                // translate -50% centres the print on its (left, top) point.
-                // h-auto keeps the photo's own shape: prints are never cropped.
-                className="absolute h-auto -translate-x-1/2 -translate-y-1/2"
-                style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}
-              />
-            ))}
-          </div>
+            {/*
+            The canvas: far bigger than the stage, centred on it.
 
-          {/*
-          The line, fixed in the middle of the stage, above the canvas.
-          pointer-events-none: touches and clicks fall through to the wall,
-          so dragging works even when it starts on the words.
+            Width is in vw so the prints have a sensible size on each screen:
+              phone   340vw → the widest print ≈ 41vw
+              desktop 160vw → the widest print ≈ 19vw
+            (the widest is a large landscape: see printWidth)
+            Its height comes from aspect-ratio (1 : height, both in canvas
+            widths, see placePrints), so the scatter keeps its shape at
+            every width.
 
-          The radial Night glow behind it keeps the paper text readable
-          (AA contrast) whatever photo drifts underneath.
-        */}
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-            <div className="bg-[radial-gradient(closest-side,var(--color-night)_40%,transparent)] px-16 py-20">
-              <Heading
-                text={wall.line}
-                // h3: it sits under the room's own h2 heading.
-                level="h3"
-                className="max-w-[12ch] text-center text-[clamp(2.5rem,7vw,6rem)]"
-              />
+            Centring uses left/top 50% plus Tailwind's -translate-*. In
+            Tailwind v4 those set the CSS `translate` property, which is
+            separate from `transform`, so GSAP's drag (which writes
+            `transform`) adds to it instead of overwriting it.
+          */}
+            <div
+              data-wall-canvas=""
+              className="absolute left-1/2 top-1/2 w-[340vw] -translate-x-1/2 -translate-y-1/2 md:w-[160vw]"
+              style={{ aspectRatio: `1 / ${height}` }}
+            >
+              {prints.map(({ plate, left, top, width }) => (
+                <Image
+                  key={plate.id}
+                  src={plate.image}
+                  alt={plate.alt}
+                  // Widest print ≈ 41vw on phones and 19vw on desktop (see the
+                  // canvas above), so the browser never fetches a file too
+                  // small for the largest prints, or a huge one for any. Lazy by default: only prints near the
+                  // screen load, which matters with 86 of them.
+                  sizes="(min-width: 768px) 20vw, 42vw"
+                  placeholder="blur"
+                  // Stops the browser's own "drag the image out" ghost, which
+                  // would hijack the wall's drag on desktop.
+                  draggable={false}
+                  // translate -50% centres the print on its (left, top) point.
+                  // h-auto keeps the photo's own shape: prints are never cropped.
+                  className="absolute h-auto -translate-x-1/2 -translate-y-1/2"
+                  style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}
+                />
+              ))}
+            </div>
+
+            {/*
+            The line, fixed in the middle of the stage, above the canvas.
+            pointer-events-none: touches and clicks fall through to the wall,
+            so dragging works even when it starts on the words.
+
+            The radial Night glow behind it keeps the paper text readable
+            (AA contrast) whatever photo drifts underneath.
+
+            motion-safe:opacity-0: hidden in the server HTML until WallReveal
+            fades it in, just after the wall opens. Opacity only, so the h3
+            stays in the accessibility tree the whole time.
+          */}
+            <div
+              data-wall-line=""
+              className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center motion-safe:opacity-0"
+            >
+              <div className="bg-[radial-gradient(closest-side,var(--color-night)_40%,transparent)] px-16 py-20">
+                <Heading
+                  text={wall.line}
+                  // h3: it sits under the room's own h2 heading.
+                  level="h3"
+                  className="max-w-[12ch] text-center text-[clamp(2.5rem,7vw,6rem)]"
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </WallDrag>
+        </WallDrag>
+      </WallReveal>
 
       {/* The gesture hint, then the colophon: the last words on the page. */}
       <p className="label mt-4 text-paper-line">drag to wander</p>

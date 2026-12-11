@@ -14,6 +14,7 @@ export const wall: Wall = {
   // Fixed in the middle of the Wall while the photos drift under it.
   // "still open" is the emotional turn, so it's the italic part.
   line: "The archive is *still open*.",
-  // [Placeholder]: Ariel supplies the wording (e.g. names and a date).
-  colophon: "[Colophon line]",
+  // In the voice of a book's colophon: who made it, for whom, and when.
+  // The last words on the page.
+  colophon: "Catalogued by Ariel, for Ivana · December 17, 2026",
 };

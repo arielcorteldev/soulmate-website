@@ -1,6 +1,6 @@
 /**
- * message.ts — the Coda: one video message from Ariel, the last thing on
- * the page.
+ * message.ts — the Coda: one video message from Ariel, the emotional
+ * close of the archive (only the Appendix, the Wall, follows it).
  *
  * It's a single MovingPicture (same shape as the Interlude's clips: id,
  * src, poster, alt), so it reuses that type instead of inventing a new one.

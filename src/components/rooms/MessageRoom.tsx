@@ -1,7 +1,8 @@
 /**
  * MessageRoom.tsx — the Coda: a video message from Ariel.
  *
- * One vertical video on Night, the last thing on the page.
+ * One vertical video on Night, the emotional close. Only the Appendix
+ * (WallRoom) follows it, still on Night.
  *
  *   ┌──────────────────────────┐
  *   │ Coda · [Room name]       │  RoomSection: marker + heading, on Night
