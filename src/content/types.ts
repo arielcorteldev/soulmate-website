@@ -34,9 +34,27 @@ export type RoomId =
 /** Rooms that hold photographs (plates). */
 export type PhotoRoomId = Extract<RoomId, "table" | "elsewhere" | "ordinary-days">;
 
-/** Static description of a room: its label and headline. */
+/**
+ * The Overture's entry in the floor plan: an id and nothing else.
+ *
+ * Why it's separate from Room: the Overture doesn't use RoomSection (it's
+ * full-bleed, and its <h1> is the two names from overture.ts), so a
+ * marker, name and heading would never reach the screen. Giving it its own
+ * id-only shape means there's no dead text to keep in sync.
+ */
+export interface OvertureEntry {
+  id: "overture";
+}
+
+/**
+ * Static description of a catalogue room: its label and headline.
+ *
+ * id excludes "overture", which makes `id` a discriminant: in page.tsx,
+ * once `room.id === "overture"` has been handled, TypeScript knows every
+ * remaining entry is a full Room with marker, name and heading.
+ */
 export interface Room {
-  id: RoomId;
+  id: Exclude<RoomId, "overture">;
   /** Catalogue marker shown in mono, e.g. "I", "II", "Interlude". */
   marker: string;
   /** Room name, shown after the marker in mono: "I · At the Table". */

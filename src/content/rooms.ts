@@ -6,12 +6,16 @@
  * edit its strings. These are design labels from the visual direction;
  * change any wording you like.
  */
-import type { Room } from "./types";
+import type { OvertureEntry, Room } from "./types";
 
-export const rooms: Room[] = [
-  { id: "overture", marker: "00", name: "Overture", heading: "Two lives, *one* archive" },
+// The array mixes two shapes: the Overture (id only) and the catalogue
+// rooms (marker, name, heading). page.tsx checks the id to tell them apart.
+export const rooms: (OvertureEntry | Room)[] = [
+  // Id only: the Overture's title is the two names (overture.ts), and it
+  // never shows a marker or heading, so it has no wording to keep here.
+  { id: "overture" },
   { id: "table", marker: "I", name: "At the Table", heading: "Our Kind of *Date*" },
-  { id: "elsewhere", marker: "II", name: "Elsewhere", heading: "Places, *layered*" },
+  { id: "elsewhere", marker: "II", name: "Elsewhere", heading: "Same us, *new* places" },
   { id: "moving-pictures", marker: "Interlude", name: "Moving Pictures", heading: "The lights *go down*" },
   { id: "ordinary-days", marker: "III", name: "Ordinary Days", heading: "Days that *add up*" },
   // Room IV holds ONE letter, so it's named for its medium (like "Moving

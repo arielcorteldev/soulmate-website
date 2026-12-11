@@ -29,13 +29,14 @@
  * full-bleed. The section still has id="overture", like every room, so
  * #overture links to it.
  */
-import type { Overture, Room } from "@/content/types";
+import type { Overture, OvertureEntry } from "@/content/types";
 import { padPlateCount } from "@/lib/format";
 import { OvertureGrid } from "./OvertureGrid";
 import { OvertureIntro } from "./OvertureIntro";
 
 interface OvertureRoomProps {
-  room: Room;
+  /** Id only: used for the section's id, data-room and heading id. */
+  room: OvertureEntry;
   overture: Overture;
   /** Total plates in the archive, from getPlateCount() (a selector fact). */
   plateCount: number;
