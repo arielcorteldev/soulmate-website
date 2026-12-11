@@ -5,10 +5,10 @@
  * one slides up over it, so the pile grows day upon day:
  *
  *   stack <ul> (one block parent for ALL prints)
- *   ├─ li  sticky top:20svh  h:60svh   ← print 1, tilt −3°
- *   ├─ li  sticky top:20svh  h:60svh   ← print 2 (60svh below print 1 in flow)
- *   ├─ …                                  each arrives after 60svh more scroll
- *   ├─ li  sticky top:20svh  h:60svh   ← print 8, painted over the rest
+ *   ├─ li  sticky top:10svh  h:80svh   ← print 1, tilt −5°
+ *   ├─ li  sticky top:10svh  h:80svh   ← print 2 (80svh below print 1 in flow)
+ *   ├─ …                                  each arrives after 80svh more scroll
+ *   ├─ li  sticky top:10svh  h:80svh   ← print 8, painted over the rest
  *   └─ spacer h:40svh                  ← the finished pile rests, then leaves
  *
  * The whole room is CSS. There's no GSAP and no "use client": the browser's
@@ -22,12 +22,17 @@
  *     print had its own wrapper, it would unstick as soon as its wrapper
  *     scrolled past. So every print is a direct child of the same <ul>,
  *     and the pile stays together until the <ul> itself ends.
- *   - Every slot is exactly 60svh tall, so print N+1 sits 60svh below
+ *   - Every slot is exactly 80svh tall, so print N+1 sits 80svh below
  *     print N in the normal flow. When print N is stuck, print N+1 needs
- *     60svh more scroll to arrive. That's the "about 0.6 of a screen per
+ *     80svh more scroll to arrive. That's the "about 0.8 of a screen per
  *     print" rule, the same for every print whatever its shape.
- *   - Each slot sticks at top 20svh and centres its photo, so a photo's
- *     centre sits at 20 + 60/2 = 50svh, the middle of the screen. A photo
+ *   - This slot height is the room's ONLY speed control. Sticky moves 1:1
+ *     with her scroll, so there's no duration or ease to tune: "slower
+ *     stacking" can only mean "more scroll between prints". (The first
+ *     pass used 60svh and felt rushed.)
+ *   - Each slot sticks at top 10svh and centres its photo, so a photo's
+ *     centre sits at 10 + 80/2 = 50svh, the middle of the screen. If you
+ *     change the slot height, keep top = (100 − height) / 2. A photo
  *     taller than its slot just overflows evenly and stays centred.
  *   - Later siblings paint over earlier ones by default, so the newest
  *     print lands on top without any z-index.
@@ -36,7 +41,7 @@
  *     trims a rotated corner without creating a scroll container. html and
  *     body also use clip (globals.css), so nothing above us breaks it.
  *
- * Total hold: 8 prints × 0.6 + 0.4 spacer ≈ 5.2 screens, which is the
+ * Total hold: 8 prints × 0.8 + 0.4 spacer ≈ 6.8 screens, which is the
  * documented exception to "pins last at most one screen".
  */
 import type { CSSProperties } from "react";
@@ -50,7 +55,7 @@ interface OrdinaryDaysRoomProps {
 }
 
 /**
- * The cap. Each print adds 0.6 of a screen of hold, so the count is what
+ * The cap. Each print adds 0.8 of a screen of hold, so the count is what
  * keeps the room from turning into a long pin on the phone. It lives here,
  * not in the selectors, because it's a design decision about this room,
  * not a fact about the photos. Photos past the 8th simply aren't shown.
@@ -75,26 +80,33 @@ const NUDGES = [-4, 3, -2, 4, -3, 2, -1, 3] as const;
  * Print size, by orientation. Same approach as Room I:
  *
  *   phone   → size by WIDTH (h-auto). Portraits at 72vw are about 96vw tall,
- *             well inside a 60svh slot on an iPhone. Landscapes go wider
+ *             well inside an 80svh slot on an iPhone. Landscapes go wider
  *             (86vw), so the two shapes feel about the same weight.
- *   desktop → size by HEIGHT (w-auto), capped so a print never fills the
- *             screen on a tall monitor. 56svh keeps a portrait inside its
- *             60svh slot; landscapes are shorter so they don't get too wide.
+ *   desktop → size by HEIGHT (w-auto). Portraits take 76svh, nearly the
+ *             whole slot, so a print fills most of the screen the way it
+ *             does on a phone. The px cap only bites on very tall
+ *             monitors. Landscapes are shorter (60svh) so they don't run
+ *             wider than the screen can comfortably hold.
  *
  * Full class names in a lookup (not built from strings) so Tailwind's
  * scanner finds them.
  */
 const PRINT_SIZE = {
-  portrait: "w-[72vw] h-auto md:w-auto md:h-[min(56svh,560px)]",
-  square: "w-[72vw] h-auto md:w-auto md:h-[min(50svh,500px)]",
-  landscape: "w-[86vw] h-auto md:w-auto md:h-[min(44svh,440px)]",
+  portrait: "w-[72vw] h-auto md:w-auto md:h-[min(76svh,860px)]",
+  square: "w-[72vw] h-auto md:w-auto md:h-[min(68svh,760px)]",
+  landscape: "w-[86vw] h-auto md:w-auto md:h-[min(60svh,680px)]",
 } as const;
 
-/** The `sizes` hint, by orientation: the widest each shape gets drawn. */
+/**
+ * The `sizes` hint, by orientation: the widest each shape gets drawn.
+ * Desktop values are generous on purpose (sized for a 16:10 laptop, where
+ * height-based prints come out widest relative to the screen), so the
+ * browser never picks a file too small and the print never looks soft.
+ */
 const PRINT_SIZES = {
-  portrait: "(min-width: 768px) 32vw, 72vw",
-  square: "(min-width: 768px) 36vw, 72vw",
-  landscape: "(min-width: 768px) 46vw, 86vw",
+  portrait: "(min-width: 768px) 45vw, 72vw",
+  square: "(min-width: 768px) 55vw, 72vw",
+  landscape: "(min-width: 768px) 65vw, 86vw",
 } as const;
 
 /** Tilt + nudge for print `index`, as an inline style. */
@@ -124,11 +136,11 @@ export function OrdinaryDaysRoom({ room, plates }: OrdinaryDaysRoomProps) {
         // sideways ("no horizontal overflow, ever").
         <ul className="mt-16 overflow-x-clip md:mt-24">
           {prints.map((plate, index) => (
-            // One slot per print: sticky at 20svh, exactly 60svh tall, the
+            // One slot per print: sticky at 10svh, exactly 80svh tall, the
             // photo centred inside it. flex here only centres the photo
             // within the slot; it's the slot's parent (the <ul>) that must
             // stay a block.
-            <li key={plate.id} className="sticky top-[20svh] flex h-[60svh] items-center justify-center">
+            <li key={plate.id} className="sticky top-[10svh] flex h-[80svh] items-center justify-center">
               {/* The print: tilt + nudge + shadow on a wrapper, so the
                   image itself stays a plain PlateImage.
 
