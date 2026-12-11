@@ -64,10 +64,11 @@ const MAX_PRINTS = 8;
  * Hand-set rather than random so the pile looks the same on every visit
  * and on the server and client alike (Room I's scatter follows the same
  * rule). The signs alternate so neighbours lean against each other, the
- * way real prints land when dropped one by one. Kept small: past about 4°
- * it stops reading as "a pile" and starts reading as "a gimmick".
+ * way real prints land when dropped one by one. Range ±2–6°: the first
+ * pass (±1–3°) read as "slightly crooked" rather than "tossed on a pile".
+ * Much past 6° it starts reading as a gimmick instead.
  */
-const TILTS = [-3, 2, -1.5, 3, -2.5, 1, -1, 2.5] as const;
+const TILTS = [-5, 4, -3, 6, -4.5, 2.5, -2, 5] as const;
 const NUDGES = [-4, 3, -2, 4, -3, 2, -1, 3] as const;
 
 /**
@@ -133,10 +134,19 @@ export function OrdinaryDaysRoom({ room, plates }: OrdinaryDaysRoomProps) {
 
                   The shadow is what makes the pile read as separate prints
                   lying on top of each other. Without it, two photos with
-                  similar colours would merge into one collage. Ink at low
-                  alpha so it stays a soft paper-on-paper shadow, never a
-                  floating "card" look. */}
-              <div style={printStyle(index)} className="shadow-[0_2px_14px_rgb(22_21_19/0.18)]">
+                  similar colours would merge into one collage.
+
+                  Two layers, the way a real print on a pile casts light:
+                    1. tight + dark (1px down, 3px blur): the contact edge
+                       where the print touches the one beneath it.
+                    2. wide + soft (12px down, 36px blur): the print
+                       sitting slightly above the pile.
+                  Both in ink (never pure black), so the shadow stays warm
+                  like the paper. */}
+              <div
+                style={printStyle(index)}
+                className="shadow-[0_1px_3px_rgb(22_21_19/0.3),0_12px_36px_rgb(22_21_19/0.32)]"
+              >
                 <PlateImage
                   plate={plate}
                   sizes={PRINT_SIZES[plate.orientation]}
