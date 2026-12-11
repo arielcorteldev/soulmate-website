@@ -32,19 +32,21 @@ import type { Plate } from "./types";
 // Every import must match a real file in src/assets/plates/. A missing file
 // is a BUILD error (not a broken image at runtime), so deleting or renaming
 // a photo always means updating its import here too.
-import firstLaasin from "@/assets/plates/first-laasin.jpeg";
-import donutsAtHome from "@/assets/plates/donuts-at-home.jpeg";
-import burgersLaasin from "@/assets/plates/burgers-laasin.jpeg";
-import endorfeineDate from "@/assets/plates/endorfeine-date.jpeg";
-import jollibeeDate from "@/assets/plates/jollibee-date.jpeg";
-import lechonTogether from "@/assets/plates/lechon-together.jpeg";
-import makdoDate from "@/assets/plates/makdo-date.jpeg";
-import mangInasalDate from "@/assets/plates/mang-inasal-date.jpeg";
-import pedalingDate from "@/assets/plates/pedaling-date.jpeg";
-import shakeysDate from "@/assets/plates/shakeys-date.jpeg";
-import spysDate from "@/assets/plates/spys-date.jpeg";
-import wingsDate from "@/assets/plates/wings-date.jpeg";
-import withShamie from "@/assets/plates/with-shamie.jpeg";
+// Room I, At the Table. Numbered files (food-date-pics-1 … 13), in display
+// order. All .jpg. 1 and 2 are landscape (4:3); the rest are portrait (3:4).
+import foodPic1 from "@/assets/plates/food-date-pics-1.jpg";
+import foodPic2 from "@/assets/plates/food-date-pics-2.jpg";
+import foodPic3 from "@/assets/plates/food-date-pics-3.jpg";
+import foodPic4 from "@/assets/plates/food-date-pics-4.jpg";
+import foodPic5 from "@/assets/plates/food-date-pics-5.jpg";
+import foodPic6 from "@/assets/plates/food-date-pics-6.jpg";
+import foodPic7 from "@/assets/plates/food-date-pics-7.jpg";
+import foodPic8 from "@/assets/plates/food-date-pics-8.jpg";
+import foodPic9 from "@/assets/plates/food-date-pics-9.jpg";
+import foodPic10 from "@/assets/plates/food-date-pics-10.jpg";
+import foodPic11 from "@/assets/plates/food-date-pics-11.jpg";
+import foodPic12 from "@/assets/plates/food-date-pics-12.jpg";
+import foodPic13 from "@/assets/plates/food-date-pics-13.jpg";
 
 // Room II, Elsewhere. Note two are .jpg, the rest .jpeg: the import must
 // match the real file's extension exactly.
@@ -114,6 +116,19 @@ import odPic41 from "@/assets/plates/ordinary-days-pic41.jpeg";
 import odPic42 from "@/assets/plates/ordinary-days-pic42.jpeg";
 
 /**
+ * Room I's photos in display order (left to right along the row). Same
+ * pattern as Room III below: to reorder, move a name in this list; the id
+ * comes from its position.
+ */
+const tablePhotos = [
+  foodPic1, foodPic2, foodPic3, foodPic4, foodPic5, foodPic6, foodPic7,
+  foodPic8, foodPic9, foodPic10, foodPic11, foodPic12, foodPic13,
+];
+
+/** One alt text for every Room I photo (Ariel's choice; never shown). */
+const TABLE_ALT = "Me and my Soulmate with our kind of date";
+
+/**
  * Room III's photos in display order (grid order: left to right, top to
  * bottom). To reorder, move an import name in this list. To add one, add
  * its import above and its name here; its id comes from its position.
@@ -130,21 +145,18 @@ const ordinaryDaysPhotos = [
 /** One alt text for every Room III photo (Ariel's choice; never shown). */
 const ORDINARY_DAYS_ALT = "A photo with my soulmate in our ordinary days";
 
-// Order here = order in Room I's row (Ariel's chosen sequence).
 export const plates: Plate[] = [
-  { id: "first-laasin", room: "table", image: firstLaasin, alt: "Table filled with food from La Asin" },
-  { id: "donuts-at-home", room: "table", image: donutsAtHome, alt: "Me and my soulmate eating donuts and fries at home" },
-  { id: "burgers-laasin", room: "table", image: burgersLaasin, alt: "Two burgers on the table with my soulmate" },
-  { id: "endorfeine-date", room: "table", image: endorfeineDate, alt: "Mirror selfie with my soulmate at Endorfeine Cafe" },
-  { id: "jollibee-date", room: "table", image: jollibeeDate, alt: "Two burger steak supreme from Jollibee with my soulmate" },
-  { id: "lechon-together", room: "table", image: lechonTogether, alt: "Lechon on the table with my soulmate" },
-  { id: "makdo-date", room: "table", image: makdoDate, alt: "Me and my soulmate at Makdo with BBQ" },
-  { id: "mang-inasal-date", room: "table", image: mangInasalDate, alt: "Chicken BBQ with Halo-halo at Mang Inasal with my soulmate" },
-  { id: "pedaling-date", room: "table", image: pedalingDate, alt: "Silog meals at Pedaling with my soulmate" },
-  { id: "shakeys-date", room: "table", image: shakeysDate, alt: "Fried chicken, spaghetti, and pizza from Shakeys with my soulmate" },
-  { id: "spys-date", room: "table", image: spysDate, alt: "Beef Steak and Shrimp with my soulmate" },
-  { id: "wings-date", room: "table", image: wingsDate, alt: "Chicken wings with my soulmate" },
-  { id: "with-shamie", room: "table", image: withShamie, alt: "Eating at Gerry's with my 2 favorite people" },
+  // Room I, At the Table: 13 photos, generated from `tablePhotos` the same
+  // way as Room III below. Order here = order in the row.
+  // id: "food-date-pics-1", "…-2", … matching the file names.
+  ...tablePhotos.map(
+    (image, i): Plate => ({
+      id: `food-date-pics-${i + 1}`,
+      room: "table",
+      image,
+      alt: TABLE_ALT,
+    }),
+  ),
 
   // Room II, Elsewhere. Order here = order in the collage: photo 1 takes the
   // large back slot at the top left, then it zig-zags down (see SLOTS in

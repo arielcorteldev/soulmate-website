@@ -95,10 +95,17 @@ const LIFT_CLASSES = [
  * looks random but is ALWAYS the same for the same string.
  *
  * That's the trick behind "random, but the same every visit": the plate's
- * id ("wings-date") picks its lift. Math.random() would reshuffle on every
- * load AND produce different HTML on the server vs. the browser → a
+ * id ("food-date-pics-3") picks its lift. Math.random() would reshuffle on
+ * every load AND produce different HTML on the server vs. the browser → a
  * hydration mismatch. A hash of the id has neither problem, and a plate
  * keeps its spot even if you reorder the array.
+ *
+ * Why the extra mixing step at the end: djb2 alone adds the LAST character
+ * straight onto the hash, so numbered ids ("…-1", "…-2", "…-3") come out
+ * exactly 1 apart, and `% 5` turns them into a staircase of lifts
+ * (0, 1, 2, 3, 4, …). The mix (MurmurHash3's 32-bit finaliser) scrambles
+ * every bit, so neighbouring ids land on unrelated levels. Still
+ * deterministic: same id in, same number out.
  */
 function hash(id: string): number {
   let h = 5381;
@@ -106,7 +113,15 @@ function hash(id: string): number {
     // h * 33 + charCode, kept as an unsigned 32-bit integer (>>> 0).
     h = (h * 33 + id.charCodeAt(i)) >>> 0;
   }
-  return h;
+  // Finaliser: fold the high bits down (^ >>>), then multiply by odd
+  // constants (Math.imul = true 32-bit multiply; plain * would lose
+  // precision past 2^53). After this, a 1-apart input differs everywhere.
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
 }
 
 /**
