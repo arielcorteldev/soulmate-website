@@ -81,9 +81,15 @@ const NUDGES = [-4, 3, -2, 4, -3, 2, -1, 3, -2, 4, -3, 2, -1] as const;
  * Print size, by orientation. Every print is full size: shape is the only
  * thing that changes it.
  *
- *   phone   → size by WIDTH (h-auto). Portraits at 72vw are about 96vw tall,
+ *   phone   → size by WIDTH (h-auto). Portraits at 64vw are about 85vw tall,
  *             well inside an 80svh slot on an iPhone. Landscapes go wider
- *             (86vw), so the two shapes feel about the same weight.
+ *             (74vw), so the two shapes feel about the same weight.
+ *             Why not bigger: a TILTED print takes more width than its own
+ *             (w·cos θ + h·sin θ, plus the nudge), and its shadow spreads
+ *             ~36px past that. On a 390px iPhone these sizes leave 30–62px
+ *             to the screen edge on every print, so no corner or shadow is
+ *             clipped. (At 72vw / 86vw, the two landscape prints ran 7–12px
+ *             past the edge and every shadow was cut off in a straight line.)
  *   desktop → size by HEIGHT (w-auto). Portraits take 76svh, nearly the
  *             whole slot, so a print fills most of the screen the way it
  *             does on a phone. The px cap only bites on very tall
@@ -95,9 +101,9 @@ const NUDGES = [-4, 3, -2, 4, -3, 2, -1, 3, -2, 4, -3, 2, -1] as const;
  * in the source, never for ones glued together at runtime.
  */
 const PRINT_SIZE = {
-  portrait: "w-[72vw] h-auto md:w-auto md:h-[min(76svh,860px)]",
-  square: "w-[72vw] h-auto md:w-auto md:h-[min(68svh,760px)]",
-  landscape: "w-[86vw] h-auto md:w-auto md:h-[min(60svh,680px)]",
+  portrait: "w-[64vw] h-auto md:w-auto md:h-[min(76svh,860px)]",
+  square: "w-[64vw] h-auto md:w-auto md:h-[min(68svh,760px)]",
+  landscape: "w-[74vw] h-auto md:w-auto md:h-[min(60svh,680px)]",
 } as const;
 
 /**
@@ -107,9 +113,9 @@ const PRINT_SIZE = {
  * browser never picks a file too small and the print never looks soft.
  */
 const PRINT_SIZES = {
-  portrait: "(min-width: 768px) 45vw, 72vw",
-  square: "(min-width: 768px) 55vw, 72vw",
-  landscape: "(min-width: 768px) 65vw, 86vw",
+  portrait: "(min-width: 768px) 45vw, 64vw",
+  square: "(min-width: 768px) 55vw, 64vw",
+  landscape: "(min-width: 768px) 65vw, 74vw",
 } as const;
 
 /** Tilt + nudge for print `index`, as an inline style. */
@@ -138,8 +144,14 @@ export function TableRoom({ room, plates }: TableRoomProps) {
             past its box. clip trims them without becoming a scroll
             container, so sticky keeps working and the page never scrolls
             sideways ("no horizontal overflow, ever").
+
+            -mx-4 md:-mx-20 cancels RoomSection's side padding, so the stack
+            runs edge to edge and that clip happens at the SCREEN edge, not
+            at the padding. Otherwise the padding is a hard line that slices
+            tilted corners and shadows (prints stay centred either way:
+            each slot centres its print in the full width).
           */}
-          <ul className="mt-16 overflow-x-clip md:mt-24">
+          <ul className="-mx-4 mt-16 overflow-x-clip md:-mx-20 md:mt-24">
             {plates.map((plate, index) => (
               // One slot per print: sticky at 10svh, exactly 80svh tall, the
               // photo centred inside it. flex here only centres the photo
