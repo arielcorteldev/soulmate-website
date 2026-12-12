@@ -10,16 +10,15 @@
  * It's a single MovingPicture (id, src, poster, alt), the same shape as
  * the Coda's message.ts, so both rooms share one type.
  *
- * PLACEHOLDER: until the edit is done, this points at the old `chowking`
- * clip (vertical) so the room can be built and tested. (Not `kfc`: the
- * Coda's placeholder already uses that one.) To swap in the real edit:
- *   1. Put the MP4 in public/videos/  (H.264, ≤ 1080p, vertical 9:16,
+ * The edit is pov.mp4 (about 80s, vertical). To replace it with a new
+ * export, overwrite the same two files and nothing here changes:
+ *   1. Put the MP4 in public/videos/  (H.264, 720×1280, ~2 Mbps, 9:16,
  *      no burned-in text: titles, dates and captions break the
  *      "videos carry no text" rule just like a label under a photo would).
  *   2. Grab a still frame as a JPG into src/assets/posters/ and import it
  *      below. Keep the video's exact shape (a frame grab, not a crop): the
  *      room sizes the frame from the poster's width and height.
- *   3. Update id, src, poster and alt.
+ *   3. Only if the file names change: update src and the poster import.
  *
  * No selector in lib/content.ts: there's one video, always vertical, so
  * there's nothing to derive. page.tsx reads it directly, like the Coda.
@@ -30,12 +29,12 @@
  */
 import type { MovingPicture } from "./types";
 
-import povPoster from "@/assets/posters/chowking.jpg";
+import povPoster from "@/assets/posters/pov.jpg";
 
 export const movingPicture: MovingPicture = {
   id: "pov",
-  src: "/videos/chowking.mp4",
+  src: "/videos/pov.mp4",
   poster: povPoster,
   // Read by screen readers only; never shown (videos carry no text).
-  alt: "[Alt text for the POV video]",
+  alt: "Clips of Ivana from our dates",
 };
