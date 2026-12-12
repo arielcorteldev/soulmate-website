@@ -27,6 +27,7 @@ export const letters: Letter[] = [
       "Thank you for planning trips with me and sharing the excitement of discovering new places together. We haven’t traveled as much as we’d like to yet, but just thinking about all the adventures waiting for us makes me happy. I look forward to seeing more places, trying more food, making more memories, and experiencing more of life with you.",
       "Thank you for accepting me. Thank you for your patience, for giving me all these chances, and for choosing not to give up on us. Thank you for always being there, for understanding me.",
       "Thank you for every little thing and every big thing. For the moments we remember and even the ordinary ones we might overlook.",
+      "Thank you for being born today. Happy Birthday, Lablab.",
       "Thank you for loving me.",
       "I love you, forever and always.",
       "Stay with me, and let’s keep adding more memories here.",

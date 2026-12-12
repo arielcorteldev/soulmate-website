@@ -131,7 +131,7 @@ request ─► src/proxy.ts (runs before every request)
 - [x] Room III, Ordinary Days: 4:5 grid (3 / 6 columns, wide gaps), row reveals, tap to open in the shared `PhotoViewer` with swipe/arrows; Reduce Motion is static (`OrdinaryDaysRoom.tsx`, `OrdinaryDaysReveal.tsx`, `OrdinaryDaysGallery.tsx`, `PhotoViewer.tsx`)
 - [x] Ordinary Days photos: 42 real photos (`ordinary-days-pic1` … `pic42`), in final order, one shared alt text (generated from the `ordinaryDaysPhotos` list in `plates.ts`)
 - [x] Room IV, In Writing: flowing letter, words go unread → ink on scroll, mono signature (starts graphite: it's small text); Reduce Motion is static ink (`LettersRoom.tsx`, `LettersInk.tsx`)
-- [x] Letter text: the real letter (9 paragraphs, "Lablab," … "Stay with me…"), signed "— Ariel", curly apostrophes
+- [x] Letter text: the real letter (10 paragraphs, "Lablab," … "Stay with me…"), signed "— Ariel", curly apostrophes
 - [x] Appendix, Our Photo Wall: every photo (plates + Overture), on paper, best-candidate scatter, drag to wander, one-time unmask, "The archive is *still open*." line, colophon; Reduce Motion is static but draggable (`WallRoom.tsx`, `WallReveal.tsx`, `WallDrag.tsx`)
 - [x] Appendix wording: name "Our Photo Wall", heading "Every *last* one", colophon "Catalogued by Ariel, for Ivana · December 17, 2026"
 - [x] Room index removed on every screen (desktop corner list deleted; mobile bottom sheet dropped)
