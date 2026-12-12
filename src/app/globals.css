@@ -21,6 +21,12 @@
   --color-ink: #161513; /* primary text */
   --color-ink-soft: #3a3935; /* body copy (≈11:1 on paper) */
   --color-graphite: #6b6963; /* secondary labels (≈5:1 on paper, passes AA) */
+  /* The letter's not-yet-read words (Room IV). Lighter than graphite so
+     the turn to ink is clearly visible (ink vs unread ≈5.3:1; graphite
+     gave only ≈3.3:1). ≈3.05:1 on paper: the lightest warm grey that still
+     passes AA for LARGE text (≥24px; the letter is 28–40px). Never use it
+     for small text: small text needs 4.5:1, which is graphite's job. */
+  --color-unread: #8d8a83;
   --color-chili: #b8381c; /* the food thread: plate numbers, table notes */
   --color-night: #0f0f0e; /* Moving Pictures room only */
 

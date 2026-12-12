@@ -1,21 +1,23 @@
 /**
  * LettersInk.tsx — Room IV's one move: the letter is "read" as she scrolls.
- * Every word starts in graphite and turns to ink as the scroll reaches it.
+ * Every word starts in a light "unread" grey and turns to ink as the scroll
+ * reaches it.
  *
  * Like OrdinaryDaysReveal, it receives the letter already rendered by the
  * server (LettersRoom) as `children` and only adds motion on top:
  *
  *   wrapper (this component's div)   ← the ScrollTrigger's trigger
- *   └─ article                        ← colour: graphite (motion-safe)
+ *   └─ article                        ← colour: unread (motion-safe)
  *      ├─ <p> paragraphs              ← split into words by SplitText
- *      └─ <p.label> signature         ← split too, inked last
+ *      └─ <p.label> signature         ← split too, inked last; starts
+ *                                        graphite (small text needs AA 4.5:1)
  *
  * How the scroll maps to the words:
  *
  *   scroll ↓          ┌─────────────────┐
  *                     │ inked words     │  ink
  *   reading line ───► ├─────────────────┤  65% down the screen
- *                     │ waiting words   │  graphite
+ *                     │ waiting words   │  unread
  *                     └─────────────────┘
  *
  *   letter's top reaches the line    → first word starts inking
@@ -27,7 +29,7 @@
  * triggers re-measuring on every resize.
  *
  * It's scrubbed, not played: scroll back up and the words go back to
- * graphite. The reading position follows her thumb, which is the "read at
+ * unread. The reading position follows her thumb, which is the "read at
  * your pace" idea. No pin: the letter is too long to fit one phone screen
  * (see LettersRoom.tsx), so the page just keeps scrolling. (A version that
  * pinned each paragraph for its own screen was tried and dropped: about
@@ -37,7 +39,7 @@
  * Which behaviour runs is decided by gsap.matchMedia:
  *
  *   MQ.motion  → split + ink (identical on phone and desktop, one branch)
- *   MQ.reduced → no branch → the article's motion-safe:text-graphite class
+ *   MQ.reduced → no branch → the article's motion-safe:text-unread class
  *                doesn't apply either, so the letter is simply ink
  *
  * matchMedia undoes everything a branch did when its query stops matching
@@ -61,8 +63,8 @@ const READING_LINE = "65%";
 /**
  * Scrub lag in seconds: how long the inking takes to catch up with the
  * scroll. Gentler than Room I's 1s. Here the motion is tied to reading,
- * and a full second of lag would leave words she's already read still in
- * graphite.
+ * and a full second of lag would leave words she's already read still
+ * unread.
  */
 const SCRUB_LAG = 0.6;
 
@@ -117,8 +119,9 @@ export function LettersInk({ className = "", children }: LettersInkProps) {
 
         // split.words is every word of every <p>, in DOM order, so the
         // stagger inks them in reading order and the signature comes last.
-        // Each word starts graphite because it inherits the article's
-        // motion-safe:text-graphite colour; GSAP reads that as the "from".
+        // Each word starts unread because it inherits the article's
+        // motion-safe:text-unread colour (the signature's words inherit its
+        // own motion-safe:text-graphite); GSAP reads that as the "from".
         gsap.to(split.words, {
           color: ink,
           // "none" = linear: scroll position maps straight to how far the

@@ -21,7 +21,7 @@
  * screen"): the letter is long, 250+ words. A pinned element must fit on
  * one screen, and at a readable serif size on an iPhone this letter can't,
  * so its ending would be cut off. So the page scrolls normally, and the
- * "reading" move (words going graphite → ink) is tied to the scroll
+ * "reading" move (words going unread → ink) is tied to the scroll
  * instead of to a pin. That move lives in LettersInk; this file only
  * renders the text.
  *
@@ -80,15 +80,19 @@ export function LettersRoom({ room, letters }: LettersRoomProps) {
                 the column calm and letter-like on desktop, where a full-width
                 line of 40px serif would be very hard to read. On a phone the
                 screen is narrower than this anyway, so it has no effect there.
-              - text-ink motion-safe:text-graphite: the starting colour.
-                With motion allowed, the letter starts in graphite and the
-                client component inks each word as she reaches it. With
-                Reduce Motion on, motion-safe: doesn't apply, so the letter is
-                simply ink, and nothing will ever animate it. The same trick
-                as Room III's closed masks. Graphite (≈5:1 on paper) still
-                passes AA, so even unread words are readable.
+              - text-ink motion-safe:text-unread: the starting colour.
+                With motion allowed, the letter starts in the light "unread"
+                grey and the client component inks each word as she reaches
+                it. With Reduce Motion on, motion-safe: doesn't apply, so the
+                letter is simply ink, and nothing will ever animate it. The
+                same trick as Room III's closed masks.
+                Why unread and not graphite: graphite is so close to ink
+                (≈3.3:1 between them) that the inking was hard to see.
+                Unread (≈3.05:1 on paper) still passes AA for large text,
+                which this 28–40px serif is, so even unread words are
+                readable (globals.css).
             */
-            className="max-w-[30ch] font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.45] text-ink motion-safe:text-graphite md:leading-[1.35]"
+            className="max-w-[30ch] font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.45] text-ink motion-safe:text-unread md:leading-[1.35]"
           >
             {/* space-y-[1em]: one em of space between paragraphs, so the gap
                 scales with the type (28px on a phone, 40px on desktop) and a
@@ -106,13 +110,18 @@ export function LettersRoom({ room, letters }: LettersRoomProps) {
 
             {letter.signature && (
               // The sign-off, in the catalogue's mono voice (.label: 12px,
-              // uppercase, tracked). It inherits the article's colour, so it
-              // starts graphite and is inked last, after the final word.
+              // uppercase, tracked). It's inked last, after the final word.
+              // motion-safe:text-graphite: it starts in graphite, NOT the
+              // letter's lighter unread grey. Unread passes AA only for
+              // large text (3:1); at 12px the signature needs 4.5:1, which
+              // graphite gives. GSAP's "to ink" tween starts from whatever
+              // colour each word has, so it inks from graphite just fine.
+              // Reduce Motion: motion-safe: doesn't apply → it inherits ink.
               // mt-12 / md:mt-16 (48px → 64px): a longer pause than between
               // paragraphs, so the signature sits apart from the letter, the
               // way it would on paper. Fixed px, not em: .label sets this
               // <p>'s own font size to 12px, so "2em" here would only be 24px.
-              <p className="label mt-12 md:mt-16">{letter.signature}</p>
+              <p className="label mt-12 motion-safe:text-graphite md:mt-16">{letter.signature}</p>
             )}
           </article>
         </LettersInk>
