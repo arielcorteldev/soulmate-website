@@ -21,23 +21,33 @@
  *    opaque paper body, invisible. Our inline style beats the class while
  *    motion runs, and matchMedia's revert hands it back to the class.
  *
- * 2. THE VIDEO EXPANDS: the video scrolls in as a small window. Once
- *    it's centred on screen, its frame's clip-path opens to the full
- *    frame ON ITS OWN, in time rather than with scroll:
+ * 2. THE EYES OPEN: the video is Ariel's POV, what he sees when he's
+ *    with her, so it opens the way a view does: eyes opening. It scrolls
+ *    in as a thin horizontal band across the middle of the frame. Once
+ *    it's centred on screen, the band opens upward and downward to the
+ *    full frame ON ITS OWN, in time rather than with scroll:
  *
- *      ┌─────────────┐      ┌─────────────┐
- *      │   ┌─────┐   │      │█████████████│
- *      │   │clip │   │ ───► │█████████████│   inset(34%) → inset(0%)
- *      │   └─────┘   │ 1.6s │█████████████│
- *      └─────────────┘      └─────────────┘
- *     hero centred           full-bleed
+ *      ┌─────────┐    ┌─────────┐    ┌─────────┐
+ *      │         │    │         │    │█████████│
+ *      │         │    │█████████│    │█████████│
+ *      │█████████│ ─► │█████████│ ─► │█████████│
+ *      │         │    │█████████│    │█████████│
+ *      │         │    │         │    │█████████│
+ *      └─────────┘    └─────────┘    └─────────┘
+ *     inset(48% 0)       1.6s         inset(0)
+ *
+ *    Why a slit and not the old small window: the Coda (MessagePlayer)
+ *    is also one vertical video that opens by itself, with a uniform
+ *    small-window inset. Two rooms with the same move would read as
+ *    twins. The slit gives the Interlude its own move, and its own
+ *    meaning ("my eyes"), while staying in the same family: clip-path,
+ *    plays once, expo.out.
  *
  *    No pin: a pin only earns its place when scrolling DRIVES something.
- *    With a timed expand it would just freeze her scroll for a screen.
+ *    With a timed open it would just freeze her scroll for a screen.
  *
- *    A uniform inset (the same % on all four sides) shrinks the window
- *    to the frame's own shape, so the small frame is a miniature of the
- *    final picture (a tall one on a phone). clip-path only CROPS: the
+ *    Only the TOP and BOTTOM insets move; left and right stay 0, so the
+ *    band is always the frame's full width. clip-path only CROPS: the
  *    video never scales or moves, it's uncovered ("reveal, don't fly").
  *
  * Same behaviour on desktop and iPhone, so ONE branch: MQ.motion (any
@@ -51,19 +61,20 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { MQ } from "@/lib/motion";
 
 /**
- * How small the hero starts: the % cropped off EACH side. 34% leaves a
- * window 32% of the frame's width and height (100 − 2 × 34). Tuned down
- * from 28% (a 44% window) after viewing on the iPhone: smaller start,
- * more dramatic open.
+ * How thin the slit starts: the % cropped off the TOP and the BOTTOM.
+ * 48% leaves a band 4% of the frame's height (100 − 2 × 48): about 35px
+ * on an iPhone, enough to read as "something is there" rather than a
+ * stray line. Tune this on the iPhone: higher = thinner, more dramatic.
  */
-const HERO_START_INSET = 34;
+const SLIT_START_INSET = 48;
 
 /**
- * How long the hero takes to open, in seconds. The top of the 1.2–1.6s
+ * How long the eyes take to open, in seconds. The top of the 1.2–1.6s
  * "slow and heavy" range: it's the room's big moment, so it gets the
- * longest landing. The ease is the default expo.out from lib/gsap.ts.
+ * longest landing. The ease is the default expo.out from lib/gsap.ts:
+ * a quick first parting, then a slow settle, which is how eyes open.
  */
-const HERO_EXPAND_DURATION = 1.6;
+const SLIT_OPEN_DURATION = 1.6;
 
 /**
  * The background fade has a little less lag: it's ambient, and trailing
@@ -86,8 +97,10 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
       // The section is rendered by RoomSection, outside this component;
       // closest() walks up the DOM to find it.
       const section = root?.closest("section");
-      // The hero is marked in MovingPicturesRoom's markup with data
-      // attributes, so this file doesn't depend on its class names.
+      // The stage and frame are marked in MovingPicturesRoom's markup with
+      // data attributes, so this file doesn't depend on its class names.
+      // (They're still called data-hero-*, from when the video was the
+      // first "hero" clip of five.)
       const stage = root?.querySelector<HTMLElement>("[data-hero-stage]");
       const frame = root?.querySelector<HTMLElement>("[data-hero-frame]");
       if (!root || !section) return;
@@ -136,10 +149,13 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
           },
         );
 
-        /* ---------------- 2. The hero expands ---------------- */
-        if (!stage || !frame) return; // no clips: only the fade runs
+        /* ---------------- 2. The eyes open ---------------- */
+        if (!stage || !frame) return; // no video: only the fade runs
 
-        const inset = (pct: number) => `inset(${pct}% ${pct}% ${pct}% ${pct}%)`;
+        // inset(top right bottom left). Top and bottom move together, so
+        // the band stays centred and opens symmetrically, like eyelids;
+        // left and right are always 0, so it's always full width.
+        const slit = (pct: number) => `inset(${pct}% 0% ${pct}% 0%)`;
 
         gsap.fromTo(
           frame,
@@ -148,19 +164,18 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
           // need the same shape.
           //
           // A fromTo paints its START value as soon as it's created, so the
-          // hero scrolls in already small, and opens later.
-          { clipPath: inset(HERO_START_INSET) },
+          // video scrolls in already a slit, and opens later.
+          { clipPath: slit(SLIT_START_INSET) },
           {
-            clipPath: inset(0),
+            clipPath: slit(0),
             // Timed, not scrubbed: the scroll position only decides WHEN it
-            // starts. Ease comes from the lib/gsap.ts default (expo.out):
-            // a quick opening that settles slowly into full-bleed.
-            duration: HERO_EXPAND_DURATION,
+            // starts. Ease comes from the lib/gsap.ts default (expo.out).
+            duration: SLIT_OPEN_DURATION,
             scrollTrigger: {
               trigger: stage,
-              // "In frame" = the stage's centre (where the small window
-              // sits) reaches the middle of the screen, so the whole
-              // opening happens in plain view, not half below the fold.
+              // "In frame" = the stage's centre (where the slit sits)
+              // reaches the middle of the screen, so the whole opening
+              // happens in plain view, not half below the fold.
               start: "center center",
               // Plays once. Scrolling back up doesn't shrink it again:
               // she has already seen it open.
