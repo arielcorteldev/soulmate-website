@@ -1,59 +1,30 @@
 /**
- * TableRoom.tsx — Room I, "At the Table": a stack of prints.
+ * TableRoom.tsx — Room I, "At the Table".
  *
- * Each plate is a print. It scrolls up, sticks at the centre of the
- * screen, and the next one slides up over it, so the pile grows date upon
- * date, like prints dropped one by one on the table:
+ * One long row of plates, at mixed sizes and scattered heights:
  *
- *   stack <ul> (one block parent for ALL prints)
- *   ├─ li  sticky top:10svh  h:80svh   ← print 1, tilt −5°
- *   ├─ li  sticky top:10svh  h:80svh   ← print 2 (80svh below print 1 in flow)
- *   ├─ …                                  each arrives after 80svh more scroll
- *   ├─ li  sticky top:10svh  h:80svh   ← print 13, painted over the rest
- *   └─ spacer h:40svh                  ← the finished pile rests, then leaves
+ *   ┌──────┐  ┌────────┐ ┌────┐  ┌──────┐
+ *   │ tall │  │  wide  │ │sm. │  │ tall │ …   mixed heights = plates of
+ *   │      │  └────────┘ └────┘  │      │     different sizes on a long table
+ *   └──────┘                     └──────┘
  *
- * The whole room is CSS. There's no GSAP and no "use client": the browser's
- * own scrolling does the motion, so this ships zero JavaScript. On iPhone
- * it rides native momentum scrolling, with no pin for a fast flick to
- * overshoot. Reduce Motion needs no special branch either: nothing here is
- * an animation, it's just how sticky boxes scroll, so she gets the same
- * stack. It's still "one move per screen": sticky is the only move (no
- * mask, no parallax).
+ * As she scrolls down, the room pins and the row slides sideways; each
+ * plate floats in from the right edge and settles into its spot.
  *
- * How sticky works here, and why the structure matters:
+ * Division of labour:
+ *   TableRoom  (this file, Server Component) — WHAT is shown: each plate's
+ *              size and scatter, rendered to HTML on the server.
+ *   TableTrack (client component)            — HOW it moves: pin + scrub +
+ *              the per-plate drift, on desktop and iPhone alike, static
+ *              under Reduce Motion.
  *
- *   - A sticky element sticks only while its PARENT is on screen. If each
- *     print had its own wrapper, it would unstick as soon as its wrapper
- *     scrolled past. So every print is a direct child of the same <ul>,
- *     and the pile stays together until the <ul> itself ends.
- *   - Every slot is exactly 80svh tall, so print N+1 sits 80svh below
- *     print N in the normal flow. When print N is stuck, print N+1 needs
- *     80svh more scroll to arrive. That's "0.8 of a screen per print",
- *     the same for every print whatever its shape.
- *   - This slot height is the room's ONLY speed control. Sticky moves 1:1
- *     with her scroll, so there's no duration or ease to tune: "slower
- *     stacking" can only mean "more scroll between prints". (60svh was
- *     tried when this stack lived in Room III, and felt rushed.)
- *   - Each slot sticks at top 10svh and centres its photo, so a photo's
- *     centre sits at 10 + 80/2 = 50svh, the middle of the screen. If you
- *     change the slot height, keep top = (100 − height) / 2. A photo
- *     taller than its slot just overflows evenly and stays centred.
- *   - Later siblings paint over earlier ones by default, so the newest
- *     print lands on top without any z-index.
- *   - Sticky breaks if any ancestor has overflow: hidden (it would become
- *     the scroll container). The stack uses overflow-x: clip instead, which
- *     trims a rotated corner without creating a scroll container. html and
- *     body also use clip (globals.css), so nothing above us breaks it.
- *
- * Total hold: 13 prints × 0.8 + 0.4 rest ≈ 10.8 screens, on every device.
- * That's the documented exception to "pins last at most one screen"
- * (CLAUDE.md). Every print adds 0.8 of a screen, so adding plates to
- * Room I makes the room longer.
+ * The plates must stay the row's DIRECT children (no wrappers, nothing
+ * else in between): TableTrack finds them as `row.children` for the drift.
  */
-import type { CSSProperties } from "react";
 import type { DisplayPlate, Room } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
 import { PlateImage } from "@/components/PlateImage";
+import { TableTrack } from "@/components/rooms/TableTrack";
 
 interface TableRoomProps {
   room: Room;
@@ -61,143 +32,173 @@ interface TableRoomProps {
 }
 
 /**
- * Hand-set tilt per print, in degrees, and a small sideways nudge in % of
- * the print's own width. Index = print position (print 1 uses [0]).
+ * Desktop image heights, chosen per plate. Sizing by HEIGHT (width auto)
+ * keeps every photo's true aspect ratio, and varying the height is what
+ * creates the "mixed-size plates" rhythm from the visual direction.
  *
- * One value per print (13, one for each of Room I's plates), so no two
- * prints share a lean. If plates are added, the lists wrap around
- * (see printStyle), so nothing breaks; add values here to keep them unique.
- *
- * Hand-set rather than random so the pile looks the same on every visit
- * and on the server and client alike. The signs alternate so neighbours
- * lean against each other, the way real prints land when dropped one by
- * one. Range ±2–6°: ±1–3° read as "slightly crooked" rather than "tossed
- * on a pile", and much past 6° starts reading as a gimmick instead.
+ * Every 3rd plate drops to a small size so the row never reads as a
+ * uniform strip. min(svh, px) = scale with the screen, but cap on very
+ * tall monitors. svh (not vh) per the mobile rules.
  */
-const TILTS = [-5, 4, -3, 6, -4.5, 2.5, -2, 5, -3.5, 4.5, -6, 3, -2.5] as const;
-const NUDGES = [-4, 3, -2, 4, -3, 2, -1, 3, -2, 4, -3, 2, -1] as const;
+function desktopHeight(plate: DisplayPlate, index: number): string {
+  if (index % 3 === 2) return "md:h-[min(34svh,320px)]"; // small "side dish"
+  if (plate.orientation === "landscape") return "md:h-[min(44svh,420px)]";
+  return "md:h-[min(60svh,560px)]"; // portrait / square: the tall plates
+}
 
 /**
- * Print size, by orientation. Every print is full size: shape is the only
- * thing that changes it.
+ * Phone image widths, chosen per plate: the iPhone twin of desktopHeight.
  *
- *   phone   → size by WIDTH (h-auto). Portraits at 64vw are about 85vw tall,
- *             well inside an 80svh slot on an iPhone. Landscapes go wider
- *             (74vw), so the two shapes feel about the same weight.
- *             Why not bigger: a TILTED print takes more width than its own
- *             (w·cos θ + h·sin θ, plus the nudge), and its shadow spreads
- *             ~36px past that. On a 390px iPhone these sizes leave 30–62px
- *             to the screen edge on every print, so no corner or shadow is
- *             clipped. (At 72vw / 86vw, the two landscape prints ran 7–12px
- *             past the edge and every shadow was cut off in a straight line.)
- *   desktop → size by HEIGHT (w-auto). Portraits take 76svh, nearly the
- *             whole slot, so a print fills most of the screen the way it
- *             does on a phone. The px cap only bites on very tall
- *             monitors. Landscapes are shorter (60svh) so they don't run
- *             wider than the screen can comfortably hold.
+ * Phones size by WIDTH (height auto) instead, because the screen is narrow:
+ * a width in vw guarantees the next plate peeks in at the edge. Portrait
+ * vs. landscape already varies the height; on top of that, the same
+ * "every 3rd plate is a small side dish" rhythm as desktop keeps the row,
+ * which slides past as she scrolls, from reading as a uniform strip.
  *
- * Full class names in a lookup (not built from strings) so Tailwind's
- * scanner finds them: it generates CSS only for class strings it can read
- * in the source, never for ones glued together at runtime.
+ *   index:  0     1     2     3     4     5    …
+ *   width: 78vw  78vw  56vw  78vw  78vw  56vw  …
+ *
+ * Same index rule as desktopHeight on purpose, so a plate is "small" on
+ * both screens. md:w-auto (in TableRoom's className) hands width back to
+ * the desktop height above 768px.
  */
-const PRINT_SIZE = {
-  portrait: "w-[64vw] h-auto md:w-auto md:h-[min(76svh,860px)]",
-  square: "w-[64vw] h-auto md:w-auto md:h-[min(68svh,760px)]",
-  landscape: "w-[74vw] h-auto md:w-auto md:h-[min(60svh,680px)]",
-} as const;
+function phoneWidth(index: number): string {
+  if (index % 3 === 2) return "w-[56vw]"; // small "side dish"
+  return "w-[78vw]";
+}
+
+/* ------------------------------------------------------------------ */
+/* Scatter: "random" vertical offsets that are the same on every visit */
+/* ------------------------------------------------------------------ */
 
 /**
- * The `sizes` hint, by orientation: the widest each shape gets drawn.
- * Desktop values are generous on purpose (sized for a 16:10 laptop, where
- * height-based prints come out widest relative to the screen), so the
- * browser never picks a file too small and the print never looks soft.
+ * How far each lift level raises a plate off the table line.
+ *
+ *   level:     0      1        2        3         4
+ *   iPhone:    0px    10px     20px     30px      40px    (gentle: swiping stays clean)
+ *   desktop:   0px    36px     72px     108px     144px   (clearly scattered)
+ *
+ * Why margin-bottom and not transform: translateY?  Because the track
+ * aligns plates to the bottom (items-end), a bottom margin LIFTS a plate
+ * — and margins take part in layout, so the track grows to fit the
+ * tallest lifted plate. A transform would move the pixels without
+ * telling the layout, and a lifted plate could get clipped by the
+ * scroll container's edge. (It also leaves transforms free for
+ * TableTrack's drift, so the two never overwrite each other.)
+ *
+ * Why a fixed lookup of full class names: Tailwind generates CSS by
+ * scanning the source for class strings. "md:mb-27" written out here is
+ * found; a string glued together at runtime ("md:mb-" + n) would not be.
  */
-const PRINT_SIZES = {
-  portrait: "(min-width: 768px) 45vw, 64vw",
-  square: "(min-width: 768px) 55vw, 64vw",
-  landscape: "(min-width: 768px) 65vw, 74vw",
-} as const;
+const LIFT_CLASSES = [
+  "mb-0 md:mb-0",
+  "mb-2.5 md:mb-9",
+  "mb-5 md:mb-18",
+  "mb-7.5 md:mb-27",
+  "mb-10 md:mb-36",
+] as const;
 
-/** Tilt + nudge for print `index`, as an inline style. */
-function printStyle(index: number): CSSProperties {
-  return {
-    // The individual `rotate` and `translate` properties (not `transform`),
-    // so each reads as its own setting. Supported in every current browser,
-    // including iOS Safari 14.5+. `% length` wraps around if there are ever
-    // more prints than hand-set values.
-    rotate: `${TILTS[index % TILTS.length]}deg`,
-    translate: `${NUDGES[index % NUDGES.length]}% 0`,
-  };
+/**
+ * A tiny deterministic hash (djb2): turns a string into a number that
+ * looks random but is ALWAYS the same for the same string.
+ *
+ * That's the trick behind "random, but the same every visit": the plate's
+ * id ("food-date-pics-3") picks its lift. Math.random() would reshuffle on
+ * every load AND produce different HTML on the server vs. the browser → a
+ * hydration mismatch. A hash of the id has neither problem, and a plate
+ * keeps its spot even if you reorder the array.
+ *
+ * Why the extra mixing step at the end: djb2 alone adds the LAST character
+ * straight onto the hash, so numbered ids ("…-1", "…-2", "…-3") come out
+ * exactly 1 apart, and `% 5` turns them into a staircase of lifts
+ * (0, 1, 2, 3, 4, …). The mix (MurmurHash3's 32-bit finaliser) scrambles
+ * every bit, so neighbouring ids land on unrelated levels. Still
+ * deterministic: same id in, same number out.
+ */
+function hash(id: string): number {
+  let h = 5381;
+  for (let i = 0; i < id.length; i++) {
+    // h * 33 + charCode, kept as an unsigned 32-bit integer (>>> 0).
+    h = (h * 33 + id.charCodeAt(i)) >>> 0;
+  }
+  // Finaliser: fold the high bits down (^ >>>), then multiply by odd
+  // constants (Math.imul = true 32-bit multiply; plain * would lose
+  // precision past 2^53). After this, a 1-apart input differs everywhere.
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/**
+ * Pick a lift level per plate. Pure randomness can give two neighbours
+ * the SAME level, and a pair at equal height reads as "aligned" — the
+ * exact thing we're avoiding. So if a plate lands on its left neighbour's
+ * level, it jumps 2 levels away (wrapping around 0–4).
+ *
+ * Computed once for the whole row (not per plate in isolation) because
+ * each plate's level depends on the one before it.
+ */
+function liftLevels(plates: DisplayPlate[]): number[] {
+  const levels: number[] = [];
+  for (const plate of plates) {
+    let level = hash(plate.id) % LIFT_CLASSES.length;
+    const previous = levels[levels.length - 1];
+    if (level === previous) level = (level + 2) % LIFT_CLASSES.length;
+    levels.push(level);
+  }
+  return levels;
 }
 
 export function TableRoom({ room, plates }: TableRoomProps) {
+  // One lift level per plate, same index as `plates` (see liftLevels).
+  const lifts = liftLevels(plates);
+
   return (
     <RoomSection room={room}>
-      {/* No photos yet: show the heading only. */}
       {plates.length > 0 && (
         <>
-          {/*
-            The stack. A plain block (never flex) holding every print as a
-            sibling, so they all share one sticky parent (see the top note).
+          {/* mt-* lives on a wrapper, not on TableTrack's pinned root:
+              pinned elements behave most predictably without margins. */}
+          <div className="mt-16 md:mt-24">
+            <TableTrack label={`${room.name}: ${plates.length} plates`}>
+              {plates.map((plate, index) => (
+                <PlateImage
+                  key={plate.id}
+                  plate={plate}
+                  // shrink-0: flex items would otherwise squeeze to fit the
+                  // row; plates must keep their size and overflow sideways.
+                  // Phone: fixed width (see phoneWidth), height follows.
+                  // Desktop: fixed height (see desktopHeight), width follows.
+                  // Lift: this plate's scattered vertical offset.
+                  className={`shrink-0 snap-start ${phoneWidth(index)} h-auto md:w-auto ${desktopHeight(plate, index)} ${LIFT_CLASSES[lifts[index]]}`}
+                  // The widest rendered size, so the browser never picks a
+                  // file too small: 78vw on phones (the small 56vw plates
+                  // just get a slightly sharper file than they need); on
+                  // desktop the widest case (tall portrait / wide
+                  // landscape) is roughly 40% of the viewport.
+                  sizes="(min-width: 768px) 40vw, 78vw"
+                />
+              ))}
+            </TableTrack>
+          </div>
 
-            overflow-x-clip: a tilted print's corners poke out a few pixels
-            past its box. clip trims them without becoming a scroll
-            container, so sticky keeps working and the page never scrolls
-            sideways ("no horizontal overflow, ever").
-
-            -mx-4 md:-mx-20 cancels RoomSection's side padding, so the stack
-            runs edge to edge and that clip happens at the SCREEN edge, not
-            at the padding. Otherwise the padding is a hard line that slices
-            tilted corners and shadows (prints stay centred either way:
-            each slot centres its print in the full width).
-          */}
-          <ul className="-mx-4 mt-16 overflow-x-clip md:-mx-20 md:mt-24">
-            {plates.map((plate, index) => (
-              // One slot per print: sticky at 10svh, exactly 80svh tall, the
-              // photo centred inside it. flex here only centres the photo
-              // within the slot; it's the slot's parent (the <ul>) that must
-              // stay a block.
-              <li key={plate.id} className="sticky top-[10svh] flex h-[80svh] items-center justify-center">
-                {/* The print: tilt + nudge + shadow on a wrapper, so the
-                    image itself stays a plain PlateImage.
-
-                    The shadow is what makes the pile read as separate prints
-                    lying on top of each other. Without it, two photos with
-                    similar colours would merge into one collage.
-
-                    Two layers, the way a real print on a pile casts light:
-                      1. tight + dark (1px down, 3px blur): the contact edge
-                         where the print touches the one beneath it.
-                      2. wide + soft (12px down, 36px blur): the print
-                         sitting slightly above the pile.
-                    Both in ink (never pure black), so the shadow stays warm
-                    like the paper. */}
-                <div
-                  style={printStyle(index)}
-                  className="shadow-[0_1px_3px_rgb(22_21_19/0.3),0_12px_36px_rgb(22_21_19/0.32)]"
-                >
-                  <PlateImage
-                    plate={plate}
-                    sizes={PRINT_SIZES[plate.orientation]}
-                    className={PRINT_SIZE[plate.orientation]}
-                  />
-                </div>
-              </li>
-            ))}
-            {/* The rest: once the last print lands, the pile holds for 40svh
-                more before the room scrolls away. Without this, the stack
-                would end the instant the last print arrived, and it would
-                leave straight away. aria-hidden: a blank spacer, nothing to
-                announce. */}
-            <li aria-hidden="true" className="h-[40svh]" />
-          </ul>
-
-          {/* The count, as a quiet catalogue note under the pile. No gesture
-              hint: once the first print sticks, scrolling down is obviously
-              the move. It's a room-level number, never on or under one
-              photo, so it keeps the "photos carry no text" rule. */}
+          {/* Plain-text affordance + count. The hint names the gesture
+              that actually moves the row:
+                motion on (any screen)        → pinned scrub  → "scroll →"
+                Reduce Motion, desktop        → scrollbar     → "scroll →"
+                Reduce Motion, phone (<768px) → swipe carousel → "swipe →"
+              So only one case says swipe. max-md: = below 768px, and
+              motion-reduce: = the OS "Reduce Motion" setting; stacked,
+              both must be true. Pure CSS, so it's right on first paint
+              with no JavaScript. The count is a room-level number, never
+              on or under one photo, so it keeps "photos carry no text". */}
           <p className="label mt-2 text-graphite">
-            {plates.length} {plates.length === 1 ? "plate" : "plates"}
+            {plates.length} {plates.length === 1 ? "plate" : "plates"} ·{" "}
+            <span className="hidden max-md:motion-reduce:inline">swipe →</span>
+            <span className="max-md:motion-reduce:hidden">scroll →</span>
           </p>
         </>
       )}
