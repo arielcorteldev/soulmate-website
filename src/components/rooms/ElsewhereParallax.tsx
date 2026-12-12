@@ -2,7 +2,7 @@
  * ElsewhereParallax.tsx — Room II's scroll choreography. The ONLY client
  * component in this room.
  *
- * Like Room I's TableTrack, it receives the photos already rendered by the
+ * Like Room III's OrdinaryDaysReveal, it receives the photos already rendered by the
  * server (ElsewhereRoom) as `children`, and only adds motion on top. It
  * finds what to move by the data attributes ElsewhereRoom put in the HTML:
  *

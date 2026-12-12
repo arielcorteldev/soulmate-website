@@ -126,7 +126,7 @@ const CYCLE_ROWS = { mobile: 440, desktop: 125 } as const;
 /**
  * Stacking order per depth. Full class names in a lookup, not built from
  * strings, so Tailwind's scanner finds them (same reason as Room I's
- * LIFT_CLASSES). z-0 is the backdrop line, so every photo sits above it.
+ * PRINT_SIZE). z-0 is the backdrop line, so every photo sits above it.
  */
 const DEPTH_Z = ["z-10", "z-20", "z-30"] as const;
 

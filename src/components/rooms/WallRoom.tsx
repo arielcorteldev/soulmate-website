@@ -96,11 +96,15 @@ const CANDIDATES = 200;
 const EDGE = 0.012;
 
 /**
- * A tiny deterministic hash (djb2), the same one Room I uses for its
- * scatter (see TableRoom.tsx for the full story). It turns an id into a
- * number that looks random but is identical on every visit AND on server
- * and browser, so there's no hydration mismatch. Math.random() would give
- * a different wall on every load.
+ * A tiny deterministic hash (djb2). It turns an id into a number that
+ * looks random but is identical on every visit AND on server and browser,
+ * so there's no hydration mismatch. Math.random() would give a different
+ * wall on every load.
+ *
+ * Plain djb2 gives numbered ids ("…-1", "…-2") hashes exactly 1 apart,
+ * because the last character is added straight on. That's fine here: the
+ * hash only seeds seededRandom below, which scrambles it, and the shuffle
+ * was checked on the real photos (no clumping by room).
  */
 function hash(id: string): number {
   let h = 5381;

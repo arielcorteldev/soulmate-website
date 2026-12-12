@@ -53,9 +53,10 @@ export function PlateImage({ plate, sizes, className = "" }: PlateImageProps) {
       // downloaded file's own ratio. Next.js serves a resized file (e.g.
       // 960×1280 → 640×853), and rounding makes its ratio a hair off
       // (0.7503 vs 0.75). So each plate changes size by a fraction of a
-      // pixel as it loads. In Room I that tipped the row's width by 1px
-      // mid-scrub, which made ScrollTrigger re-measure while pinned, and
-      // the row jumped (the photo 5–6 glitch).
+      // pixel as it loads. In Room I's old sideways scrub that tipped the
+      // row's width by 1px mid-scrub, which made ScrollTrigger re-measure
+      // while pinned, and the row jumped (the photo 5–6 glitch). Any
+      // ScrollTrigger measuring a room can still be nudged the same way.
       //
       // An explicit ratio without "auto" ignores the file and keeps the
       // reserved box final from the first paint.
