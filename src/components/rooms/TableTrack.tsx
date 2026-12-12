@@ -36,17 +36,17 @@
  *
  * THE DRIFT (the "float from the side")
  *
- *   plate's left edge at the window's right edge   → offset  x +60, y +20
+ *   plate's left edge at the window's right edge   → offset  x +180, y +24
  *            … the row keeps sliding …               (eases toward 0)
- *   plate's left edge at 75% of the window          → settled x 0,  y 0
+ *   plate's left edge at the window's middle        → settled x 0,   y 0
  *
  * It's driven by the row tween itself (containerAnimation, below), so it
  * moves only when she scrolls, at her pace, and reverses when she scrolls
  * back up. It's a deliberate exception to "one move per screen": the
  * drift rides the pin's own scroll, so it reads as part of the slide (the
  * plate arriving a little late and settling), not as a second animation.
- * And it's short (60px, starting right at the screen edge), so it stays
- * within "reveal, don't fly".
+ * It starts right at the screen edge and only trails its spot (it never
+ * crosses the screen on its own), so it stays within "reveal, don't fly".
  *
  * On a phone the row is ~4–5 screens long, so the pin lasts ~4–5 screens:
  * a deliberate exception to the "pins ≤ 1 screen" mobile rule.
@@ -77,20 +77,29 @@ const MIN_WIDTH_CHANGE = 2;
 
 /**
  * How far behind its spot a plate starts, in px: to the right (x) and a
- * little low (y). Small on purpose. The plate is already at the screen
- * edge when the drift starts, so 60px reads as "floating in", while
- * anything much bigger starts to read as flying in ("reveal, don't fly").
+ * little low (y).
+ *
+ * x: 180. The first try (60px over a quarter screen) was barely visible:
+ * the row itself moves ~360px in that stretch on desktop, so a 60px lag
+ * drowned in the slide. 180px trails noticeably while still starting
+ * from the screen edge, so it floats in rather than flies in.
+ *
+ * y: capped at 24 = the window's pb-6. The window's overflow-x: hidden
+ * also clips vertically (CSS can't hide one axis and show the other), so
+ * a plate pushed lower than that bottom padding would get its bottom
+ * edge sliced off while it drifts.
  */
-const DRIFT_X = 60;
-const DRIFT_Y = 20;
+const DRIFT_X = 180;
+const DRIFT_Y = 24;
 
 /**
  * Where a plate finishes settling: when its left edge reaches this
  * percentage of the window's width (100 = right edge, where it starts).
- * 75 means the drift plays over the first quarter of the screen, so every
- * plate is settled well before it reaches the middle, where she looks.
+ * 50 spreads the drift over half the screen, so most of it plays where
+ * she can see it (75 squeezed it into the edge, mostly while the plate
+ * was still half off screen). Settled by the time it's centred.
  */
-const SETTLE_AT = 75;
+const SETTLE_AT = 50;
 
 interface TableTrackProps {
   /** Accessible name of the scrollable region, read by screen readers. */
@@ -197,8 +206,12 @@ export function TableTrack({ label, children }: TableTrackProps) {
             x: DRIFT_X,
             y: DRIFT_Y,
             // Scrubbed, so this ease shapes the motion across the scroll
-            // range: quick at first, a soft landing as it settles.
-            ease: "power2.out",
+            // range. sine.out is a gentle curve: the catch-up is spread
+            // across the whole range instead of mostly happening at the
+            // edge (power2.out did most of its work while the plate was
+            // still half off screen, which hid it), and it still lands
+            // softly.
+            ease: "sine.out",
             scrollTrigger: {
               trigger: plate,
               // containerAnimation: measure start/end against the row
@@ -211,8 +224,8 @@ export function TableTrack({ label, children }: TableTrackProps) {
               // the window. But the row stops when its end meets the
               // window's right edge, so the LAST plate (and on wide
               // screens maybe the one before it) comes to rest further
-              // right than 75% and would never get there, staying half
-              // drifted forever. So the settle point is the later of 75%
+              // right than SETTLE_AT and would never get there, staying half
+              // drifted forever. So the settle point is the later of SETTLE_AT
               // and the plate's final resting spot: its left edge at the
               // end of the slide = offsetLeft − distance().
               end: () => {
