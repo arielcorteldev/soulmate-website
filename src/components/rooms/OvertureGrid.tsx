@@ -13,30 +13,32 @@
  *   ┌───┬───┬───┐                          ┌───┬───┬───┬───┬───┬───┐
  *   │   │   │   │                          │   │   │   │   │   │   │
  *   ├───┼───┼───┤                          ├───┼───┼───┼───┼───┼───┤
- *   │   │   │   │  every cell is 3:4,      │   │   │   │   │   │   │
- *   ├───┼───┼───┤  the photo cropped to    └───┴───┴───┴───┴───┴───┘
- *   │   │   │   │  fill it (object-cover)
- *   ├───┼───┼───┤                          The lines are 6px of ink: the
+ *   │   │   │   │                          │   │   │   │   │   │   │
+ *   ├───┼───┼───┤  the sheet fills the     └───┴───┴───┴───┴───┴───┘
+ *   │   │   │   │  whole screen on both
+ *   ├───┼───┼───┤  shapes                  The lines are 6px of ink: the
  *   │   │   │   │                          gap between cells AND the
  *   └───┴───┴───┘                          padding at the sheet's edge.
  *
  * 12 is chosen because it fills every row on BOTH screen shapes (3×4 and
  * 6×2), so there's never a half-empty row.
  *
- * FITTING ONE SCREEN
+ * FILLING ONE SCREEN
  *
- * Because every cell is 3:4, the whole sheet has a fixed shape:
- *   portrait   3 cells wide × 4 tall → (3×3) : (4×4) = 9:16
- *   landscape  6 cells wide × 2 tall → (6×3) : (2×4) = 9:4
- * So its width can be capped two ways, and the smaller one wins:
+ * The sheet is the whole screen (100% × 100%), and its rows and columns
+ * split it evenly (grid-rows-4 / grid-rows-2, plus the column count). So the
+ * cells have no fixed ratio: they stretch to whatever share of the screen
+ * they get, and object-cover crops each photo to fill its cell (each
+ * plate's `focus` moves that crop off a face).
  *
- *   width = min( 100% of the screen width ,
- *                usable screen height × sheet ratio )
- *                └ the widest sheet that is still short enough to fit
- *
- * On a phone the screen's width usually runs out first (ink above and
- * below the sheet); on a wide, short screen the height does (ink at the
- * sides). Either way the sheet is centred and never overflows.
+ * Why not a fixed 3:4 cell (as it once was): 3:4 cells make a fixed sheet
+ * shape (9:16 portrait, 9:4 landscape), and almost no screen is that
+ * shape. An iPhone is taller than 9:16 and a desktop is taller than 9:4,
+ * so both were left with bands of ink above and below. Filling the screen
+ * makes the cells a little taller than 3:4 instead:
+ *   iPhone 390×844    → cells ≈ 3:4.6
+ *   desktop 1440×900  → cells ≈ 3:5.6
+ * Only on an ultrawide (wider than 9:4) do the cells get wider than 3:4.
  *
  * Why crop here when other rooms never crop: a uniform grid IS the design
  * (a contact sheet reads through its even rhythm), and each cell is small,
@@ -63,22 +65,17 @@ export function OvertureGrid({ plates }: { plates: OverturePlate[] }) {
   const placed = plates.slice(0, GRID_SIZE);
 
   return (
-    // Fills the section and centres the sheet in both directions, so any
-    // leftover space (from the width/height cap below) is even ink on
-    // opposite sides.
+    // Fills the section. The sheet inside fills it too, so there's no
+    // leftover space; the wrapper just gives the sheet a sized box to fill.
     <div className="flex h-full w-full items-center justify-center">
       {/* The sheet.
-          - The width caps, from the "FITTING ONE SCREEN" note above:
-              portrait:  min(100%, (100svh − 2rem) × 9/16)
-              landscape: min(100%, (100svh − 2rem) × 9/4)
-            The 2rem is slack for the gutters and padding, which the pure
-            9:16 / 9:4 ratios leave out, so they can't push the sheet taller
-            than the screen. Underscores are spaces in Tailwind's arbitrary
-            values: CSS calc() requires spaces around "-".
+          - Size, from the "FILLING ONE SCREEN" note above: h-full w-full
+            makes it the whole screen, and grid-rows-4 (portrait) /
+            landscape:grid-rows-2 split its height evenly (each is
+            repeat(n, minmax(0, 1fr))), so the cells stretch to fill it.
+            No ink band above, below or at the sides.
           - gap-1.5 / p-1.5 = 6px: the same ink line between cells and
             around the edge, so all the lines look alike.
-          - No row count: rows are as tall as their cells (aspect-[3/4]),
-            and 12 cells fill 4 rows of 3, or 2 rows of 6.
           - The hover SPOTLIGHT (the last class). Read it inside out:
               &:has(>:hover)   this sheet, while one of its cells is hovered…
               >:not(:hover)    …its OTHER cells…
@@ -99,11 +96,12 @@ export function OvertureGrid({ plates }: { plates: OverturePlate[] }) {
             would otherwise select text or pop the image "Save / Share"
             sheet over the photo she's holding. */}
       <OverturePress>
-        <div className="grid w-[min(100%,calc((100svh_-_2rem)*9/16))] grid-cols-3 gap-1.5 p-1.5 select-none [-webkit-touch-callout:none] landscape:w-[min(100%,calc((100svh_-_2rem)*9/4))] landscape:grid-cols-6 [@media(hover:hover)]:[&:has(>:hover)>:not(:hover)]:opacity-35 [&:has(>[data-pressed])>:not([data-pressed])]:opacity-35">
+        <div className="grid h-full w-full grid-cols-3 grid-rows-4 gap-1.5 p-1.5 select-none [-webkit-touch-callout:none] landscape:grid-cols-6 landscape:grid-rows-2 [@media(hover:hover)]:[&:has(>:hover)>:not(:hover)]:opacity-35 [&:has(>[data-pressed])>:not([data-pressed])]:opacity-35">
           {placed.map((plate) => (
-            // One cell. Its 3:4 box comes from aspect-[3/4] and the column
-            // width. `relative` makes it the frame that the `fill` image
-            // below stretches across.
+            // One cell. Its box is its grid track (a third × a quarter of the
+            // screen in portrait, a sixth × a half in landscape), so it
+            // stretches with the screen; there's no fixed ratio. `relative`
+            // makes it the frame that the `fill` image below stretches across.
             //
             // The cell, not the <img>, is what beat ③ unmasks:
             //   - data-overture-plate: the hook OvertureIntro uses.
@@ -123,7 +121,7 @@ export function OvertureGrid({ plates }: { plates: OverturePlate[] }) {
             <div
               key={plate.id}
               data-overture-plate
-              className="relative aspect-[3/4] overflow-hidden transition-opacity duration-[1400ms] ease-archive motion-safe:[clip-path:inset(100%_0_0_0)]"
+              className="relative overflow-hidden transition-opacity duration-[1400ms] ease-archive motion-safe:[clip-path:inset(100%_0_0_0)]"
             >
               {/* - fill + object-cover: the photo covers its whole cell and the
                     overflow is cropped evenly from both sides (or top and
