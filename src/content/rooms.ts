@@ -26,7 +26,7 @@ export const rooms: (OvertureEntry | Room)[] = [
   // Pictures"), and the heading borrows the letter's own words. The id
   // stays "letters": it's internal (the #letters anchor, RoomId), never shown.
   { id: "letters", marker: "IV", name: "In Writing", heading: "For every *little* thing" },
-  // The Wall: every photo at once, dragged around on Night. The last room.
+  // The Wall: every photo at once, dragged around on paper. The last room.
   // "Appendix": a catalogue's appendix is everything else, gathered at the
   // back. "last" is the italic word: every last photo, in the last room.
   { id: "wall", marker: "Appendix", name: "Our Photo Wall", heading: "Every *last* one" },
