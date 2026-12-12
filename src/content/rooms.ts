@@ -16,7 +16,10 @@ export const rooms: (OvertureEntry | Room)[] = [
   { id: "overture" },
   { id: "table", marker: "I", name: "At the Table", heading: "Our Kind of *Date*" },
   { id: "elsewhere", marker: "II", name: "Elsewhere", heading: "Same us, *new* places" },
-  { id: "moving-pictures", marker: "Interlude", name: "Moving Pictures", heading: "The lights *go down*" },
+  // The Interlude holds one video: Ariel's POV of her. The heading is a
+  // placeholder until he writes the new POV wording (wrap the emotional
+  // word in *…* to italicise it, like the other rooms).
+  { id: "moving-pictures", marker: "Interlude", name: "Moving Pictures", heading: "[POV heading]" },
   { id: "ordinary-days", marker: "III", name: "Ordinary Days", heading: "Days that *add up*" },
   // Room IV holds ONE letter, so it's named for its medium (like "Moving
   // Pictures"), and the heading borrows the letter's own words. The id
