@@ -18,8 +18,11 @@
  *              the per-plate drift, on desktop and iPhone alike, static
  *              under Reduce Motion.
  *
- * The plates must stay the row's DIRECT children (no wrappers, nothing
- * else in between): TableTrack finds them as `row.children` for the drift.
+ * Each plate is a wrapper <div> (the row's direct child) holding one
+ * PlateImage. TableTrack relies on that shape: the wrapper is the drift's
+ * TRIGGER and never moves; only the image inside it drifts. (Moving the
+ * trigger itself made ScrollTrigger measure the plate 180px too far right,
+ * so the last plate never settled and sat on the screen's edge.)
  */
 import type { DisplayPlate, Room } from "@/content/types";
 import { RoomSection } from "@/components/rooms/RoomSection";
@@ -165,22 +168,34 @@ export function TableRoom({ room, plates }: TableRoomProps) {
           <div className="mt-16 md:mt-24">
             <TableTrack label={`${room.name}: ${plates.length} plates`}>
               {plates.map((plate, index) => (
-                <PlateImage
+                // The plate's slot in the row: everything about its PLACE
+                // lives here, on a box that never moves.
+                //   - shrink-0: flex items would otherwise squeeze to fit
+                //     the row; plates must keep their size and overflow
+                //     sideways.
+                //   - snap-start: the Reduce Motion swipe carousel snaps
+                //     to slots.
+                //   - Lift: this plate's scattered vertical offset (a
+                //     margin, so the row grows to fit it).
+                // No width of its own: it shrink-wraps the image.
+                <div
                   key={plate.id}
-                  plate={plate}
-                  // shrink-0: flex items would otherwise squeeze to fit the
-                  // row; plates must keep their size and overflow sideways.
-                  // Phone: fixed width (see phoneWidth), height follows.
-                  // Desktop: fixed height (see desktopHeight), width follows.
-                  // Lift: this plate's scattered vertical offset.
-                  className={`shrink-0 snap-start ${phoneWidth(index)} h-auto md:w-auto ${desktopHeight(plate, index)} ${LIFT_CLASSES[lifts[index]]}`}
-                  // The widest rendered size, so the browser never picks a
-                  // file too small: 78vw on phones (the small 56vw plates
-                  // just get a slightly sharper file than they need); on
-                  // desktop the widest case (tall portrait / wide
-                  // landscape) is roughly 40% of the viewport.
-                  sizes="(min-width: 768px) 40vw, 78vw"
-                />
+                  className={`shrink-0 snap-start ${LIFT_CLASSES[lifts[index]]}`}
+                >
+                  <PlateImage
+                    plate={plate}
+                    // Size only (the image is what TableTrack drifts):
+                    // Phone: fixed width (see phoneWidth), height follows.
+                    // Desktop: fixed height (see desktopHeight), width follows.
+                    className={`${phoneWidth(index)} h-auto md:w-auto ${desktopHeight(plate, index)}`}
+                    // The widest rendered size, so the browser never picks a
+                    // file too small: 78vw on phones (the small 56vw plates
+                    // just get a slightly sharper file than they need); on
+                    // desktop the widest case (tall portrait / wide
+                    // landscape) is roughly 40% of the viewport.
+                    sizes="(min-width: 768px) 40vw, 78vw"
+                  />
+                </div>
               ))}
             </TableTrack>
           </div>

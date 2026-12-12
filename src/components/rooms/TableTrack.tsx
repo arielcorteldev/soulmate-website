@@ -16,7 +16,8 @@
  *   └─ win  ← the "window": bleeds to the screen edges and clips. Under
  *      │       reduced motion it's a native swipe carousel.
  *      └─ row ← the long row of plates. This is what slides (x).
- *         └─ plates (direct children) ← each drifts in as it enters.
+ *         └─ slot (direct child) ← a plate's place; the drift's trigger.
+ *            └─ img ← the photo. This is what drifts (x, y).
  *
  * Which behaviour runs is decided by gsap.matchMedia with the shared
  * queries in lib/motion.ts:
@@ -178,11 +179,27 @@ export function TableTrack({ label, children }: TableTrackProps) {
         });
 
         /* ---------------- The drift: each plate floats in ---------------- */
-        // Every direct child of the row is a plate (TableRoom renders
-        // nothing else there), so no extra hook attribute is needed.
-        const plates = gsap.utils.toArray<HTMLElement>(row.children);
+        // Every direct child of the row is a plate's slot (TableRoom
+        // renders nothing else there), so no extra hook attribute is
+        // needed.
+        //
+        // TWO elements per plate, on purpose:
+        //   slot  = the TRIGGER: where the plate is. Never transformed.
+        //   photo = the TARGET: what drifts.
+        // ScrollTrigger measures a trigger's position INCLUDING any
+        // transform on it. If the slot itself drifted, it would be measured
+        // while sitting at its +180px start offset, so every start/end
+        // point would land 180px late, and the last plate (which stops
+        // near the right edge) would never reach its settle point: it
+        // stayed part-drifted, pushed onto the screen's edge. GSAP's docs
+        // warn about this for containerAnimation: don't move the trigger
+        // sideways, move a child.
+        const slots = gsap.utils.toArray<HTMLElement>(row.children);
 
-        plates.forEach((plate) => {
+        slots.forEach((plate) => {
+          const photo = plate.firstElementChild;
+          if (!photo) return;
+
           // Plates already inside the window before the row moves (the
           // first one or two) skip the drift: they arrive with the room's
           // own vertical scroll, and giving them an offset would leave
@@ -194,7 +211,7 @@ export function TableTrack({ label, children }: TableTrackProps) {
           // the window don't change enough on resize to flip it.
           if (plate.offsetLeft < win.clientWidth) return;
 
-          gsap.from(plate, {
+          gsap.from(photo, {
             // Start offset → its real spot. `from` means the plate's
             // resting position stays its CSS layout position: the drift
             // only ever eases TOWARD where it already belongs.
