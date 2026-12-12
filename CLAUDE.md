@@ -124,7 +124,8 @@ request ─► src/proxy.ts (runs before every request)
 - [x] Elsewhere place names: Bantayan, San Joaquin, Cebu City
 - [x] Moving Pictures: one video, eye-open slit, Night fade, autoplay muted + loop with tap for sound; Reduce Motion is tap to play (`MovingPicturesRoom.tsx`, `MovingPicturesExpand.tsx`, `MovingPicturesPlayer.tsx`)
 - [x] Moving Pictures video: `pov.mp4` (80s), poster `pov.jpg`, alt "Clips of Ivana from our dates"
-- [x] Moving Pictures file size: `pov.mp4` re-exported as H.264, 720×1280, ~2.3 Mbps, 23 MB (was 230 MB HEVC, over GitHub's 100 MB limit) The old clips (`boat`, `chowking`, `gerrys-date`, `mcdonalds`, `ukay-ukay`) are still in `public/videos/` and `src/assets/posters/`; keep `kfc`, which the Coda's placeholder uses
+- [x] Moving Pictures file size: `pov.mp4` re-exported as H.264, 720×1280, ~2.3 Mbps, 23 MB (was 230 MB HEVC, over GitHub's 100 MB limit)
+- [x] Old Interlude clips deleted (`boat`, `chowking`, `gerrys-date`, `mcdonalds`, `ukay-ukay`, videos and posters). `kfc` stays: the Coda's placeholder uses it, so delete it only once the real Coda recording is in
 - [x] Moving Pictures wording: name "Moving Pictures" (kept), heading "My favorite *view*"
 - [x] Room III, Ordinary Days: 4:5 grid (3 / 6 columns, wide gaps), row reveals, tap to open in the shared `PhotoViewer` with swipe/arrows; Reduce Motion is static (`OrdinaryDaysRoom.tsx`, `OrdinaryDaysReveal.tsx`, `OrdinaryDaysGallery.tsx`, `PhotoViewer.tsx`)
 - [x] Ordinary Days photos: 42 real photos (`ordinary-days-pic1` … `pic42`), in final order, one shared alt text (generated from the `ordinaryDaysPhotos` list in `plates.ts`)
