@@ -2,8 +2,8 @@
  * WallRoom.tsx — the Wall: every photo in the archive, the last room.
  *
  *   ┌──────────────────────────────┐
- *   │ [Marker] · [Room name]       │  RoomSection: marker + heading, on Night
- *   │ [Heading]                    │  ← Night above the stage: she scrolls here
+ *   │ [Marker] · [Room name]       │  RoomSection: marker + heading, on paper
+ *   │ [Heading]                    │  ← paper above the stage: she scrolls here
  *   ├──────────────────────────────┤ ─┐
  *   │ ▫  ▭   ▫    ▭  ▫   ▭   ▫    │  │ the STAGE: a window 75svh tall,
  *   │   ▭  The archive is      ▫  │  │ full width, overflow hidden
@@ -11,7 +11,7 @@
  *   │   ▫   ▭    ▫   ▭    ▫   ▭   │  │ the CANVAS behind it is several
  *   ├──────────────────────────────┤ ─┘ screens wide and tall, and she
  *   │ drag to wander               │    drags it around (WallDrag)
- *   │ [Colophon line]              │  ← Night below the stage
+ *   │ [Colophon line]              │  ← paper below the stage
  *   └──────────────────────────────┘    end of page
  *
  * Two layers inside the stage, back to front:
@@ -284,11 +284,11 @@ export function WallRoom({ room, plates, wall }: WallRoomProps) {
   const { prints, height } = placePrints(plates);
 
   return (
-    <RoomSection room={room} tone="night">
+    <RoomSection room={room}>
       {/*
         The stage: the window onto the wall, and the drag's bounds. 75svh,
         not a full screen, on purpose: on iPhone a drag inside the stage
-        moves the WALL, so there must always be a band of Night above or
+        moves the WALL, so there must always be a band of paper above or
         below it where a swipe still scrolls the page. Otherwise she'd be
         stuck on it.
 
@@ -356,8 +356,9 @@ export function WallRoom({ room, plates, wall }: WallRoomProps) {
             pointer-events-none: touches and clicks fall through to the wall,
             so dragging works even when it starts on the words.
 
-            The radial Night glow behind it keeps the paper text readable
-            (AA contrast) whatever photo drifts underneath.
+            The radial paper glow behind it keeps the ink text readable
+            (AA contrast) whatever photo drifts underneath. The h3 inherits
+            ink from the page, like every other room on paper.
 
             motion-safe:opacity-0: hidden in the server HTML until WallReveal
             fades it in, just after the wall opens. Opacity only, so the h3
@@ -369,7 +370,7 @@ export function WallRoom({ room, plates, wall }: WallRoomProps) {
             >
               {/* px-8 on phones: the one-line text is nearly screen-wide
                   there, and the glow must still reach past both ends. */}
-              <div className="bg-[radial-gradient(closest-side,var(--color-night)_40%,transparent)] px-8 py-20 md:px-16">
+              <div className="bg-[radial-gradient(closest-side,var(--color-paper)_40%,transparent)] px-8 py-20 md:px-16">
                 <Heading
                   text={wall.line}
                   // h3: it sits under the room's own h2 heading.
@@ -391,7 +392,9 @@ export function WallRoom({ room, plates, wall }: WallRoomProps) {
       </WallReveal>
 
       {/* The gesture hint, then the colophon: the last words on the page. */}
-      <p className="label mt-4 text-paper-line">drag to wander</p>
+      {/* text-graphite, not paper-line: paper-line is a hairline tint and
+          fails contrast as text on paper; graphite is ≈5:1 (AA). */}
+      <p className="label mt-4 text-graphite">drag to wander</p>
       {/*
         The colophon, on ONE line at every width.
 
@@ -415,7 +418,7 @@ export function WallRoom({ room, plates, wall }: WallRoomProps) {
         .label lives in the same utilities layer as Tailwind's classes, so
         without it .label's 12px could win on source order.
       */}
-      <p className="label mt-16 whitespace-nowrap text-paper-line max-md:text-[length:min(0.625rem,calc((100vw-2rem)/34))]! md:mt-24">
+      <p className="label mt-16 whitespace-nowrap text-graphite max-md:text-[length:min(0.625rem,calc((100vw-2rem)/34))]! md:mt-24">
         {wall.colophon}
       </p>
     </RoomSection>

@@ -16,14 +16,14 @@
  *   pointer down on a print ─► Draggable moves the CANVAS (x, y transform)
  *          │                    bounds: the canvas edges may never come
  *          │                    inside the stage, so there's never an
- *          │                    empty Night corner showing
+ *          │                    empty paper corner showing
  *          ▼
  *   let go ─► InertiaPlugin keeps it gliding, slowing to a stop at or
  *             before the edge (the "slow and heavy" feel)
  *
  * Why the page still scrolls: Draggable only listens on the canvas, and
  * the stage's overflow-hidden clips the canvas, so only touches INSIDE the
- * stage reach it. A swipe on the Night above or below the stage is a
+ * stage reach it. A swipe on the paper above or below the stage is a
  * normal page scroll. A mouse wheel is never a drag, so on desktop the
  * wheel always scrolls the page, even over the wall.
  */
