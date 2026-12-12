@@ -14,8 +14,9 @@ import { overture } from "@/content/overture";
 import { elsewhere } from "@/content/elsewhere";
 import { letters } from "@/content/letters";
 import { message } from "@/content/message";
+import { movingPicture } from "@/content/movingPictures";
 import { wall } from "@/content/wall";
-import { getMovingPictures, getPlateCount, getPlatesByRoom, getWallPlates } from "@/lib/content";
+import { getPlateCount, getPlatesByRoom, getWallPlates } from "@/lib/content";
 import { OvertureRoom } from "@/components/rooms/OvertureRoom";
 import { TableRoom } from "@/components/rooms/TableRoom";
 import { ElsewhereRoom } from "@/components/rooms/ElsewhereRoom";
@@ -50,9 +51,9 @@ export default function Home() {
           );
         }
         if (room.id === "moving-pictures") {
-          // Videos go through their own selector, which attaches each
-          // clip's orientation (read off its poster).
-          return <MovingPicturesRoom key={room.id} room={room} clips={getMovingPictures()} />;
+          // The Interlude: one video (Ariel's POV edit), read directly like
+          // the Coda's. It's always vertical, so there's nothing to derive.
+          return <MovingPicturesRoom key={room.id} room={room} video={movingPicture} />;
         }
         if (room.id === "ordinary-days") {
           // Same selector as Rooms I and II; the room lays out its grid

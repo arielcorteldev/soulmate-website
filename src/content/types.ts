@@ -224,9 +224,9 @@ export interface MovingPicture {
   src: string;
   /**
    * Static import of a still frame, shown before the video loads.
-   * Its width/height also tell the selectors the clip's shape (see
-   * DisplayMovingPicture), so a poster must have the same aspect ratio
-   * as its clip: a frame grab or screenshot of it, not a crop.
+   * Its width/height also give the room the video's shape (the frame's
+   * aspect-ratio on desktop), so a poster must have the same aspect ratio
+   * as its video: a frame grab or screenshot of it, not a crop.
    */
   poster: StaticImageData;
   /**
@@ -234,17 +234,6 @@ export interface MovingPicture {
    * visible text (no caption, date or place) — see CLAUDE.md.
    */
   alt: string;
-}
-
-/**
- * A video after the selectors have processed it — what components receive.
- * Same pattern as Plate → DisplayPlate: orientation is a FACT about the
- * file, so it's derived (from the poster's dimensions) instead of typed by
- * hand, which means it can never disagree with the actual clip.
- */
-export interface DisplayMovingPicture extends MovingPicture {
-  /** Derived from poster width/height. Drives the desktop frame shape. */
-  orientation: DisplayPlate["orientation"];
 }
 
 /* ------------------------------------------------------------------ */

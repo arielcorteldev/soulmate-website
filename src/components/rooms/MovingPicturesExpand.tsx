@@ -1,7 +1,7 @@
 /**
  * MovingPicturesExpand.tsx — the Interlude's scroll choreography.
  *
- * Three things: a scroll-scrubbed fade, and two reveals that play once.
+ * Two things: a scroll-scrubbed fade, and one reveal that plays once.
  *
  * 1. THE LIGHTS GO DOWN: the page background fades paper → Night as the
  *    room arrives, and Night → paper as it leaves.
@@ -21,7 +21,7 @@
  *    opaque paper body, invisible. Our inline style beats the class while
  *    motion runs, and matchMedia's revert hands it back to the class.
  *
- * 2. THE HERO EXPANDS: the first clip scrolls in as a small window. Once
+ * 2. THE VIDEO EXPANDS: the video scrolls in as a small window. Once
  *    it's centred on screen, its frame's clip-path opens to the full
  *    frame ON ITS OWN, in time rather than with scroll:
  *
@@ -39,10 +39,6 @@
  *    to the frame's own shape, so the small frame is a miniature of the
  *    final picture (a tall one on a phone). clip-path only CROPS: the
  *    video never scales or moves, it's uncovered ("reveal, don't fly").
- *
- * 3. LATER CLIPS UNMASK: every clip after the hero opens once as it
- *    enters, like a blind being raised (the same reveal as Room II's
- *    photos). One move per screen: each clip has its own screen.
  *
  * Same behaviour on desktop and iPhone, so ONE branch: MQ.motion (any
  * device, motion allowed). Reduce Motion gets no branch at all:
@@ -121,8 +117,8 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
           },
         );
 
-        // Out: night → paper as the room's bottom leaves, timed so the last
-        // clip is about half off-screen when it starts.
+        // Out: night → paper as the room's bottom leaves, timed so the
+        // video is about half off-screen when it starts.
         //
         // immediateRender: false matters here. A fromTo normally paints its
         // START value the moment it's created. Two tweens on the same
@@ -166,36 +162,12 @@ export function MovingPicturesExpand({ children }: { children: ReactNode }) {
               // sits) reaches the middle of the screen, so the whole
               // opening happens in plain view, not half below the fold.
               start: "center center",
-              // Plays once. Scrolling back up doesn't shrink it again,
-              // same as the later clips' reveals.
+              // Plays once. Scrolling back up doesn't shrink it again:
+              // she has already seen it open.
               once: true,
             },
           },
         );
-      });
-
-      /* ---------------- 3. Later clips unmask ---------------- */
-      // Its own matchMedia branch, outside the hero's: the hero section
-      // above returns early when there are no clips, and this must not
-      // depend on that. Same query, so it runs and reverts together.
-      mm.add(MQ.motion, () => {
-        gsap.utils.toArray<HTMLElement>("[data-clip-reveal]").forEach((frame) => {
-          // The closed mask (inset 100% from the top) is already in the
-          // HTML; opening the top inset to 0 uncovers the clip downwards.
-          // Nothing moves: the clip is uncovered where it hangs.
-          gsap.to(frame, {
-            clipPath: "inset(0% 0% 0% 0%)",
-            // duration + ease from lib/gsap.ts defaults (1.4s, expo.out).
-            scrollTrigger: {
-              trigger: frame,
-              // A little above the bottom edge, so she sees it happen.
-              start: "top 85%",
-              // Plays the first time only. Scrolling back up doesn't
-              // re-hide a clip she has already seen.
-              once: true,
-            },
-          });
-        });
       });
 
       return () => mm.revert();

@@ -1,69 +1,41 @@
 /**
- * movingPictures.ts — the short videos of the Interlude.
+ * movingPictures.ts — the Interlude's one video: Ariel's POV, an edit of
+ * the moments he filmed of her.
  *
- * How to add a video:
- *   1. Put the MP4 in public/videos/  (H.264, ≤ 1080p, ideally < 8 MB each;
- *      vertical phone clips are perfect as-is)
- *   2. Grab a still frame as a JPG into src/assets/posters/ and import it.
- *      Keep the clip's exact shape (no cropping): the selector reads the
- *      clip's orientation off this image.
- *   3. Add an entry:
- *        {
- *          id: "laughing-at-dinner",
- *          src: "/videos/laughing-at-dinner.mp4",
- *          poster: laughingPoster,
- *          alt: "Us laughing across a dinner table",
- *        },
+ * It used to be a stack of five separate clips. Five clips one after
+ * another read like a feed, so they're now cut into ONE short video
+ * (around 60s, vertical) that plays as she passes, muted and looping,
+ * with "Tap for sound".
  *
- * Array order = display order. The FIRST clip is the hero: it's the one
- * whose small frame expands to full-bleed as the room opens.
+ * It's a single MovingPicture (id, src, poster, alt), the same shape as
+ * the Coda's message.ts, so both rooms share one type.
  *
- * Why `src` is a string but `poster` is an import: Next.js can process
- * images at build time (sizes, blur placeholder), but it doesn't process
- * videos. Files in public/ are served as-is at their path, so the video
- * is just referenced by URL.
+ * PLACEHOLDER: until the edit is done, this points at the old `chowking`
+ * clip (vertical) so the room can be built and tested. (Not `kfc`: the
+ * Coda's placeholder already uses that one.) To swap in the real edit:
+ *   1. Put the MP4 in public/videos/  (H.264, ≤ 1080p, vertical 9:16,
+ *      no burned-in text: titles, dates and captions break the
+ *      "videos carry no text" rule just like a label under a photo would).
+ *   2. Grab a still frame as a JPG into src/assets/posters/ and import it
+ *      below. Keep the video's exact shape (a frame grab, not a crop): the
+ *      room sizes the frame from the poster's width and height.
+ *   3. Update id, src, poster and alt.
+ *
+ * No selector in lib/content.ts: there's one video, always vertical, so
+ * there's nothing to derive. page.tsx reads it directly, like the Coda.
+ *
+ * Why `src` is a string but `poster` is an import: Next.js processes
+ * images at build time (sizes, blur placeholder), but not videos. Files
+ * in public/ are served as-is at their path, so the video is just a URL.
  */
 import type { MovingPicture } from "./types";
 
-// Poster imports, in display order.
-import kfcPoster from "@/assets/posters/kfc.jpg";
-import chowkingPoster from "@/assets/posters/chowking.jpg";
-import ukayUkayPoster from "@/assets/posters/ukay-ukay.jpg";
-import gerrysDatePoster from "@/assets/posters/gerrys-date.jpg";
-import mcdonaldsPoster from "@/assets/posters/mcdonalds.jpg";
+import povPoster from "@/assets/posters/chowking.jpg";
 
-export const movingPictures: MovingPicture[] = [
-  {
-    // First = the hero: the clip that expands to full-bleed. Vertical on
-    // purpose: on her iPhone (the main device) a vertical hero opens to the
-    // whole screen, where a landscape one would stop at a 16:9 band.
-    id: "kfc",
-    src: "/videos/kfc.mp4",
-    poster: kfcPoster,
-    alt: "Trying the Doom Burger",
-  },
-  {
-    id: "chowking",
-    src: "/videos/chowking.mp4",
-    poster: chowkingPoster,
-    alt: "Eating the famous Chow Fan together",
-  },
-  {
-    id: "ukay-ukay",
-    src: "/videos/ukay-ukay.mp4",
-    poster: ukayUkayPoster,
-    alt: "Ukay-ukay session",
-  },
-  {
-    id: "gerrys-date",
-    src: "/videos/gerrys-date.mp4",
-    poster: gerrysDatePoster,
-    alt: "Eating dinner at Gerry's with Shamie",
-  },
-  {
-    id: "mcdonalds",
-    src: "/videos/mcdonalds.mp4",
-    poster: mcdonaldsPoster,
-    alt: "Breakfast at McDonald's",
-  },
-];
+export const movingPicture: MovingPicture = {
+  id: "pov",
+  src: "/videos/chowking.mp4",
+  poster: povPoster,
+  // Read by screen readers only; never shown (videos carry no text).
+  alt: "[Alt text for the POV video]",
+};
