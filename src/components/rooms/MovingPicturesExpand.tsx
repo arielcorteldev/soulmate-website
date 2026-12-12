@@ -23,18 +23,19 @@
  *
  * 2. THE EYES OPEN: the video is Ariel's POV, what he sees when he's
  *    with her, so it opens the way a view does: eyes opening. It scrolls
- *    in as a thin horizontal band across the middle of the frame. Once
- *    it's centred on screen, the band opens upward and downward to the
- *    full frame ON ITS OWN, in time rather than with scroll:
+ *    in fully closed (top and bottom meet in the middle, so only Night
+ *    shows). Once it's centred on screen, it parts from the centre line
+ *    upward and downward to the full frame ON ITS OWN, in time rather
+ *    than with scroll:
  *
  *      ┌─────────┐    ┌─────────┐    ┌─────────┐
  *      │         │    │         │    │█████████│
  *      │         │    │█████████│    │█████████│
- *      │█████████│ ─► │█████████│ ─► │█████████│
+ *      │ closed  │ ─► │█████████│ ─► │█████████│
  *      │         │    │█████████│    │█████████│
  *      │         │    │         │    │█████████│
  *      └─────────┘    └─────────┘    └─────────┘
- *     inset(48% 0)       1.6s         inset(0)
+ *     inset(50% 0)       1.6s         inset(0)
  *
  *    Why a slit and not the old small window: the Coda (MessagePlayer)
  *    is also one vertical video that opens by itself, with a uniform
@@ -62,11 +63,15 @@ import { MQ } from "@/lib/motion";
 
 /**
  * How thin the slit starts: the % cropped off the TOP and the BOTTOM.
- * 48% leaves a band 4% of the frame's height (100 − 2 × 48): about 35px
- * on an iPhone, enough to read as "something is there" rather than a
- * stray line. Tune this on the iPhone: higher = thinner, more dramatic.
+ * 50% is FULLY CLOSED: top and bottom meet in the middle (100 − 2 × 50
+ * = a band 0% tall), like closed eyes. The video scrolls in as Night,
+ * and the opening parts it from a single line in the centre.
+ *
+ * It was 48% (a 4% band, about 35px on an iPhone), but that read as a
+ * thin rectangle waiting on screen, not as eyes. Lower than 50 brings
+ * a visible band back.
  */
-const SLIT_START_INSET = 48;
+const SLIT_START_INSET = 50;
 
 /**
  * How long the eyes take to open, in seconds. The top of the 1.2–1.6s
