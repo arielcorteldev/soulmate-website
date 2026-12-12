@@ -16,10 +16,11 @@ export const rooms: (OvertureEntry | Room)[] = [
   { id: "overture" },
   { id: "table", marker: "I", name: "At the Table", heading: "Our Kind of *Date*" },
   { id: "elsewhere", marker: "II", name: "Elsewhere", heading: "Same us, *new* places" },
-  // The Interlude holds one video: Ariel's POV of her. The heading is a
-  // placeholder until he writes the new POV wording (wrap the emotional
-  // word in *…* to italicise it, like the other rooms).
-  { id: "moving-pictures", marker: "Interlude", name: "Moving Pictures", heading: "[POV heading]" },
+  // The Interlude holds one video: Ariel's POV of her. *view* is the
+  // italic word: it's the POV, and it lands just as the video opens like
+  // eyes opening (the slit in MovingPicturesExpand). "favorite" is the
+  // US spelling on purpose: it's how she'd write it.
+  { id: "moving-pictures", marker: "Interlude", name: "Moving Pictures", heading: "My favorite *view*" },
   { id: "ordinary-days", marker: "III", name: "Ordinary Days", heading: "Days that *add up*" },
   // Room IV holds ONE letter, so it's named for its medium (like "Moving
   // Pictures"), and the heading borrows the letter's own words. The id
