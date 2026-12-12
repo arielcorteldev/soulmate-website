@@ -7,8 +7,7 @@
  * (around 60s, vertical) that plays as she passes, muted and looping,
  * with "Tap for sound".
  *
- * It's a single MovingPicture (id, src, poster, alt), the same shape as
- * the Coda's message.ts, so both rooms share one type.
+ * It's a single MovingPicture (id, src, poster, alt).
  *
  * The edit is pov.mp4 (about 80s, vertical). To replace it with a new
  * export, overwrite the same two files and nothing here changes:
@@ -21,7 +20,7 @@
  *   3. Only if the file names change: update src and the poster import.
  *
  * No selector in lib/content.ts: there's one video, always vertical, so
- * there's nothing to derive. page.tsx reads it directly, like the Coda.
+ * there's nothing to derive. page.tsx reads it directly, like letters.ts.
  *
  * Why `src` is a string but `poster` is an import: Next.js processes
  * images at build time (sizes, blur placeholder), but not videos. Files

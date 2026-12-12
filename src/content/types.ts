@@ -29,7 +29,6 @@ export type RoomId =
   | "moving-pictures"
   | "ordinary-days"
   | "letters"
-  | "message"
   | "wall";
 
 /** Rooms that hold photographs (plates). */

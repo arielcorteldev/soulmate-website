@@ -1,6 +1,12 @@
 /**
- * WallReveal.tsx — the Wall's one arrival move: the stage unmasks once as
- * it scrolls in, then the line fades in over it.
+ * WallReveal.tsx — the Wall's arrival: the lights go down, then the stage
+ * unmasks once as it scrolls in, and the line fades in over it.
+ *
+ * THE LIGHTS GO DOWN, FOR GOOD: as the room arrives, the page background
+ * fades paper → Night (scrubbed) and never fades back. The page ends in
+ * the dark, like a screening. It's a background change, not a move inside
+ * the room, so it doesn't break "one move per screen": it happens while
+ * the heading scrolls in, before the stage opens.
  *
  * Like OrdinaryDaysReveal, it receives the room already rendered by the
  * server (WallRoom, with WallDrag inside) as `children` and only adds
@@ -23,7 +29,8 @@
  * Both closed states are already in the server HTML (motion-safe: classes
  * in WallRoom), so nothing flashes before this runs. Reduce Motion: no
  * branch runs and those classes don't apply, so the wall and the line are
- * simply there.
+ * simply there, and the section's own bg-night gives a hard Night edge
+ * instead of the fade.
  */
 "use client";
 
@@ -34,6 +41,15 @@ import { MQ } from "@/lib/motion";
 /** When the line starts fading in, in seconds after the stage starts opening. */
 const LINE_AT = 0.6;
 
+/** Lag on the scrubbed Night fade. Same as the Interlude's. */
+const FADE_LAG = 0.5;
+
+/** Read a palette token from globals.css, so the hex values live in ONE place. */
+function token(name: string, fallback: string) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
 export function WallReveal({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -42,6 +58,41 @@ export function WallReveal({ children }: { children: ReactNode }) {
       const mm = gsap.matchMedia();
 
       mm.add(MQ.motion, () => {
+        /* ---------- The lights go down ---------- */
+        // The section is rendered by RoomSection, outside this component.
+        const section = rootRef.current?.closest("section");
+        if (section) {
+          // Let the body's fade show through the section. matchMedia
+          // records this and puts bg-night back if Reduce Motion is
+          // switched on.
+          gsap.set(section, { backgroundColor: "transparent" });
+
+          // We fade <body>, not the section, for the same reason as the
+          // Interlude: layout.tsx gives the body bg-paper, and the body
+          // sits behind every room, so the tail of Room IV darkens with it
+          // and there's no hard edge.
+          //
+          // immediateRender: false is essential. The Interlude's fade-OUT
+          // tween also animates body's background (night → paper). A fromTo
+          // normally paints its START value as soon as it's created, so two
+          // of them would fight on page load. With false, this one stays
+          // silent until its own scroll range is reached.
+          gsap.fromTo(
+            document.body,
+            { backgroundColor: token("--color-paper", "#f2f1ed") },
+            {
+              backgroundColor: token("--color-night", "#0f0f0e"),
+              ease: "none",
+              immediateRender: false,
+              // Room top travels from the bottom of the screen to 40% from
+              // the top: the heading emerges as the page darkens around it.
+              scrollTrigger: { trigger: section, start: "top bottom", end: "top 40%", scrub: FADE_LAG },
+            },
+          );
+          // No fade-out tween on purpose: the page ends on Night.
+        }
+
+        /* ---------- The arrival ---------- */
         // Scoped by useGSAP: only finds this room's elements.
         const stage = rootRef.current?.querySelector<HTMLElement>("[data-wall-stage]");
         const line = rootRef.current?.querySelector<HTMLElement>("[data-wall-line]");

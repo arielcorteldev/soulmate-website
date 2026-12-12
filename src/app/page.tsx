@@ -13,7 +13,6 @@ import { rooms } from "@/content/rooms";
 import { overture } from "@/content/overture";
 import { elsewhere } from "@/content/elsewhere";
 import { letters } from "@/content/letters";
-import { message } from "@/content/message";
 import { movingPicture } from "@/content/movingPictures";
 import { wall } from "@/content/wall";
 import { getPlateCount, getPlatesByRoom, getWallPlates } from "@/lib/content";
@@ -23,7 +22,6 @@ import { ElsewhereRoom } from "@/components/rooms/ElsewhereRoom";
 import { MovingPicturesRoom } from "@/components/rooms/MovingPicturesRoom";
 import { OrdinaryDaysRoom } from "@/components/rooms/OrdinaryDaysRoom";
 import { LettersRoom } from "@/components/rooms/LettersRoom";
-import { MessageRoom } from "@/components/rooms/MessageRoom";
 import { WallRoom } from "@/components/rooms/WallRoom";
 
 export default function Home() {
@@ -52,7 +50,7 @@ export default function Home() {
         }
         if (room.id === "moving-pictures") {
           // The Interlude: one video (Ariel's POV edit), read directly like
-          // the Coda's. It's always vertical, so there's nothing to derive.
+          // letters. It's always vertical, so there's nothing to derive.
           return <MovingPicturesRoom key={room.id} room={room} video={movingPicture} />;
         }
         if (room.id === "ordinary-days") {
@@ -65,11 +63,6 @@ export default function Home() {
           // has no derived values (no orientation, no grouping), so there's
           // no selector for it.
           return <LettersRoom key={room.id} room={room} letters={letters} />;
-        }
-        if (room.id === "message") {
-          // The Coda: one video, read directly like letters. It's always
-          // vertical, so there's no selector to derive anything.
-          return <MessageRoom key={room.id} room={room} video={message} />;
         }
         if (room.id === "wall") {
           // The last room: every photo (through the selector, which merges

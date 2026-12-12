@@ -38,12 +38,9 @@
  *    ellipse(45% 0%)     1.6s       ellipse(72% 72%)
  *       closed        curved lids    corners covered
  *
- *    Why an eye and not the old small window: the Coda (MessagePlayer)
- *    is also one vertical video that opens by itself, with a uniform
- *    small-window inset. Two rooms with the same move would read as
- *    twins. The eye gives the Interlude its own move, and its own
- *    meaning ("my eyes"), while staying in the same family: clip-path,
- *    plays once, expo.out.
+ *    Why an eye and not a plain small window: the eye gives the Interlude
+ *    its own move, and its own meaning ("my eyes"), while staying in the
+ *    archive's family: clip-path, plays once, expo.out.
  *
  *    No pin: a pin only earns its place when scrolling DRIVES something.
  *    With a timed open it would just freeze her scroll for a screen.

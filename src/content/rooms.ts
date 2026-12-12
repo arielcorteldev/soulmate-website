@@ -26,14 +26,8 @@ export const rooms: (OvertureEntry | Room)[] = [
   // Pictures"), and the heading borrows the letter's own words. The id
   // stays "letters": it's internal (the #letters anchor, RoomId), never shown.
   { id: "letters", marker: "IV", name: "In Writing", heading: "For every *little* thing" },
-  // The Coda: Ariel's birthday video message, the emotional close. Only
-  // the Appendix (the Wall) comes after it.
-  // *Video* is the italic word: it's the point of the room, and it pairs
-  // with "The Non-Negotiable" (a video, every year, no exceptions).
-  { id: "message", marker: "Coda", name: "The Non-Negotiable", heading: "Your Birthday *Video* Greeting" },
   // The Wall: every photo at once, dragged around on Night. The last room.
-  // "Appendix", because "Coda" already means the ending: a catalogue's
-  // appendix is everything else, gathered at the back. "last" is the
-  // italic word: every last photo, in the last room.
+  // "Appendix": a catalogue's appendix is everything else, gathered at the
+  // back. "last" is the italic word: every last photo, in the last room.
   { id: "wall", marker: "Appendix", name: "Our Photo Wall", heading: "Every *last* one" },
 ];

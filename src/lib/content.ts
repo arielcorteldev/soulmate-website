@@ -7,8 +7,8 @@
  *                    │
  *                    └─ derives orientation from image.width / image.height
  *
- * (The videos, the Interlude's and the Coda's, have no selector: each
- * room has exactly one, always vertical, so page.tsx reads them directly.)
+ * (The Interlude's video has no selector: it's exactly one, always
+ * vertical, so page.tsx reads it directly.)
  *
  * Photos carry no visible text (see CLAUDE.md), so there are no numbers,
  * labels or dates to format — the selectors only add LAYOUT data and

@@ -6,7 +6,7 @@
  * WallRoom (a Server Component) renders the stage, the canvas and all 86
  * prints, and passes them in as `children`. This client component finds
  * the two it needs through data attributes, the same handshake as
- * MessagePlayer:
+ * MovingPicturesPlayer:
  *
  *   data-wall-stage   the window (75svh, overflow hidden) = drag BOUNDS
  *   data-wall-canvas  the big sheet of prints              = drag TARGET

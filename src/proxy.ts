@@ -20,7 +20,7 @@
  *   └───────────────────────────────────────────────────────────────┘
  *
  * Why gate the videos and resized photos too, not just the page: the
- * videos live at guessable URLs (/videos/kfc.mp4), so gating only "/"
+ * videos live at guessable URLs (/videos/pov.mp4), so gating only "/"
  * would leave every clip open to anyone who tried a name.
  */
 import { NextResponse, type NextRequest } from "next/server";

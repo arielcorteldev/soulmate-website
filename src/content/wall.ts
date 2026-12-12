@@ -6,7 +6,7 @@
  * wording can change without touching WallRoom.tsx.
  *
  * Nothing to derive, so there's no selector: page.tsx reads it directly,
- * like letters.ts and message.ts.
+ * like letters.ts and movingPictures.ts.
  */
 import type { Wall } from "./types";
 
